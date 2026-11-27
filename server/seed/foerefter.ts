@@ -16,6 +16,10 @@ const pairs: [string, number][] = [
   ['teenspirit', 1993], ['dancingqueen', 1980], ['africa', 1979], ['fairytale', 1985], ['flowers', 2021],
   ['asitwas', 2020], ['levitating', 2018], ['despacito', 2018], ['happy', 2014], ['somebody', 2010],
   ['bandaid', 1985], ['jinglebellrock', 1960], ['onlyteardrops', 2011], ['boulevard', 2005], ['intheend', 2003],
+  // Danske sange
+  ['aicha', 2006], ['flyonwings', 1998], ['saturdaynight', 1997], ['witchdoctor', 2001], ['dansevise', 1970],
+  ['moveyourfeet', 2000], ['natteravn', 2007], ['7years', 2017], ['barbiegirl', 1999], ['sleepingday', 1992],
+  ['drunkmorning', 2010], ['bongosong', 2003],
 ];
 
 const diff = (d: number): Difficulty => (d >= 5 ? 'easy' : d >= 2 ? 'medium' : 'hard');

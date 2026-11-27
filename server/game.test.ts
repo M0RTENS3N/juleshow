@@ -294,5 +294,6 @@ describe('databaseopdatering', () => {
     expect(store.listQuestions('julekalender').length).toBeGreaterThanOrEqual(15);
     expect(store.listQuestions('nostalgi').some((q) => /Bieber/.test(q.question))).toBe(false);
     expect(store.getSong('lastchristmas')!.tags).toContain('jul');
+    expect(store.listSongs().filter((s) => s.tags?.includes('dansk')).length).toBeGreaterThanOrEqual(25);
   });
 });

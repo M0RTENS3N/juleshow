@@ -99,6 +99,23 @@ const raw: [string, string, string, number, boolean][] = [
   ['underneathtree', 'Underneath the Tree', 'Kelly Clarkson', 2013, false],
   ['drivinghome', 'Driving Home for Christmas', 'Chris Rea', 1986, false],
   ['stepintoxmas', 'Step Into Christmas', 'Elton John', 1973, false],
+  // Tilføjet: flere danske sange
+  ['engel', 'Engel', 'Rasmus Seebach', 2009, true],
+  ['drunkmorning', 'Drunk in the Morning', 'Lukas Graham', 2012, true],
+  ['lovesomeone', 'Love Someone', 'Lukas Graham', 2018, false],
+  ['rosesarered', 'Roses Are Red', 'Aqua', 1996, true],
+  ['boyfriend', 'Boyfriend', 'Alphabeat', 2008, true],
+  ['lolamontez', 'Lola Montez', 'Volbeat', 2013, false],
+  ['flyonwings', 'Fly on the Wings of Love', 'Olsen Brothers', 2000, true],
+  ['neverever', 'Never Ever Let You Go', 'Rollo & King', 2001, false],
+  ['sleepingday', 'Sleeping My Day Away', 'D-A-D', 1989, true],
+  ['moveyourfeet', 'Move Your Feet', 'Junior Senior', 2002, true],
+  ['aicha', 'Aicha', 'Outlandish', 2003, true],
+  ['bongosong', 'Played-A-Live (The Bongo Song)', 'Safri Duo', 2000, true],
+  ['witchdoctor', 'Witch Doctor', 'Cartoons', 1998, true],
+  ['saturdaynight', 'Saturday Night', 'Whigfield', 1994, true],
+  ['dansevise', 'Dansevise', 'Grethe & Jørgen Ingmann', 1963, false],
+  ['discotango', 'Disco Tango', 'Tommy Seebach', 1979, false],
 ];
 
 const TAGS: Record<string, string[]> = {
@@ -106,6 +123,9 @@ const TAGS: Record<string, string[]> = {
   bandaid: ['jul'], santatellme: ['jul'], mistletoe: ['jul'], wonderfulxmas: ['jul'], underneathtree: ['jul'], drivinghome: ['jul'], stepintoxmas: ['jul'],
   '7years': ['dansk'], natteravn: ['dansk'], onlyteardrops: ['dansk'], barbiegirl: ['dansk'], mamasaid: ['dansk'], finalsong: ['dansk'],
   fascination: ['dansk'], parisberlin: ['dansk'], youandi: ['dansk'], stillcounting: ['dansk'], doctorjones: ['dansk'],
+  engel: ['dansk'], drunkmorning: ['dansk'], lovesomeone: ['dansk'], rosesarered: ['dansk'], boyfriend: ['dansk'], lolamontez: ['dansk'],
+  flyonwings: ['dansk'], neverever: ['dansk'], sleepingday: ['dansk'], moveyourfeet: ['dansk'], aicha: ['dansk'], bongosong: ['dansk'],
+  witchdoctor: ['dansk'], saturdaynight: ['dansk'], dansevise: ['dansk'], discotango: ['dansk'],
 };
 
 export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));
