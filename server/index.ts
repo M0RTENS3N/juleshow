@@ -3,6 +3,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exec } from 'node:child_process';
+import * as sea from 'node:sea';
 import { Server } from 'socket.io';
 import { Store } from './db';
 import { GameEngine } from './game';
@@ -10,7 +12,9 @@ import { loadSettings, saveSettings } from './settings';
 import { SpotifyAuth } from './spotify';
 import type { Question, Song } from '../shared/types';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Som Juleshow.exe (Node SEA) ligger data, musik og uploads ved siden af exe-filen
+const IS_EXE = sea.isSea();
+const root = IS_EXE ? path.dirname(process.execPath) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadDotEnv(path.join(root, '.env'));
 
 const PORT = Number(process.env.PORT || 3000);
@@ -163,16 +167,57 @@ app.use('/music', express.static(MUSIC_DIR));
 
 // ---------- Produktionsbuild ----------
 const dist = path.join(root, 'dist');
-if (fs.existsSync(dist)) {
+if (IS_EXE) {
+  // Frontend ligger indbygget i exe-filen. Egne lydfiler i ./sounds ved siden af exe'en vinder.
+  app.use('/sounds', express.static(path.join(root, 'sounds')));
+  const TYPES: Record<string, string> = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav',
+    '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json',
+  };
+  const asset = (key: string) => {
+    try {
+      return Buffer.from(sea.getAsset(key));
+    } catch {
+      return null;
+    }
+  };
+  app.get(/^\/(?!api|socket\.io|uploads|music).*/, (req, res) => {
+    const file = req.path === '/' ? null : asset('dist' + req.path);
+    if (file) {
+      res.type(TYPES[path.extname(req.path)] ?? 'application/octet-stream');
+      if (req.path.startsWith('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return res.send(file);
+    }
+    if (req.path.startsWith('/sounds/') || req.path.startsWith('/assets/')) return res.status(404).end();
+    res.type('text/html; charset=utf-8').send(asset('dist/index.html'));
+  });
+} else if (fs.existsSync(dist)) {
   app.use(express.static(dist));
   app.get(/^\/(?!api|socket\.io|uploads|music|sounds).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
+const APP_URL = `http://127.0.0.1:${PORT}`;
+const openBrowser = () => exec(`start "" "${APP_URL}"`);
+
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE' && IS_EXE) {
+    // JULESHOW kører allerede – åbn bare browseren
+    console.log('JULESHOW kører allerede. Åbner browseren…');
+    if (!process.env.JULESHOW_NO_BROWSER) openBrowser();
+    setTimeout(() => process.exit(0), 1500);
+  } else throw err;
+});
+
 server.listen(PORT, () => {
-  const url = fs.existsSync(dist) && process.env.NODE_ENV === 'production' ? `http://127.0.0.1:${PORT}` : 'http://127.0.0.1:5173';
-  console.log(`\n🎄 JULESHOW-server kører på port ${PORT}`);
+  const url = IS_EXE || (fs.existsSync(dist) && process.env.NODE_ENV === 'production') ? APP_URL : 'http://127.0.0.1:5173';
+  console.log(`\n🎄 JULESHOW kører på port ${PORT}`);
   console.log(`   Quizmaster: ${url}/`);
   console.log(`   TV:         ${url}/tv\n`);
+  if (IS_EXE) {
+    console.log(`   Data gemmes i: ${root}`);
+    console.log('   Luk dette vindue for at stoppe JULESHOW.\n');
+    if (!process.env.JULESHOW_NO_BROWSER) openBrowser();
+  }
 });
 
 function loadDotEnv(file: string) {

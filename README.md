@@ -3,7 +3,18 @@
 Et gameshow til juleaftenen med to hold, en quizmaster, et fjernsyn og en computer.
 Quizmaster styrer alt fra sin computer, mens TV'et viser selve showet. Begge skærme er synkroniserede via en lokal server.
 
-## Kom i gang (Windows)
+## Hurtigst: Juleshow.exe
+
+Hent **Juleshow.exe** under *Releases* på GitHub, eller byg den selv med `npm run build:exe` (den lægges i `release/`).
+
+- Læg exe-filen i sin egen mappe, fx `Skrivebord\JULESHOW\`, og dobbeltklik. Serveren starter, og browseren åbner automatisk.
+- Database (`data/`), uploads og `music/` gemmes i samme mappe som exe-filen, så point og spørgsmål bliver liggende.
+- Luk det sorte vindue for at stoppe JULESHOW. Dobbeltklikker man igen, mens den kører, åbnes bare browseren.
+- Kræver ikke Node.js. Filen fylder ca. 96 MB, fordi Node.js er bygget ind.
+- Windows SmartScreen kan advare, fordi filen ikke er kodesigneret. Vælg *Flere oplysninger → Kør alligevel*.
+- Egne lydeffekter: læg `sfx_<navn>.wav` i en `sounds/`-mappe ved siden af exe-filen.
+
+## Kom i gang fra kildekoden (Windows)
 
 Kræver **Node.js 22.5 eller nyere** (bruger den indbyggede `node:sqlite`, så intet skal kompileres).
 

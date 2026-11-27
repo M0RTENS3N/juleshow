@@ -7,3 +7,5 @@ uploads/
 music/*
 !music/README.md
 *.log
+build/
+release/
