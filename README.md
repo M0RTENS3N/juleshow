@@ -89,7 +89,7 @@ TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
 | Før eller efter, Umulige spørgsmål (dobbelt point) | 🔁 Holdene skiftes til at svare. TV'et viser, hvis tur det er |
 
 - TV'ets rundeintro viser kun, hvordan spørgsmålene stilles. Regler og point forklarer quizmaster via manuskriptet.
-- **Reaktionskamp – SOLO:** Ca. hvert tredje spørgsmål får et SOLO-skilt et tilfældigt sted på TV'et. Så må kun personen, der buzzede, svare. Quizmaster kan slå SOLO til og fra eller flytte det, og chancen kan ændres i indstillingerne.
+- **Reaktionskamp – SOLO:** Ca. hvert tredje spørgsmål får et SOLO-skilt et tilfældigt sted på TV'et. Så må kun personen, der buzzede, svare. SOLO-skiltet placeres altid i et frit område, så det aldrig dækker tekst. SOLO kan slås helt fra med kontakten i quizmaster-panelet eller under Indstillinger. Så forsvinder det også fra manuskriptet. Quizmaster kan også gøre et enkelt spørgsmål til SOLO, flytte skiltet eller fjerne det.
 
 ## Musik-jeopardy
 

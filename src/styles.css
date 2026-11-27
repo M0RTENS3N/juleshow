@@ -625,3 +625,7 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .plan-list li { flex-wrap: wrap; }
 .round-songcats { font-size: 11px; color: var(--gold); margin-top: 2px; }
 .tv-songcats { font: 2.4vw var(--display); letter-spacing: .15vw; color: var(--gold); padding: .6vh 2vw; border-radius: 999px; background: #ffffff12; border: 1px solid #ffcc4d55; animation: fadeUp .6s .7s both; }
+/* SOLO placeres af SoloBadge (øverste venstre hjørne) */
+.solo-badge { transform: rotate(-8deg); animation: soloIn2 .6s 1.2s cubic-bezier(.2, 1.8, .4, 1) both, soloWiggle2 1.6s 1.8s ease-in-out infinite; }
+@keyframes soloIn2 { from { opacity: 0; transform: scale(.2) rotate(-30deg); } }
+@keyframes soloWiggle2 { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(6deg) scale(1.06); } }

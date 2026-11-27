@@ -245,6 +245,8 @@ export interface Settings {
   bonusPoints: number;
   /** Reaktionskamp: sandsynlighed for et SOLO-spørgsmål (0–1) */
   soloChance: number;
+  /** Reaktionskamp: SOLO-spørgsmål slået til */
+  soloEnabled: boolean;
   /** Vis spørgsmål på TV med det samme i stedet for at quizmaster læser op først */
   autoShowQuestion: boolean;
   /** Afspil sangen/klippet, når svaret afsløres */

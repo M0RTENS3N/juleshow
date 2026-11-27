@@ -265,6 +265,20 @@ describe('flere hold', () => {
   });
 });
 
+describe('reaktionskamp SOLO slået fra', () => {
+  it('giver aldrig SOLO og manuskriptet nævner det ikke', async () => {
+    const { saveSettings } = await import('./settings');
+    const { roundIntro } = await import('../shared/scripts');
+    saveSettings(store, { soloEnabled: false, soloChance: 1 });
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'reaktion', count: 5 }] });
+    for (let i = 0; i < 5; i++) {
+      g.dispatch('flow:next');
+      expect(g.state.current.solo ?? null).toBe(null);
+    }
+    expect(roundIntro('reaktion', g.settings, 5).script).not.toContain('SOLO');
+  });
+});
+
 describe('reaktionskamp SOLO', () => {
   it('SOLO kan slås til og får en position på skærmen', () => {
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'reaktion', count: 2 }] });

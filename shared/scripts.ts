@@ -112,9 +112,7 @@ Så: Stol på jeres mavefornemmelse – eller lad være. Det er sandt.`;
 
 Jeg læser lynhurtige spørgsmål op. ${how} ${pts}
 
-Men pas på! Nogle gange dukker der et lille SOLO-skilt op et tilfældigt sted på skærmen – og det flytter sig hver gang. Står der SOLO, er det KUN den person, der trykkede på buzzeren, der må svare. Ingen hvisken, ingen hjælp fra holdet. Så hold øje med skærmen!
-
-Og et lille tip: Tryk ikke på buzzeren, før I faktisk har et svar. "Øhhh…" er ikke et svar. Fingrene klar – nu går det stærkt!`;
+${s.soloEnabled === false ? '' : 'Men pas på! Nogle gange dukker der et lille SOLO-skilt op et tilfældigt sted på skærmen – og det flytter sig hver gang. Står der SOLO, er det KUN den person, der trykkede på buzzeren, der må svare. Ingen hvisken, ingen hjælp fra holdet. Så hold øje med skærmen!\n\n'}Og et lille tip: Tryk ikke på buzzeren, før I faktisk har et svar. "Øhhh…" er ikke et svar. Fingrene klar – nu går det stærkt!`;
       break;
     case 'nostalgi':
       script = `Okay, nu skal vi tilbage til dengang, vi samlede Pokémon-kort, spillede RuneScape efter skole og troede, Nokia-telefoner var uforgængelige. For det var de.

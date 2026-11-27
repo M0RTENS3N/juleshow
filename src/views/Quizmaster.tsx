@@ -315,10 +315,20 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
           {mode === 'write' && <small>Giv point til hvert hold med rigtigt svar</small>}
         </div>
         {roundCat === 'reaktion' && st.phase === 'question' && (
-          <div className={`solo-bar ${c.solo ? 'on' : ''}`}>
-            <span>{c.solo ? '🔴 SOLO-spørgsmål: kun personen, der buzzer, må svare (står på TV)' : 'Almindeligt spørgsmål – holdet må svare'}</span>
-            <button className="btn sm" onClick={() => send('q:solo', { on: true })}>{c.solo ? 'Flyt SOLO' : 'Gør til SOLO'}</button>
-            {c.solo && <button className="btn sm ghost" onClick={() => send('q:solo', { on: false })}>Fjern SOLO</button>}
+          <div className={`solo-bar ${c.solo && s.soloEnabled !== false ? 'on' : ''}`}>
+            <label className="check">
+              <input type="checkbox" checked={s.soloEnabled !== false} onChange={async (e) => {
+                await api('/api/settings', 'PUT', { soloEnabled: e.target.checked });
+                if (!e.target.checked && c.solo) send('q:solo', { on: false });
+              }} /> SOLO i Reaktionskampen
+            </label>
+            {s.soloEnabled !== false && (
+              <>
+                <span>{c.solo ? '🔴 SOLO-spørgsmål: kun personen, der buzzer, må svare (står på TV)' : 'Almindeligt spørgsmål – holdet må svare'}</span>
+                <button className="btn sm" onClick={() => send('q:solo', { on: true })}>{c.solo ? 'Flyt SOLO' : 'Gør til SOLO'}</button>
+                {c.solo && <button className="btn sm ghost" onClick={() => send('q:solo', { on: false })}>Fjern SOLO</button>}
+              </>
+            )}
           </div>
         )}
         <h2 className="qm-question">{q.type === 'beforeafter' ? `${q.question}` : q.question}</h2>

@@ -171,8 +171,7 @@ export class GameEngine {
 
   private randomSolo() {
     // Et tilfældigt sted på skærmen – over eller under spørgsmålskortet, så teksten ikke dækkes
-    const top = Math.random() < 0.5;
-    return { x: Math.round(8 + Math.random() * 84), y: Math.round(top ? 13 + Math.random() * 12 : 66 + Math.random() * 10) };
+    return { x: Math.round(Math.random() * 100), y: Math.round(Math.random() * 100) };
   }
 
   private loadQuestion(id: string | null) {
@@ -183,7 +182,7 @@ export class GameEngine {
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
     const q = this.resolveQuestion(id);
-    if (q?.category === 'reaktion' && st.phase === 'question' && Math.random() < (s.soloChance ?? 0.35)) st.current.solo = this.randomSolo();
+    if (q?.category === 'reaktion' && st.phase === 'question' && s.soloEnabled !== false && Math.random() < (s.soloChance ?? 0.35)) st.current.solo = this.randomSolo();
     const secs = q?.seconds ?? this.categorySeconds(q?.category);
     this.stopTimer(secs);
     if (id) {

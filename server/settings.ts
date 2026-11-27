@@ -19,6 +19,7 @@ export function defaultSettings(): Settings {
     cluePoints: [3, 2, 1],
     bonusPoints: 1,
     soloChance: 0.35,
+    soloEnabled: true,
     autoShowQuestion: false,
     playOnReveal: true,
     musicSource: 'spotify',

@@ -7,6 +7,7 @@ import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../c
 import { roundIntro } from '../../shared/scripts';
 import { songCatNames } from '../../shared/music';
 import { ClipPlayer, isClip } from '../components/Clip';
+import { SoloBadge } from '../components/SoloBadge';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -72,8 +73,8 @@ export default function TV() {
       </main>
 
       {showScores && <Scoreboard view={view} />}
-      {st.phase === 'question' && st.current.solo && view.question && !view.question.concealed && (
-        <div className="solo-badge" key={`${st.current.solo.x}-${st.current.solo.y}`} style={{ left: `${st.current.solo.x}%`, top: `${st.current.solo.y}%` }}>SOLO</div>
+      {st.phase === 'question' && st.current.solo && s.soloEnabled !== false && view.question && !view.question.concealed && (
+        <SoloBadge key={`${st.current.questionId}-${st.current.solo.x}-${st.current.solo.y}`} seed={st.current.solo} />
       )}
       <BuzzOverlay view={view} />
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}
