@@ -116,6 +116,34 @@ const raw: [string, string, string, number, boolean][] = [
   ['saturdaynight', 'Saturday Night', 'Whigfield', 1994, true],
   ['dansevise', 'Dansevise', 'Grethe & Jørgen Ingmann', 1963, false],
   ['discotango', 'Disco Tango', 'Tommy Seebach', 1979, false],
+  // MGP – børnenes Melodi Grand Prix (vindere, jf. Wikipedia "MGP Junior")
+  ['kickflipper', 'Kickflipper', 'Razz', 2002, true],
+  ['arabiensdroem', 'Arabiens drøm', 'Anne Gadegaard', 2003, true],
+  ['pigenermin', 'Pigen er min', 'Cool Kids', 2004, true],
+  ['shakeshake', 'Shake Shake Shake', 'Nicolai Kielstrup', 2005, true],
+  ['troposto', 'Tro på os to', 'SEB', 2006, true],
+  ['tilsolen', 'Til solen står op', 'Amalie', 2007, true],
+  ['enforalle', 'En for alle, alle for en', 'The Johanssons', 2008, true],
+  ['kunmin', 'Kun min', 'Pelle B', 2009, true],
+  ['troparpadigselv', 'Tro på dig selv', 'Chestnut Avenue', 2011, true],
+  ['jegbliver', "Jeg bli'r ved", 'Energy', 2012, false],
+  ['foersteautograf', 'Den første autograf', 'Kristian', 2013, false],
+  ['duserdenanden', 'Du ser den anden vej', 'Emma Pi', 2014, false],
+  ['dududu', 'Du du du', 'Flora Ofelia', 2015, false],
+  // Dansk Melodi Grand Prix – vindere
+  ['shameonyou', 'Shame on You', 'Tomas Thordarson', 2004, false],
+  ['talkingtoyou', 'Talking to You', 'Jakob Sveistrup', 2005, false],
+  ['twistoflove', 'Twist of Love', 'Sidsel Ben Semmane', 2006, false],
+  ['dramaqueen', 'Drama Queen', 'DQ', 2007, true],
+  ['allnightlong', 'All Night Long', 'Simon Mathew', 2008, false],
+  ['believeagain', 'Believe Again', 'Brinck', 2009, false],
+  ['inamoment', 'In a Moment Like This', "Chanée & N'evergreen", 2010, true],
+  ['newtomorrow', 'New Tomorrow', 'A Friend in London', 2011, false],
+  ['shouldveknown', "Should've Known Better", 'Soluna Samay', 2012, false],
+  ['clichelove', 'Cliché Love Song', 'Basim', 2014, true],
+  ['thewayyouare', 'The Way You Are', 'Anti Social Media', 2015, false],
+  ['soldiersoflove', 'Soldiers of Love', 'Lighthouse X', 2016, false],
+  ['higherground', 'Higher Ground', 'Rasmussen', 2018, true],
 ];
 
 const TAGS: Record<string, string[]> = {
@@ -127,5 +155,12 @@ const TAGS: Record<string, string[]> = {
   flyonwings: ['dansk'], neverever: ['dansk'], sleepingday: ['dansk'], moveyourfeet: ['dansk'], aicha: ['dansk'], bongosong: ['dansk'],
   witchdoctor: ['dansk'], saturdaynight: ['dansk'], dansevise: ['dansk'], discotango: ['dansk'],
 };
+// MGP-bangers (børne-MGP + Dansk Melodi Grand Prix-vindere)
+for (const id of ['kickflipper', 'arabiensdroem', 'pigenermin', 'shakeshake', 'troposto', 'tilsolen', 'enforalle', 'kunmin', 'troparpadigselv',
+  'jegbliver', 'foersteautograf', 'duserdenanden', 'dududu', 'shameonyou', 'talkingtoyou', 'twistoflove', 'dramaqueen', 'allnightlong',
+  'believeagain', 'inamoment', 'newtomorrow', 'shouldveknown', 'clichelove', 'thewayyouare', 'soldiersoflove', 'higherground',
+  'onlyteardrops', 'flyonwings', 'neverever', 'dansevise', 'discotango']) {
+  TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk', 'mgp'])];
+}
 
 export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));

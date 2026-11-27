@@ -97,7 +97,7 @@ Vælg **🎹 Musik-jeopardy** i menuen, eller tilføj runden i fri spiltilstand.
 
 ## Vælg sangkategori
 
-Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilføj runde" i lobbyen, kan du vælge en eller flere sangkategorier: **Julesange, Dansk, Før 2000, 00'erne og 10'erne og frem**. Antallet af sange står ved hver kategori.
+Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilføj runde" i lobbyen, kan du vælge en eller flere sangkategorier: **Julesange, Dansk, MGP-bangers (børne-MGP 2002–2015 og Dansk Melodi Grand Prix-vindere), Før 2000, 00'erne og 10'erne og frem**. Antallet af sange står ved hver kategori.
 - Musikquiz: Runden bruger kun sange fra de valgte kategorier, også sange der ikke er markeret "med i musikquiz". *Spring over* henter også fra samme kategori.
 - Musik-jeopardy: De valgte kategorier bliver kolonnerne på tavlen.
 - *Alle* svarer til det normale udvalg.

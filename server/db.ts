@@ -36,7 +36,8 @@ export class Store {
       for (const id of REMOVED_SEED_IDS) del.run(id);
       for (const seed of SEED_SONGS) {
         const s = this.getSong(seed.id);
-        if (s && !s.tags?.length && seed.tags?.length) this.upsertSong({ ...s, tags: seed.tags });
+        const missing = (seed.tags ?? []).filter((t) => !s?.tags?.includes(t));
+        if (s && missing.length) this.upsertSong({ ...s, tags: [...(s.tags ?? []), ...missing] });
       }
     });
     this.setKV('seedVersion', SEED_VERSION);

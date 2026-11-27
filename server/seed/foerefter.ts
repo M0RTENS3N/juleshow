@@ -20,6 +20,9 @@ const pairs: [string, number][] = [
   ['aicha', 2006], ['flyonwings', 1998], ['saturdaynight', 1997], ['witchdoctor', 2001], ['dansevise', 1970],
   ['moveyourfeet', 2000], ['natteravn', 2007], ['7years', 2017], ['barbiegirl', 1999], ['sleepingday', 1992],
   ['drunkmorning', 2010], ['bongosong', 2003],
+  // MGP
+  ['arabiensdroem', 2006], ['pigenermin', 2002], ['shakeshake', 2008], ['clichelove', 2012], ['dramaqueen', 2009],
+  ['troposto', 2004], ['kunmin', 2011], ['higherground', 2015],
 ];
 
 const diff = (d: number): Difficulty => (d >= 5 ? 'easy' : d >= 2 ? 'medium' : 'hard');

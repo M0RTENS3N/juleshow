@@ -69,4 +69,13 @@ export const NOSTALGI = keep([
   q('open', M, 'Hvad hedder FIFA-spiltilstanden, hvor man åbner pakker og samler spillerkort?', 'Ultimate Team (FUT)', { subtype: 'Gaming' }),
   q('mc', M, 'I hvilket browserspil fra Jagex startede man i byen Lumbridge?', 'RuneScape', { subtype: 'Gaming', options: ['Habbo', 'RuneScape', 'World of Warcraft', 'Club Penguin'] }),
   q('mc', H, 'Hvilket år kom Fortnite Battle Royale?', '2017', { subtype: 'Gaming', options: ['2015', '2016', '2017', '2019'] }),
+  // MGP (tilføjet)
+  q('mc', E, 'Hvem vandt MGP i 2003 med "Arabiens drøm"?', 'Anne Gadegaard', { subtype: 'MGP', options: ['Anne Gadegaard', 'Amalie', 'Sisse Marie', 'Emma Pi'] }),
+  q('mc', E, 'Hvad hed Cool Kids\' vindersang fra MGP 2004?', 'Pigen er min', { subtype: 'MGP', options: ['Pigen er min', 'Kickflipper', 'Kun min', 'Tro på os to'] }),
+  q('open', M, 'Hvilken sang vandt Nicolai MGP 2005 med – og tog med til Junior Eurovision?', 'Shake Shake Shake', { subtype: 'MGP' }),
+  q('mc', H, 'Hvilket år blev MGP ikke afholdt?', '2010', { subtype: 'MGP', options: ['2007', '2010', '2013', '2015'], explanation: 'DR bragte MGP tilbage i 2011.' }),
+  q('mc', M, 'Hvem vandt Dansk Melodi Grand Prix 2014 med "Cliché Love Song"?', 'Basim', { subtype: 'MGP', options: ['Basim', 'Rasmussen', 'Brinck', 'Simon Mathew'] }),
+  q('mc', M, 'Hvilken vinder af Dansk Melodi Grand Prix 2007 hed næsten det samme som sin sang "Drama Queen"?', 'DQ', { subtype: 'MGP', options: ['DQ', 'Basim', 'Brinck', 'Soluna Samay'] }),
+  q('mc', H, 'Hvilket band vandt MGP 2008 med "En for alle, alle for en"?', 'The Johanssons', { subtype: 'MGP', options: ['The Johanssons', 'Cool Kids', 'Chestnut Avenue', 'SEB'] }),
+  q('music', M, 'Hvad hedder MGP-sangen? (Musikspørgsmål)', 'Arabiens drøm – Anne Gadegaard', { subtype: 'MGP', songId: 'arabiensdroem' }),
 ]);
