@@ -130,7 +130,7 @@ const raw: [string, string, string, number, boolean][] = [
   ['foersteautograf', 'Den første autograf', 'Kristian', 2013, false],
   ['duserdenanden', 'Du ser den anden vej', 'Emma Pi', 2014, false],
   ['dududu', 'Du du du', 'Flora Ofelia', 2015, false],
-  // Dansk Melodi Grand Prix – vindere
+  // Dansk Melodi Grand Prix – vindere (danske sange)
   ['shameonyou', 'Shame on You', 'Tomas Thordarson', 2004, false],
   ['talkingtoyou', 'Talking to You', 'Jakob Sveistrup', 2005, false],
   ['twistoflove', 'Twist of Love', 'Sidsel Ben Semmane', 2006, false],
@@ -155,12 +155,12 @@ const TAGS: Record<string, string[]> = {
   flyonwings: ['dansk'], neverever: ['dansk'], sleepingday: ['dansk'], moveyourfeet: ['dansk'], aicha: ['dansk'], bongosong: ['dansk'],
   witchdoctor: ['dansk'], saturdaynight: ['dansk'], dansevise: ['dansk'], discotango: ['dansk'],
 };
-// MGP-bangers (børne-MGP + Dansk Melodi Grand Prix-vindere)
-for (const id of ['kickflipper', 'arabiensdroem', 'pigenermin', 'shakeshake', 'troposto', 'tilsolen', 'enforalle', 'kunmin', 'troparpadigselv',
-  'jegbliver', 'foersteautograf', 'duserdenanden', 'dududu', 'shameonyou', 'talkingtoyou', 'twistoflove', 'dramaqueen', 'allnightlong',
-  'believeagain', 'inamoment', 'newtomorrow', 'shouldveknown', 'clichelove', 'thewayyouare', 'soldiersoflove', 'higherground',
-  'onlyteardrops', 'flyonwings', 'neverever', 'dansevise', 'discotango']) {
-  TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk', 'mgp'])];
-}
+// MGP-bangers = børnenes MGP (vindere 2002–2015)
+export const MGP_SONG_IDS = ['kickflipper', 'arabiensdroem', 'pigenermin', 'shakeshake', 'troposto', 'tilsolen', 'enforalle', 'kunmin',
+  'troparpadigselv', 'jegbliver', 'foersteautograf', 'duserdenanden', 'dududu'];
+for (const id of MGP_SONG_IDS) TAGS[id] = ['dansk', 'mgp'];
+// Dansk Melodi Grand Prix-vindere er danske sange (ikke MGP-kategorien)
+for (const id of ['shameonyou', 'talkingtoyou', 'twistoflove', 'dramaqueen', 'allnightlong', 'believeagain', 'inamoment', 'newtomorrow',
+  'shouldveknown', 'clichelove', 'thewayyouare', 'soldiersoflove', 'higherground']) TAGS[id] = ['dansk'];
 
 export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));

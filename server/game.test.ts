@@ -311,7 +311,10 @@ describe('databaseopdatering', () => {
     expect(store.listQuestions('nostalgi').some((q) => /Bieber/.test(q.question))).toBe(false);
     expect(store.getSong('lastchristmas')!.tags).toContain('jul');
     expect(store.listSongs().filter((s) => s.tags?.includes('dansk')).length).toBeGreaterThanOrEqual(25);
-    expect(store.listSongs().filter((s) => s.tags?.includes('mgp')).length).toBeGreaterThanOrEqual(25);
-    expect(store.getSong('flyonwings')!.tags).toEqual(['dansk', 'mgp']);
+    const mgp = store.listSongs().filter((s) => s.tags?.includes('mgp'));
+    expect(mgp.length).toBe(13);
+    for (const s of mgp) expect(s.year >= 2002 && s.year <= 2015, s.title).toBe(true);
+    expect(store.getSong('clichelove')!.tags).toEqual(['dansk']);
+    expect(store.getSong('flyonwings')!.tags).toEqual(['dansk']);
   });
 });

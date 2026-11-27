@@ -36,8 +36,11 @@ export class Store {
       for (const id of REMOVED_SEED_IDS) del.run(id);
       for (const seed of SEED_SONGS) {
         const s = this.getSong(seed.id);
-        const missing = (seed.tags ?? []).filter((t) => !s?.tags?.includes(t));
-        if (s && missing.length) this.upsertSong({ ...s, tags: [...(s.tags ?? []), ...missing] });
+        if (!s) continue;
+        const missing = (seed.tags ?? []).filter((t) => !s.tags?.includes(t));
+        // 'mgp' styres af standarddata (kun børne-MGP)
+        const stale = (s.tags ?? []).filter((t) => t === 'mgp' && !seed.tags?.includes(t));
+        if (missing.length || stale.length) this.upsertSong({ ...s, tags: [...(s.tags ?? []).filter((t) => !stale.includes(t)), ...missing] });
       }
     });
     this.setKV('seedVersion', SEED_VERSION);
