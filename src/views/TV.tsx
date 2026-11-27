@@ -5,6 +5,7 @@ import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
+import { songCatNames } from '../../shared/music';
 import { ClipPlayer, isClip } from '../components/Clip';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -125,6 +126,7 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
           <div className="round-icon">{cat?.icon}</div>
           <h1 className="round-name">{cat?.name}</h1>
           <p className="round-desc">{cat?.description}</p>
+          {round?.songCats?.length ? <div className="tv-songcats">{songCatNames(round.songCats)}</div> : null}
           <RoundRules view={view} />
           <p className="intro-wait">Gør jer klar – quizmaster starter runden om lidt…</p>
         </div>

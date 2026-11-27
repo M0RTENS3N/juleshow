@@ -95,6 +95,13 @@ TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
 
 Vælg **🎹 Musik-jeopardy** i menuen, eller tilføj runden i fri spiltilstand. Tavlen har kategorierne *Julesange, Dansk, Før 2000, 00'erne og 10'erne og frem*, og hver kategori har felterne 20/10/5/1 sekund til 1/2/3/4 point. Klik på et felt, så spiller sangen automatisk i præcis så mange sekunder. Kategorierne bygger på sangenes år og tags (`jul`, `dansk`), som kan redigeres i sanglisten.
 
+## Vælg sangkategori
+
+Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilføj runde" i lobbyen, kan du vælge en eller flere sangkategorier: **Julesange, Dansk, Før 2000, 00'erne og 10'erne og frem**. Antallet af sange står ved hver kategori.
+- Musikquiz: Runden bruger kun sange fra de valgte kategorier, også sange der ikke er markeret "med i musikquiz". *Spring over* henter også fra samme kategori.
+- Musik-jeopardy: De valgte kategorier bliver kolonnerne på tavlen.
+- *Alle* svarer til det normale udvalg.
+
 ## Musik: præcise klip
 
 - Sangen forudindlæses lydløst, når spørgsmålet vises, så et 1-sekunds-klip starter med det samme med ét klik.

@@ -4,6 +4,7 @@ import { ALL_TEAM_IDS, scaledCount, TEAM_COLOR_NAME } from '../../shared/types';
 import { MODE_INFO } from '../../shared/categories';
 import { api, useGame } from '../lib/socket';
 import { navigate } from '../components/common';
+import { SongCatPicker } from '../components/SongCatPicker';
 
 interface PlanItem {
   categoryId: CategoryId;
@@ -11,6 +12,8 @@ interface PlanItem {
   on: boolean;
   /** true hvis quizmaster selv har ændret antallet – så skaleres det ikke længere med holdene */
   custom: boolean;
+  /** Musikquiz / jeopardy: valgte sangkategorier (tom = alle) */
+  songCats: string[];
 }
 
 interface TeamDraft {
@@ -44,6 +47,7 @@ export default function Setup() {
       count: scaledCount(s.categories[id]?.count ?? 8, prev.length),
       on: mode === 'full' || id === preset,
       custom: false,
+      songCats: [],
     })));
   }, [view]);
 
@@ -73,7 +77,7 @@ export default function Setup() {
       mode,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
-      plan: chosen.map(({ categoryId, count }) => ({ categoryId, count })),
+      plan: chosen.map(({ categoryId, count, songCats }) => ({ categoryId, count, songCats })),
     });
     setBusy(false);
     if (ok) navigate('/qm');
@@ -142,6 +146,9 @@ export default function Setup() {
                 )}
                 <button className="btn sm ghost" onClick={() => move(i, -1)}>▲</button>
                 <button className="btn sm ghost" onClick={() => move(i, 1)}>▼</button>
+                {p.on && (c.id === 'musik' || c.id === 'musikjeopardy') && (
+                  <SongCatPicker jeopardy={c.id === 'musikjeopardy'} value={p.songCats} onChange={(v) => setPlan(plan.map((x, j) => (j === i ? { ...x, songCats: v } : x)))} />
+                )}
               </li>
             );
           })}

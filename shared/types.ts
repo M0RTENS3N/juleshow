@@ -101,6 +101,8 @@ export interface Team {
 export interface RoundPlan {
   categoryId: CategoryId;
   questionIds: string[];
+  /** Musikquiz / musik-jeopardy: valgte sangkategorier (tom = alle) */
+  songCats?: string[];
 }
 
 export interface ScoreEvent {

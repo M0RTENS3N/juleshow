@@ -7,6 +7,8 @@ import { useSfx } from '../lib/sfx';
 import { useMusic } from '../lib/music';
 import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
+import { songCatNames } from '../../shared/music';
+import { SongCatPicker } from '../components/SongCatPicker';
 import { clipLabel, isClip, youtubeId } from '../components/Clip';
 
 export async function openTV() {
@@ -134,7 +136,8 @@ function RoundList({ view, send }: { view: ClientView; send: Send }) {
           return (
             <li key={i} className={`${active ? 'active' : ''} ${i < st.roundIndex ? 'done' : ''}`}>
               <button onClick={() => confirm(`Gå til runde ${i + 1}: ${c?.name}?`) && send('round:goto', { index: i })}>
-                <span>{c?.icon}</span> {c?.name} <small>{r.questionIds.length} sp.</small>
+                <span>{c?.icon}</span> {c?.name} <small>{r.categoryId === 'musikjeopardy' ? 'tavle' : `${r.questionIds.length} sp.`}</small>
+                {r.songCats?.length ? <div className="round-songcats">{songCatNames(r.songCats)}</div> : null}
               </button>
               {active && st.phase === 'question' && (
                 <ol className="q-list">
@@ -167,15 +170,18 @@ function RoundList({ view, send }: { view: ClientView; send: Send }) {
 function AddRound({ view, send }: { view: ClientView; send: Send }) {
   const [cat, setCat] = useState<CategoryId>('jul');
   const [count, setCount] = useState(5);
+  const [songCats, setSongCats] = useState<string[]>([]);
+  const isMusic = cat === 'musik' || cat === 'musikjeopardy';
   return (
     <div className="add-round">
       <h4>Tilføj runde</h4>
       <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}>
         {view.categories.filter((c) => c.id !== 'udfordring').map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
       </select>
-      <input type="number" min={1} max={30} value={count} onChange={(e) => setCount(+e.target.value)} />
-      <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count })}>+ Tilføj</button>
-      <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, start: true })}>Start nu</button>
+      {cat !== 'musikjeopardy' && <input type="number" min={1} max={60} value={count} onChange={(e) => setCount(+e.target.value)} />}
+      {isMusic && <SongCatPicker jeopardy={cat === 'musikjeopardy'} value={songCats} onChange={setSongCats} />}
+      <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined })}>+ Tilføj</button>
+      <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined, start: true })}>Start nu</button>
     </div>
   );
 }

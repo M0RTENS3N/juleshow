@@ -288,6 +288,22 @@ describe('musik-jeopardy', () => {
   });
 });
 
+describe('sangkategorier', () => {
+  it('musikquiz med kun danske sange', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musik', count: 6, songCats: ['dansk'] }] });
+    const ids = g.state.rounds[0].questionIds;
+    expect(ids).toHaveLength(6);
+    for (const id of ids) expect(store.getSong(id.slice(5))!.tags).toContain('dansk');
+    g.dispatch('flow:next');
+    g.dispatch('q:skip');
+    expect(store.getSong(g.state.current.questionId!.slice(5))!.tags).toContain('dansk');
+  });
+  it('musik-jeopardy med valgte kolonner', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: ['jul', 'dansk'] }] });
+    expect(g.state.jeopardy!.columns.map((c) => c.name)).toEqual(['Julesange', 'Dansk']);
+  });
+});
+
 describe('databaseopdatering', () => {
   it('fjerner udgåede standardspørgsmål og har julekalender-spørgsmål', () => {
     expect(store.getQuestion('nostalgi-003')).toBe(null);
