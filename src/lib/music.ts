@@ -83,20 +83,11 @@ export function useMusic(source: Settings['musicSource'], onState: (s: { playing
           });
           a.currentTime = startMs / 1000;
           primedKey.current = key;
-        } else if (source === 'spotify' && spotifyPlayer.status === 'ready' && spotifyPlayer.deviceId) {
-          const uri = await resolveSongUri(song);
-          if (!uri) return;
-          const p = spotifyPlayer.player;
-          await p.setVolume(0);
-          const waiting = spotifyPlayer.waitForPlaying(uri);
-          await spotifyApi(`/me/player/play?device_id=${spotifyPlayer.deviceId}`, 'PUT', { uris: [uri], position_ms: startMs });
-          await waiting;
-          await waitForAudio(startMs, 2000);
-          await p.pause();
-          await p.seek(startMs);
-          primedKey.current = key;
+        } else if (source === 'spotify') {
+          // Find kun sangen på Spotify på forhånd – der må IKKE afspilles noget, før quizmaster klikker
+          await resolveSongUri(song);
         }
-        set({ primed: primedKey.current === key });
+        set({ primed: primedKey.current === key || source === 'spotify' });
       } catch {
         primedKey.current = null;
       } finally {

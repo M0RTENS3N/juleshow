@@ -108,7 +108,7 @@ Når quizmaster trykker **Afslør svar**, eller når der gives point, og svaret 
 
 ## Musik: præcise klip
 
-- Sangen forudindlæses lydløst, når spørgsmålet vises, så et 1-sekunds-klip starter med det samme med ét klik.
+- Musikken starter aldrig af sig selv – kun når quizmaster klikker. Sangen findes på Spotify på forhånd, så et klik starter den hurtigt.
 - Klippets nedtælling starter først, når lyden faktisk kører.
 - Har en sang en stille intro, kan du rykke starten med **+1 s / +5 s** direkte i quizmaster-panelet (gemmes) eller trykke **⏭ Spring sangen over**.
 
