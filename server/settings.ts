@@ -20,6 +20,7 @@ export function defaultSettings(): Settings {
     bonusPoints: 1,
     soloChance: 0.35,
     autoShowQuestion: false,
+    playOnReveal: true,
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
     playedHistory: [],

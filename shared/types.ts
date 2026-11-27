@@ -247,6 +247,8 @@ export interface Settings {
   soloChance: number;
   /** Vis spørgsmål på TV med det samme i stedet for at quizmaster læser op først */
   autoShowQuestion: boolean;
+  /** Afspil sangen/klippet, når svaret afsløres */
+  playOnReveal: boolean;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
   playedHistory: string[];

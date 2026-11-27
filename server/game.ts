@@ -236,6 +236,13 @@ export class GameEngine {
 
   // ---------- Hjælpere ----------
 
+  /** Når svaret afsløres, afspilles spørgsmålets klip på TV'et (sange afspilles af quizmaster-klienten) */
+  private playClipOnReveal(q: Question | null) {
+    const kind = q?.media?.kind;
+    if (!this.settings.playOnReveal || !(kind === 'video' || kind === 'audio' || kind === 'youtube')) return;
+    this.state.clip = { playing: true, seq: (this.state.clip?.seq ?? 0) + 1 };
+  }
+
   private fx(type: FxType, team: TeamId | null = null) {
     this.state.fx = { seq: this.state.fx.seq + 1, type, team };
   }
@@ -532,13 +539,16 @@ export class GameEngine {
         st.current.shown = p.shown ?? !st.current.shown;
         if (st.current.shown) this.fx('question');
         break;
-      case 'q:reveal':
+      case 'q:reveal': {
+        const was = st.current.revealed;
         st.current.revealed = p.revealed ?? !st.current.revealed;
         if (st.current.revealed) {
           st.current.shown = true;
           this.fx('reveal');
+          if (!was) this.playClipOnReveal(q);
         }
         break;
+      }
       case 'q:solo':
         // Reaktionskamp: SOLO til/fra (nyt tilfældigt sted hver gang)
         st.current.solo = p.on ? this.randomSolo() : null;
@@ -574,6 +584,7 @@ export class GameEngine {
         const pts = p.points ?? this.pointsFor(q);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
+        if (!st.current.revealed) this.playClipOnReveal(q);
         st.current.revealed = true;
         st.current.shown = true;
         this.pauseTimer();

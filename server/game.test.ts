@@ -92,6 +92,16 @@ describe('point', () => {
     expect(g.view('tv').question!.clues).toHaveLength(2);
     expect(g.pointsFor(g.currentQuestion)).toBe(2);
   });
+  it('afslør svar afspiller klippet på TV', () => {
+    startRound('film');
+    const q = g.currentQuestion!;
+    store.upsertQuestion({ ...q, media: { kind: 'youtube', src: 'dQw4w9WgXcQ' } });
+    g.dispatch('q:reveal');
+    expect(g.state.clip.playing).toBe(true);
+    const seq = g.state.clip.seq;
+    g.dispatch('q:correct', { team: 'red' });
+    expect(g.state.clip.seq).toBe(seq); // ikke igen, når svaret allerede er vist
+  });
   it('filmklip: afspil viser spørgsmålet og tæller seq op', () => {
     startRound('film');
     g.dispatch('clip:play');

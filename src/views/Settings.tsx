@@ -86,6 +86,7 @@ function GameSettings({ s, save }: P) {
               <option value="mixed">Blandet</option><option value="easy">Let</option><option value="medium">Middel</option><option value="hard">Svær</option>
             </select>
           </label>
+          <label className="check"><input type="checkbox" checked={s.playOnReveal ?? true} onChange={(e) => save({ playOnReveal: e.target.checked })} /> Afspil sangen / klippet, når svaret afsløres</label>
           <label className="check"><input type="checkbox" checked={s.autoShowQuestion} onChange={(e) => save({ autoShowQuestion: e.target.checked })} /> Vis spørgsmål på TV med det samme (ellers læser quizmaster op og trykker "Vis spørgsmål")</label>
           <label>Reaktionskamp: chance for SOLO-spørgsmål (%)<input type="number" min={0} max={100} defaultValue={Math.round((s.soloChance ?? 0.35) * 100)} onBlur={(e) => save({ soloChance: Math.max(0, Math.min(100, +e.target.value)) / 100 })} /></label>
           <label>Bonuspoint (knappen ⭐)<input type="number" defaultValue={s.bonusPoints} onBlur={(e) => save({ bonusPoints: +e.target.value })} /></label>

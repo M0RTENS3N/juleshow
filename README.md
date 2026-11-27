@@ -102,6 +102,10 @@ Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilf�
 - Musik-jeopardy: De valgte kategorier bliver kolonnerne på tavlen.
 - *Alle* svarer til det normale udvalg.
 
+## Afspil ved afsløring
+
+Når quizmaster trykker **Afslør svar**, eller når der gives point, og svaret dermed vises, afspilles sangen automatisk videre fra sit startpunkt. Klip (YouTube, video og lyd) afspilles på TV'et. Det kan slås fra under Indstillinger → Hold & spil.
+
 ## Musik: præcise klip
 
 - Sangen forudindlæses lydløst, når spørgsmålet vises, så et 1-sekunds-klip starter med det samme med ét klik.
