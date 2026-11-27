@@ -26,6 +26,7 @@ export function initialState(settings?: Settings): GameState {
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
+    clip: { playing: false, seq: 0 },
     challenge: { questionId: null, shown: false, revealed: false },
     usedQuestionIds: [],
     log: [],
@@ -146,6 +147,7 @@ export class GameEngine {
     const st = this.state;
     st.current = { questionId: id, shown: this.settings.autoShowQuestion, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
+    st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
     const q = this.resolveQuestion(id);
     const secs = q?.seconds ?? this.categorySeconds(q?.category);
@@ -401,6 +403,21 @@ export class GameEngine {
           st.current.shown = true;
           this.fx('reveal');
         }
+        break;
+      case 'q:clueShow':
+        // Hvem er jeg: vis ledetråd nr. index på TV (og alle før den)
+        if (q?.clues) {
+          st.current.clueIndex = Math.max(0, Math.min(q.clues.length - 1, Number(p.index) || 0));
+          st.current.shown = true;
+          this.fx('question');
+        }
+        break;
+      case 'clip:play':
+        st.current.shown = true;
+        st.clip = { playing: true, seq: (st.clip?.seq ?? 0) + 1 };
+        break;
+      case 'clip:stop':
+        st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
         break;
       case 'q:clue':
         if (q?.clues) {

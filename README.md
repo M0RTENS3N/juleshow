@@ -84,6 +84,22 @@ Når spørgsmålet er læst op, trykker quizmaster **📺 Vis spørgsmål på TV
 Det samme gælder de individuelle udfordringer. Ved Tabu kan man lade ordet blive på quizmasterens skærm.
 Når svaret afsløres, eller der gives point, vises spørgsmålet automatisk. Under Indstillinger → Hold & spil kan man vælge at vise spørgsmålene med det samme.
 
+### Hvem er jeg? – én ledetråd ad gangen
+
+Hver ledetråd har sin egen knap: **Vis ledetråd 1 (3p)**, **Vis ledetråd 2 (2p)** osv. Læs ledetråden højt, og vis den på TV'et. Pointene følger den sidst viste ledetråd.
+
+### Filmklip
+
+Filmspørgsmål (og alle andre spørgsmål) kan have et klip. Opret eller redigér spørgsmålet i editoren, og vælg under *Medie*:
+
+- **YouTube-klip:** indsæt et link, fx filmens officielle trailer. Afspilleren beskæres, så YouTubes titel ikke afslører svaret. Kræver internet, og nogle videoer tillader ikke afspilning uden for YouTube, så test klippet i forvejen.
+- **Videoklip:** upload en videofil (mp4/webm) eller angiv en URL.
+- **Lydklip:** upload en lydfil, fx en kendt filmreplik.
+
+Angiv *start* og *slut* i sekunder for at vise et bestemt udsnit. Under spillet trykker quizmaster **▶ Afspil klip på TV**, og klippet afspilles med lyd på TV'et.
+Browsere tillader først lyd, når der er klikket én gang i TV-vinduet. Klik derfor på TV-skærmen, fx på fuldskærmsknappen, før showet starter.
+Brug kun klip, du har ret til at vise. YouTube-indlejring og egne optagelser er fint til privat brug.
+
 ## Introduktion før hver runde
 
 Før hver runde viser TV'et en introskærm med rundens navn, beskrivelse, regler og pointmuligheder.

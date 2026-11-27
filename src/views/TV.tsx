@@ -5,6 +5,7 @@ import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
+import { ClipPlayer, isClip } from '../components/Clip';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -12,6 +13,17 @@ export default function TV() {
   const { view, connected, clockOffset } = useGame('tv');
   useSfx(view);
   const [fs, setFs] = useState(!!document.fullscreenElement);
+  // Browsere tillader først lyd, når der er klikket/tastet i vinduet
+  const [activated, setActivated] = useState(false);
+  useEffect(() => {
+    const on = () => setActivated(true);
+    window.addEventListener('pointerdown', on, { once: true });
+    window.addEventListener('keydown', on, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', on);
+      window.removeEventListener('keydown', on);
+    };
+  }, []);
 
   useEffect(() => {
     document.title = 'JULESHOW – TV';
@@ -64,6 +76,7 @@ export default function TV() {
       {st.paused && <div className="overlay pause"><h1>PAUSE</h1><p>Vi er straks tilbage ☕</p></div>}
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
+      {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
     </div>
   );
 }
@@ -178,9 +191,9 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
           <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {q.subtype ?? cat?.short}</span>
         </div>
         {showTimer && <div className="qtimer"><CountdownRing seconds={secs} total={st.timer.duration} size={130} /></div>}
-        <div className="listen-icon">🎙️</div>
-        <h2 className="listen-title">Lyt godt efter…</h2>
-        <p className="listen-sub">Quizmaster læser spørgsmålet op</p>
+        <div className="listen-icon">{q.type === 'clues' ? '🕵️' : '🎙️'}</div>
+        <h2 className="listen-title">{q.type === 'clues' ? 'Hvem er jeg?' : 'Lyt godt efter…'}</h2>
+        <p className="listen-sub">{q.type === 'clues' ? 'Første ledetråd kommer nu – lyt godt efter' : 'Quizmaster læser spørgsmålet op'}</p>
         {(q.type === 'music' || q.type === 'beforeafter') && <MusicPanel view={view} />}
         <Awarded view={view} />
       </div>
@@ -198,7 +211,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
       {q.type === 'beforeafter' && <div className="big-year">{q.year}</div>}
       {q.media?.kind === 'emoji' && <div className="emoji-media">{q.media.src}</div>}
       {q.media?.kind === 'image' && <img className="img-media" src={q.media.src} alt="" />}
-      {q.media?.kind === 'video' && <video className="img-media" src={q.media.src} autoPlay muted loop />}
+      {isClip(q.media) && <ClipPlayer media={q.media!} clip={st.clip ?? { playing: false, seq: 0 }} />}
 
       {q.type !== 'clues' && <h2 className="qtext">{q.question}</h2>}
 

@@ -3,6 +3,7 @@ import type { CategoryId, Question, QType, Song } from '../../shared/types';
 import { CATEGORIES } from '../../shared/categories';
 import { api, uploadFile } from '../lib/socket';
 import { navigate } from '../components/common';
+import { isClip, youtubeId } from '../components/Clip';
 
 const TYPES: [QType, string][] = [
   ['open', 'Åbent spørgsmål'], ['mc', 'Multiple choice'], ['truefalse', 'Sandt/falsk'], ['clues', 'Ledetråde (Hvem er jeg)'],
@@ -184,15 +185,15 @@ function QuestionForm({ q, songs, onChange, onSave, onCancel }: { q: Question; s
         <div className="form-grid">
           <label>Medie
             <select value={q.media?.kind ?? ''} onChange={(e) => set({ media: e.target.value ? { kind: e.target.value as any, src: q.media?.src ?? '' } : undefined })}>
-              <option value="">Intet</option><option value="emoji">Emojis</option><option value="image">Billede</option><option value="video">Video</option>
+              <option value="">Intet</option><option value="emoji">Emojis</option><option value="image">Billede</option><option value="video">Videoklip (fil/URL)</option><option value="youtube">YouTube-klip</option><option value="audio">Lydklip</option>
             </select>
           </label>
           {q.media && (
-            <label>{q.media.kind === 'emoji' ? 'Emojis' : 'URL eller upload'}
+            <label>{q.media.kind === 'emoji' ? 'Emojis' : q.media.kind === 'youtube' ? 'YouTube-link' : 'URL eller upload'}
               <div className="row">
                 <input value={q.media.src} onChange={(e) => set({ media: { ...q.media!, src: e.target.value } })} />
-                {q.media.kind !== 'emoji' && (
-                  <label className="btn sm">Upload<input type="file" hidden accept="image/*,video/*" onChange={async (e) => {
+                {q.media.kind !== 'emoji' && q.media.kind !== 'youtube' && (
+                  <label className="btn sm">Upload<input type="file" hidden accept={q.media.kind === 'audio' ? 'audio/*' : q.media.kind === 'video' ? 'video/*' : 'image/*'} onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (f) set({ media: { ...q.media!, src: await uploadFile(f) } });
                   }} /></label>
@@ -202,6 +203,15 @@ function QuestionForm({ q, songs, onChange, onSave, onCancel }: { q: Question; s
           )}
         </div>
         {q.media?.kind === 'image' && q.media.src && <img className="preview-img" src={q.media.src} alt="" />}
+        {isClip(q.media) && (
+          <div className="form-grid">
+            <label>Klip starter ved (sek.)<input type="number" min={0} step={0.5} value={q.media!.start ?? ''} onChange={(e) => set({ media: { ...q.media!, start: e.target.value === '' ? undefined : +e.target.value } })} /></label>
+            <label>Klip slutter ved (sek., tom = til slut)<input type="number" min={0} step={0.5} value={q.media!.end ?? ''} onChange={(e) => set({ media: { ...q.media!, end: e.target.value === '' ? undefined : +e.target.value } })} /></label>
+          </div>
+        )}
+        {q.media?.kind === 'youtube' && q.media.src && !youtubeId(q.media.src) && <p className="error">Kunne ikke finde et YouTube-video-ID i linket.</p>}
+        {isClip(q.media) && <p className="muted small">Tip: Brug fx filmens officielle trailer på YouTube eller dine egne klip. Nogle YouTube-videoer tillader ikke afspilning uden for YouTube – test klippet før juleaften.</p>}
+        {q.media?.kind === 'video' && q.media.src && <video className="preview-img" src={q.media.src} controls muted />}
         <div className="row">
           <button className="btn gold" onClick={onSave}>Gem</button>
           <button className="btn ghost" onClick={onCancel}>Annullér</button>

@@ -6,6 +6,7 @@ import { useSfx } from '../lib/sfx';
 import { useMusic } from '../lib/music';
 import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
+import { clipLabel, isClip, youtubeId } from '../components/Clip';
 
 export async function openTV() {
   let features = 'popup,width=1280,height=720';
@@ -239,11 +240,37 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
         </div>
         {q.media?.kind === 'emoji' && <div className="qm-emoji">{q.media.src}</div>}
         {q.media?.kind === 'image' && <img className="qm-img" src={q.media.src} alt="" />}
+        {isClip(q.media) && (
+          <div className="clip-ctrl">
+            <b>🎬 {clipLabel(q.media!)}</b>
+            <button className={`btn big ${st.clip?.playing ? '' : 'gold'}`} onClick={() => send('clip:play')}>{st.clip?.playing ? '↺ Afspil klip igen' : '▶ Afspil klip på TV'}</button>
+            <button className="btn" disabled={!st.clip?.playing} onClick={() => send('clip:stop')}>■ Stop klip</button>
+            {q.media!.kind === 'youtube' ? (
+              <a className="small" href={`https://www.youtube.com/watch?v=${youtubeId(q.media!.src)}&t=${q.media!.start ?? 0}`} target="_blank" rel="noreferrer">Se klippet selv (åbner YouTube)</a>
+            ) : (
+              <details className="small"><summary>Forhåndsvis klip (uden lyd på TV)</summary>{q.media!.kind === 'audio' ? <audio src={q.media!.src} controls /> : <video className="qm-img" src={q.media!.src} controls />}</details>
+            )}
+            <span className="muted small">Klippet afspilles på TV'et med lyd. "Afspil" viser også spørgsmålet på TV.</span>
+          </div>
+        )}
         <h2 className="qm-question">{q.type === 'beforeafter' ? `${q.question}` : q.question}</h2>
         {q.clues && (
-          <ol className="qm-clues">
-            {q.clues.map((cl, i) => <li key={i} className={i <= c.clueIndex ? 'shown' : ''}>{cl} <small>({s.cluePoints[i] ?? 1}p)</small></li>)}
-          </ol>
+          <div className="clue-ctrl">
+            <small className="muted">Læs ledetråden højt, og vis den derefter på TV. Pointene følger den sidst viste ledetråd.</small>
+            {q.clues.map((cl, i) => {
+              const onTv = (c.shown || c.revealed) && i <= c.clueIndex;
+              const next = !onTv && (i === 0 || ((c.shown || c.revealed) && i === c.clueIndex + 1));
+              return (
+                <div key={i} className={`clue-row ${onTv ? 'on' : ''}`}>
+                  <span className="clue-n">{i + 1}</span>
+                  <span className="clue-t">{cl}</span>
+                  {onTv ? <span className="clue-state">📺 På TV</span> : (
+                    <button className={`btn ${next ? 'gold' : 'ghost sm'}`} onClick={() => send('q:clueShow', { index: i })}>Vis ledetråd {i + 1} ({s.cluePoints[i] ?? 1}p)</button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
         {q.forbidden && <p>Forbudte ord: {q.forbidden.join(', ')}</p>}
         {q.options && <div className="qm-options">{q.options.map((o) => <span key={o} className={o === q.answer ? 'right' : ''}>{o}</span>)}</div>}
@@ -253,18 +280,18 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
           {q.song && <div className="muted">🎵 {q.song.title} – {q.song.artist} ({q.song.year})</div>}
           {q.explanation && <div className="muted">{q.explanation}</div>}
         </div>
-        <div className={`show-bar ${c.shown || c.revealed ? 'on' : ''}`}>
+        {!q.clues && <div className={`show-bar ${c.shown || c.revealed ? 'on' : ''}`}>
           <span>{c.shown || c.revealed ? '📺 Spørgsmålet vises på TV' : '🎙️ Læs spørgsmålet højt – TV\'et viser kun "Lyt godt efter…"'}</span>
           {!c.revealed && (
             <button className={`btn big ${c.shown ? '' : 'gold'}`} onClick={() => send('q:show')}>{c.shown ? 'Skjul spørgsmål på TV' : '📺 Vis spørgsmål på TV (V)'}</button>
           )}
-        </div>
+        </div>}
         <div className="row wrap">
           <button className={`btn ${c.revealed ? '' : 'gold'}`} onClick={() => send('q:reveal')}>{c.revealed ? '🙈 Skjul svar på TV' : '👁 Afslør svar på TV'}</button>
           {q.clues && (
             <>
-              <button className="btn" disabled={c.clueIndex >= q.clues.length - 1} onClick={() => send('q:clue', { delta: 1 })}>Næste ledetråd ({s.cluePoints[c.clueIndex + 1] ?? '–'}p)</button>
-              <button className="btn ghost" disabled={c.clueIndex === 0} onClick={() => send('q:clue', { delta: -1 })}>Forrige ledetråd</button>
+              <button className="btn ghost" disabled={c.clueIndex === 0} onClick={() => send('q:clue', { delta: -1 })}>↩ Træk sidste ledetråd tilbage</button>
+              <button className="btn ghost" disabled={!c.shown} onClick={() => send('q:show', { shown: false })}>Skjul ledetråde på TV</button>
             </>
           )}
           <button className="btn ghost" onClick={() => send('q:prev')} disabled={st.questionIndex === 0 || st.phase !== 'question'}>◀ Forrige</button>

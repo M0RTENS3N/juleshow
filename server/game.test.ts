@@ -83,6 +83,25 @@ describe('point', () => {
     g.dispatch('q:correct', { team: 'blue' });
     expect(g.state.teams.blue.score).toBe(2);
   });
+  it('hvem er jeg viser én ledetråd ad gangen på TV', () => {
+    startRound('hvemerjeg');
+    expect(g.view('tv').question!.concealed).toBe(true);
+    g.dispatch('q:clueShow', { index: 0 });
+    expect(g.view('tv').question!.clues).toHaveLength(1);
+    g.dispatch('q:clueShow', { index: 1 });
+    expect(g.view('tv').question!.clues).toHaveLength(2);
+    expect(g.pointsFor(g.currentQuestion)).toBe(2);
+  });
+  it('filmklip: afspil viser spørgsmålet og tæller seq op', () => {
+    startRound('film');
+    g.dispatch('clip:play');
+    expect(g.state.clip).toEqual({ playing: true, seq: 1 });
+    expect(g.state.current.shown).toBe(true);
+    g.dispatch('clip:stop');
+    expect(g.state.clip.playing).toBe(false);
+    g.dispatch('flow:next');
+    expect(g.state.clip.playing).toBe(false);
+  });
   it('hvem er jeg giver 3/2/1 point efter ledetråde', () => {
     startRound('hvemerjeg');
     g.dispatch('q:clue');

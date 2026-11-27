@@ -20,8 +20,11 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export type ScoringMode = 'standard' | 'music' | 'clues' | 'buzzer';
 
 export interface Media {
-  kind: 'image' | 'emoji' | 'audio' | 'video';
+  kind: 'image' | 'emoji' | 'audio' | 'video' | 'youtube';
   src: string;
+  /** Klip: start og slut i sekunder */
+  start?: number;
+  end?: number;
 }
 
 export interface Question {
@@ -154,6 +157,11 @@ export interface CurrentQuestionState {
   wrong: TeamId[];
 }
 
+export interface ClipState {
+  playing: boolean;
+  seq: number;
+}
+
 export interface ChallengeState {
   questionId: string | null;
   shown: boolean;
@@ -173,6 +181,7 @@ export interface GameState {
   buzzer: BuzzerState;
   timer: TimerState;
   music: MusicState;
+  clip: ClipState;
   challenge: ChallengeState;
   usedQuestionIds: string[];
   log: ScoreEvent[];

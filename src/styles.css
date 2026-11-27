@@ -479,3 +479,24 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .show-bar.on { background: #2fbf7118; border-color: var(--green); }
 .show-bar span { font-weight: 700; }
 .small-q { font-size: 16px; }
+
+/* Filmklip */
+.clip-video { width: min(64vw, 1200px); aspect-ratio: 16 / 9; border: 0; border-radius: 1vw; background: #000; box-shadow: 0 10px 40px #000a; margin-bottom: 1vh; }
+.clip-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.clip-box { width: min(50vw, 900px); aspect-ratio: 16 / 9; border-radius: 1vw; background: #0008; border: 2px dashed #ffffff33; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; font-size: 2vw; margin-bottom: 1vh; }
+.clip-box span { font-size: 6vw; animation: pulse 1s infinite alternate; }
+.clip-audio { display: flex; flex-direction: column; align-items: center; gap: 1vh; font-size: 2vw; margin-bottom: 1vh; }
+.clip-muted { color: var(--gold); font-size: 1.2vw; }
+.sound-hint { position: fixed; left: 50%; bottom: 1vh; transform: translateX(-50%); z-index: 40; background: #000c; border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+.clip-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #8e4ec61f; border: 1px solid #8e4ec6; }
+.clip-ctrl audio { width: 100%; }
+/* Ledetråde – én ad gangen */
+.clue-ctrl { display: flex; flex-direction: column; gap: 6px; }
+.clue-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: #ffffff08; border: 1px solid var(--line); }
+.clue-row.on { background: #2fbf7118; border-color: var(--green); }
+.clue-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #241800; font-weight: 800; }
+.clue-t { font-size: 16px; }
+.clue-state { color: var(--green); font-weight: 700; white-space: nowrap; }
+.clip-cover { position: absolute; inset: 0; width: 100%; height: calc(100% - 1vh); background: #0b1128; border-style: solid; }
+.clip-yt { position: relative; overflow: hidden; width: min(64vw, 1200px); aspect-ratio: 16 / 9; border-radius: 1vw; background: #000; box-shadow: 0 10px 40px #000a; margin-bottom: 1vh; }
+.clip-yt iframe { position: absolute; left: -10%; width: 120%; top: -18%; height: 136%; border: 0; pointer-events: none; }
