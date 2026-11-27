@@ -1,6 +1,12 @@
-export type TeamId = 'red' | 'blue';
+/** Op til 6 hold. De to første (rød/blå) er standard. */
+export type TeamId = 'red' | 'blue' | 'green' | 'yellow' | 'purple' | 'orange';
+export const ALL_TEAM_IDS: TeamId[] = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
+/** Bruges som standard og i tests – i spillet bruges state.teamIds */
 export const TEAM_IDS: TeamId[] = ['red', 'blue'];
-export const otherTeam = (t: TeamId): TeamId => (t === 'red' ? 'blue' : 'red');
+export const TEAM_COLOR_NAME: Record<TeamId, string> = {
+  red: 'Rød', blue: 'Blå', green: 'Grøn', yellow: 'Gul', purple: 'Lilla', orange: 'Orange',
+};
+export const TEAM_KEYS: Record<TeamId, string> = { red: 'R', blue: 'B', green: 'G', yellow: 'Y', purple: 'P', orange: 'O' };
 
 export type CategoryId =
   | 'musik'
@@ -13,11 +19,15 @@ export type CategoryId =
   | 'reaktion'
   | 'nostalgi'
   | 'umulige'
+  | 'julekalender'
+  | 'musikjeopardy'
   | 'udfordring';
 
 export type QType = 'open' | 'mc' | 'truefalse' | 'music' | 'beforeafter' | 'clues' | 'buzzer' | 'challenge';
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export type ScoringMode = 'standard' | 'music' | 'clues' | 'buzzer';
+export type ScoringMode = 'standard' | 'music' | 'clues' | 'buzzer' | 'jeopardy';
+/** Hvordan spørgsmålene i en kategori stilles */
+export type AnswerMode = 'buzz' | 'write' | 'alternate';
 
 export interface Media {
   kind: 'image' | 'emoji' | 'audio' | 'video' | 'youtube';
@@ -60,9 +70,11 @@ export interface Song {
   spotifyUri?: string;
   /** Filnavn i ./music til lokal afspilning */
   localFile?: string;
-  /** Hvor i nummeret klippet starter (ms) */
+  /** Hvor i nummeret klippet starter (ms) – bruges til at springe stille intro over */
   startMs?: number;
   inMusicQuiz: boolean;
+  /** Fx "jul" eller "dansk" – bruges til kategorier i musik-jeopardy */
+  tags?: string[];
 }
 
 export interface CategoryDef {
@@ -72,6 +84,7 @@ export interface CategoryDef {
   icon: string;
   description: string;
   scoring: ScoringMode;
+  mode: AnswerMode;
   points: number;
   count: number;
   seconds: number;
@@ -128,7 +141,7 @@ export interface BuzzerState {
   player: string | null;
   lockedOut: TeamId[];
   at: number | null;
-  /** true når et forkert svar har givet modstanderen chancen */
+  /** true når et forkert svar har givet et andet hold chancen */
   steal: boolean;
 }
 
@@ -155,6 +168,8 @@ export interface CurrentQuestionState {
   attempt: number;
   awarded: Partial<Record<TeamId, number>>;
   wrong: TeamId[];
+  /** Reaktionskamp: SOLO-skilt et tilfældigt sted på TV (procent af skærmen) */
+  solo?: { x: number; y: number } | null;
 }
 
 export interface ClipState {
@@ -168,11 +183,25 @@ export interface ChallengeState {
   revealed: boolean;
 }
 
+export interface JeopardyCell {
+  seconds: number;
+  points: number;
+  songId: string | null;
+  used: boolean;
+}
+
+export interface JeopardyState {
+  columns: { name: string; cells: JeopardyCell[] }[];
+  active: { col: number; row: number } | null;
+}
+
 export interface GameState {
   gameId: string | null;
   phase: Phase;
   mode: 'full' | 'free' | null;
   paused: boolean;
+  /** Holdenes rækkefølge (2–6 hold) */
+  teamIds: TeamId[];
   teams: Record<TeamId, Team>;
   rounds: RoundPlan[];
   roundIndex: number;
@@ -183,6 +212,7 @@ export interface GameState {
   music: MusicState;
   clip: ClipState;
   challenge: ChallengeState;
+  jeopardy: JeopardyState | null;
   usedQuestionIds: string[];
   log: ScoreEvent[];
   winner: TeamId | 'tie' | null;
@@ -194,6 +224,7 @@ export interface CategorySettings {
   points: number;
   count: number;
   seconds: number;
+  mode: AnswerMode;
 }
 
 export interface Settings {
@@ -210,6 +241,8 @@ export interface Settings {
   musicSnippets: number[];
   cluePoints: number[];
   bonusPoints: number;
+  /** Reaktionskamp: sandsynlighed for et SOLO-spørgsmål (0–1) */
+  soloChance: number;
   /** Vis spørgsmål på TV med det samme i stedet for at quizmaster læser op først */
   autoShowQuestion: boolean;
   musicSource: 'spotify' | 'local' | 'manual';
@@ -239,3 +272,12 @@ export interface PublicQuestion extends Partial<Question> {
   /** TV: spørgsmålet er endnu ikke vist – quizmaster læser det op */
   concealed?: boolean;
 }
+
+/** Hvilket hold har turen, når holdene skiftes til at svare */
+export function turnTeam(state: Pick<GameState, 'teamIds' | 'questionIndex' | 'roundIndex'>): TeamId {
+  const ids = state.teamIds?.length ? state.teamIds : TEAM_IDS;
+  return ids[(state.questionIndex + state.roundIndex) % ids.length];
+}
+
+/** Antal spørgsmål skaleret efter antal hold (basis er 2 hold) */
+export const scaledCount = (base: number, teams: number) => Math.max(1, Math.round((base * Math.max(2, teams)) / 2));

@@ -87,6 +87,25 @@ const raw: [string, string, string, number, boolean][] = [
   ['tiktok', 'TiK ToK', 'Kesha', 2009, false],
   ['wreckingball', 'Wrecking Ball', 'Miley Cyrus', 2013, false],
   ['allaboutbass', 'All About That Bass', 'Meghan Trainor', 2014, false],
+  // Tilføjet: danske og julesange (bruges bl.a. i musik-jeopardy)
+  ['mamasaid', 'Mama Said', 'Lukas Graham', 2015, true],
+  ['finalsong', 'Final Song', 'MØ', 2016, true],
+  ['fascination', 'Fascination', 'Alphabeat', 2007, true],
+  ['parisberlin', 'From Paris to Berlin', 'Infernal', 2004, true],
+  ['youandi', 'You and I', 'Medina', 2009, true],
+  ['stillcounting', 'Still Counting', 'Volbeat', 2008, false],
+  ['doctorjones', 'Doctor Jones', 'Aqua', 1997, false],
+  ['wonderfulxmas', 'Wonderful Christmastime', 'Paul McCartney', 1979, false],
+  ['underneathtree', 'Underneath the Tree', 'Kelly Clarkson', 2013, false],
+  ['drivinghome', 'Driving Home for Christmas', 'Chris Rea', 1986, false],
+  ['stepintoxmas', 'Step Into Christmas', 'Elton John', 1973, false],
 ];
 
-export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0 }));
+const TAGS: Record<string, string[]> = {
+  lastchristmas: ['jul'], alliwant: ['jul'], feliznavidad: ['jul'], fairytale: ['jul'], rockinaround: ['jul'], jinglebellrock: ['jul'],
+  bandaid: ['jul'], santatellme: ['jul'], mistletoe: ['jul'], wonderfulxmas: ['jul'], underneathtree: ['jul'], drivinghome: ['jul'], stepintoxmas: ['jul'],
+  '7years': ['dansk'], natteravn: ['dansk'], onlyteardrops: ['dansk'], barbiegirl: ['dansk'], mamasaid: ['dansk'], finalsong: ['dansk'],
+  fascination: ['dansk'], parisberlin: ['dansk'], youandi: ['dansk'], stillcounting: ['dansk'], doctorjones: ['dansk'],
+};
+
+export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));

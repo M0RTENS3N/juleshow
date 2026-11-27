@@ -1,9 +1,9 @@
-import { maker, E, M, H } from './util';
+import { maker, keep, E, M, H } from './util';
 
 // Kun Counter-Strike: Global Offensive (2012–2023). Intet om CS2.
 const q = maker('csgo');
 
-export const CSGO = [
+export const CSGO = keep([
   // Maps
   q('mc', E, 'På hvilket map finder man callouten "Banana"?', 'Inferno', { subtype: 'Gæt mappet', options: ['Dust II', 'Inferno', 'Mirage', 'Train'] }),
   q('open', M, 'Gæt mappet: "Long A", "Catwalk", "Xbox" og "Goose".', 'Dust II', { subtype: 'Gæt mappet' }),
@@ -17,22 +17,22 @@ export const CSGO = [
   q('mc', M, 'Hvilket populært map blev genudgivet i en helt ny, renoveret udgave i oktober 2017?', 'Dust II', { subtype: 'Gamle versioner', options: ['Nuke', 'Dust II', 'Mirage', 'Train'] }),
 
   // Våben og priser
-  q('mc', E, 'Hvad koster en AK-47 i CS:GO?', '$2700', { subtype: 'Våbenpriser', options: ['$2500', '$2700', '$3100', '$3500'] }),
+  q.removed('mc', E, 'Hvad koster en AK-47 i CS:GO?', '$2700', { subtype: 'Våbenpriser', options: ['$2500', '$2700', '$3100', '$3500'] }),
   q('mc', E, 'Hvad koster en AWP i CS:GO?', '$4750', { subtype: 'Våbenpriser', options: ['$4500', '$4750', '$5000', '$5500'] }),
   q('mc', M, 'Hvad koster en M4A4 i CS:GO?', '$3100', { subtype: 'Våbenpriser', options: ['$2900', '$3100', '$3300', '$2700'] }),
   q('mc', M, 'Hvad koster Kevlar + Hjelm?', '$1000', { subtype: 'Våbenpriser', options: ['$650', '$800', '$1000', '$1200'] }),
   q('mc', M, 'Hvor mange penge får du for et knivdrab i competitive?', '$1500', { subtype: 'Spilmekanik', options: ['$300', '$600', '$1000', '$1500'] }),
   q('mc', H, 'Hvor mange penge får du for et drab med AWP i competitive?', '$100', { subtype: 'Spilmekanik', options: ['$100', '$300', '$600', '$50'] }),
-  q('mc', E, 'Hvad er det maksimale antal penge man kan have i CS:GO competitive?', '$16.000', { subtype: 'Spilmekanik', options: ['$10.000', '$12.000', '$16.000', '$20.000'] }),
+  q.removed('mc', E, 'Hvad er det maksimale antal penge man kan have i CS:GO competitive?', '$16.000', { subtype: 'Spilmekanik', options: ['$10.000', '$12.000', '$16.000', '$20.000'] }),
   q('mc', M, 'Hvor lang tid tager det at desarmere bomben UDEN kit?', '10 sekunder', { subtype: 'Spilmekanik', options: ['5 sekunder', '7 sekunder', '10 sekunder', '15 sekunder'], explanation: 'Med defuse kit tager det kun 5 sekunder.' }),
   q('mc', M, 'Hvor mange sekunder går der fra bomben er plantet, til den springer (competitive)?', '40 sekunder', { subtype: 'Spilmekanik', options: ['30 sekunder', '35 sekunder', '40 sekunder', '45 sekunder'] }),
   q('mc', M, 'Hvor mange runder skulle man vinde for at vinde en almindelig competitive-kamp (MR15)?', '16', { subtype: 'Spilmekanik', options: ['13', '15', '16', '19'] }),
-  q('open', E, 'Hvilken pistol starter Terroristerne med som standard?', 'Glock-18', { subtype: 'Våben' }),
+  q.removed('open', E, 'Hvilken pistol starter Terroristerne med som standard?', 'Glock-18', { subtype: 'Våben' }),
   q('mc', M, 'Hvilket våben er T-sidens svar på CT-sidens FAMAS?', 'Galil AR', { subtype: 'Våben', options: ['Galil AR', 'SG 553', 'AUG', 'MAC-10'] }),
   q('mc', M, 'Hvilken revolver kom ind i spillet i december 2015 og var så overpowered, at den hurtigt blev nerfet?', 'R8 Revolver', { subtype: 'Gamle opdateringer', options: ['Desert Eagle', 'R8 Revolver', 'CZ75-Auto', 'Dual Berettas'] }),
-  q('mc', E, 'Hvad hedder tasergeværet i CS:GO?', 'Zeus x27', { subtype: 'Våben', options: ['Taser 9000', 'Zeus x27', 'Shock-17', 'Volt'] }),
+  q.removed('mc', E, 'Hvad hedder tasergeværet i CS:GO?', 'Zeus x27', { subtype: 'Våben', options: ['Taser 9000', 'Zeus x27', 'Shock-17', 'Volt'] }),
   q('mc', H, 'Hvilken M4A4-skin er den eneste "Contraband"-skin i spillet?', 'Howl', { subtype: 'Våben', options: ['Asiimov', 'Howl', 'Poseidon', 'Dragon King'] }),
-  q('truefalse', E, 'Sandt eller falsk: Et AK-47-headshot dræber en modstander med fuld rustning og hjelm med ét skud.', 'Sandt', { subtype: 'Våben', options: ['Sandt', 'Falsk'] }),
+  q.removed('truefalse', E, 'Sandt eller falsk: Et AK-47-headshot dræber en modstander med fuld rustning og hjelm med ét skud.', 'Sandt', { subtype: 'Våben', options: ['Sandt', 'Falsk'] }),
 
   // Spillere
   q('open', E, 'Gæt spilleren: Ukrainsk AWP-geni, spillede for Natus Vincere, kåret som verdens bedste spiller af HLTV flere gange.', 's1mple (Oleksandr Kostyliev)', { subtype: 'Gæt spilleren' }),
@@ -46,7 +46,7 @@ export const CSGO = [
   q('mc', M, 'Hvilken brasiliansk spiller blev kaldt "The Godfather" af brasiliansk CS?', 'FalleN', { subtype: 'Professionelle spillere', options: ['fer', 'FalleN', 'TACO', 'fnx'] }),
 
   // Hold og Majors
-  q('mc', E, 'Hvilket dansk hold vandt fire CS:GO Majors, heraf tre i træk?', 'Astralis', { subtype: 'Professionelle hold', options: ['Heroic', 'Astralis', 'North', 'MAD Lions'] }),
+  q.removed('mc', E, 'Hvilket dansk hold vandt fire CS:GO Majors, heraf tre i træk?', 'Astralis', { subtype: 'Professionelle hold', options: ['Heroic', 'Astralis', 'North', 'MAD Lions'] }),
   q('mc', M, 'Hvem vandt den allerførste CS:GO Major, DreamHack Winter 2013?', 'Fnatic', { subtype: 'Major-turneringer', options: ['Ninjas in Pyjamas', 'Fnatic', 'Virtus.pro', 'Team LDLC'] }),
   q('mc', M, 'Hvilket hold vandt ELEAGUE Major Boston 2018 som det første nordamerikanske hold nogensinde?', 'Cloud9', { subtype: 'Major-turneringer', options: ['Team Liquid', 'Cloud9', 'Evil Geniuses', 'OpTic Gaming'], explanation: 'Finalen mod FaZe blev afgjort i dobbelt overtid på Inferno.' }),
   q('mc', M, 'Hvem vandt PGL Major Stockholm 2021 uden at tabe et eneste map?', 'Natus Vincere', { subtype: 'Major-turneringer', options: ['Natus Vincere', 'G2', 'Gambit', 'Heroic'] }),
@@ -69,4 +69,24 @@ export const CSGO = [
   q('mc', M, 'Hvad hedder 2v2-spiltilstanden, der kom i 2017?', 'Wingman', { subtype: 'Gamle opdateringer', options: ['Duo', 'Wingman', 'Partners', 'Arms Race'] }),
   q('mc', H, 'Hvilket firma udviklede CS:GO sammen med Valve?', 'Hidden Path Entertainment', { subtype: 'Gamle versioner', options: ['Hidden Path Entertainment', 'Turtle Rock Studios', 'Gearbox', 'DICE'] }),
   q('truefalse', M, 'Sandt eller falsk: I CS:GO kunne man maksimalt bære to flashbangs ad gangen.', 'Sandt', { subtype: 'Spilmekanik', options: ['Sandt', 'Falsk'] }),
-];
+  // Ekstra svære (tilføjet)
+  q('mc', H, 'Hvem var HLTV\'s bedste spiller i både 2016 og 2017?', 'coldzera', { subtype: 'Professionelle spillere', options: ['s1mple', 'coldzera', 'device', 'NiKo'] }),
+  q('mc', H, 'Hvem var HLTV\'s bedste spiller i 2015?', 'kennyS', { subtype: 'Professionelle spillere', options: ['olofmeister', 'kennyS', 'GuardiaN', 'KRIMZ'] }),
+  q('open', H, 'Hvilken svensker var HLTV\'s bedste spiller i både 2013 og 2014?', 'GeT_RiGhT (Christopher Alesund)', { subtype: 'Professionelle spillere' }),
+  q('mc', H, 'Hvem var HLTV\'s bedste spiller i både 2019 og 2020?', 'ZywOo', { subtype: 'Professionelle spillere', options: ['s1mple', 'ZywOo', 'device', 'electronic'] }),
+  q('mc', H, 'Hvem var in-game leader for Gambit, da de vandt PGL Major Kraków 2017?', 'Zeus', { subtype: 'Major-turneringer', options: ['Zeus', 'Dosia', 'AdreN', 'mou'] }),
+  q('mc', H, 'Hvilket hold tabte finalen ved PGL Major Kraków 2017?', 'Immortals', { subtype: 'Major-turneringer', options: ['Immortals', 'Astralis', 'Virtus.pro', 'FaZe Clan'] }),
+  q('mc', H, 'Hvilket hold tabte finalen mod Astralis ved ELEAGUE Major Atlanta 2017?', 'Virtus.pro', { subtype: 'Major-turneringer', options: ['SK Gaming', 'Virtus.pro', 'Fnatic', 'FaZe Clan'] }),
+  q('mc', H, 'Hvilket hold tabte finalen mod Astralis ved FACEIT Major London 2018?', 'Natus Vincere', { subtype: 'Major-turneringer', options: ['Natus Vincere', 'MIBR', 'Team Liquid', 'FaZe Clan'] }),
+  q('mc', H, 'Hvilket finsk hold nåede finalen ved IEM Katowice Major 2019?', 'ENCE', { subtype: 'Major-turneringer', options: ['ENCE', 'HAVU', 'Hard Legion', 'Kinguin'] }),
+  q('mc', H, 'Hvem var in-game leader for Astralis under alle fire Major-sejre?', 'gla1ve', { subtype: 'Professionelle spillere', options: ['karrigan', 'gla1ve', 'Xyp9x', 'dupreeh'] }),
+  q('open', H, 'Under hvilket amerikansk organisationsnavn spillede device, dupreeh og Xyp9x i 2015, før Astralis blev dannet?', 'TSM (Team SoloMid)', { subtype: 'Professionelle hold' }),
+  q('mc', H, 'Hvem var in-game leader for Natus Vincere, da de vandt PGL Major Stockholm 2021?', 'Boombl4', { subtype: 'Professionelle spillere', options: ['s1mple', 'electroNic', 'Boombl4', 'Perfecto'] }),
+  q('mc', H, 'Hvem var FaZe Clans AWPer, da de vandt PGL Major Antwerp 2022?', 'broky', { subtype: 'Professionelle spillere', options: ['broky', 'rain', 'Twistzz', 'ropz'] }),
+  q('mc', H, 'Hvem tabte finalen mod Team Vitality ved CS:GO\'s sidste Major, BLAST.tv Paris 2023?', 'GamerLegion', { subtype: 'Major-turneringer', options: ['Heroic', 'GamerLegion', 'Apeks', 'FaZe Clan'] }),
+  q('mc', H, 'Hvor mange penge fik man for et drab med P90 i competitive?', '$300', { subtype: 'Spilmekanik', options: ['$300', '$600', '$900', '$1500'] }),
+  q('mc', H, 'Hvor mange penge fik man for et drab med et haglgevær (fx Nova)?', '$900', { subtype: 'Spilmekanik', options: ['$300', '$600', '$900', '$1500'] }),
+  q('mc', H, 'Hvilken kniv blev introduceret med Operation Breakout i 2014?', 'Butterfly Knife', { subtype: 'Gamle opdateringer', options: ['Karambit', 'Butterfly Knife', 'Shadow Daggers', 'Huntsman Knife'] }),
+  q('mc', H, 'Hvilket map var Astralis kendt for at være næsten uslåelige på med en meget lang sejrsstime?', 'Nuke', { subtype: 'Historiske kampe', options: ['Inferno', 'Nuke', 'Overpass', 'Train'] }),
+  q('mc', H, 'Hvilket år kom CS:GO\'s nye brugerflade "Panorama"?', '2018', { subtype: 'Gamle opdateringer', options: ['2016', '2017', '2018', '2020'] }),
+]);

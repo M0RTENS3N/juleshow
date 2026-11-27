@@ -1,33 +1,36 @@
 import type {
-  CategoryId, ClientView, Difficulty, FxType, GameState, PublicQuestion, Question, RoundPlan, Settings, TeamId,
+  CategoryId, ClientView, Difficulty, FxType, GameState, JeopardyState, PublicQuestion, Question, RoundPlan, Settings, Song, TeamId,
 } from '../shared/types';
-import { otherTeam, TEAM_IDS } from '../shared/types';
+import { ALL_TEAM_IDS, TEAM_IDS } from '../shared/types';
 import { CATEGORIES, categoryById, FULL_GAME_ORDER } from '../shared/categories';
 import type { Store } from './db';
 import { loadSettings, saveSettings } from './settings';
 
 const DIFF_ORDER: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
 
+const emptyCurrent = () => ({ questionId: null, shown: false, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [], solo: null });
+
 export function initialState(settings?: Settings): GameState {
-  const names = settings?.defaultTeamNames ?? { red: 'Hold Rød', blue: 'Hold Blå' };
+  const names = settings?.defaultTeamNames;
+  const teams = {} as GameState['teams'];
+  for (const t of TEAM_IDS) teams[t] = { id: t, name: names?.[t] ?? (t === 'red' ? 'Hold Rød' : 'Hold Blå'), score: 0, players: [] };
   return {
     gameId: null,
     phase: 'menu',
     mode: null,
     paused: false,
-    teams: {
-      red: { id: 'red', name: names.red, score: 0, players: [] },
-      blue: { id: 'blue', name: names.blue, score: 0, players: [] },
-    },
+    teamIds: [...TEAM_IDS],
+    teams,
     rounds: [],
     roundIndex: 0,
     questionIndex: 0,
-    current: { questionId: null, shown: false, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] },
+    current: emptyCurrent(),
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
     clip: { playing: false, seq: 0 },
     challenge: { questionId: null, shown: false, revealed: false },
+    jeopardy: null,
     usedQuestionIds: [],
     log: [],
     winner: null,
@@ -45,9 +48,21 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** Kategorier i musik-jeopardy. En sang havner i den første kolonne, den passer i. */
+const JEOPARDY_COLUMNS: { name: string; match: (s: Song) => boolean }[] = [
+  { name: 'Julesange', match: (s) => !!s.tags?.includes('jul') },
+  { name: 'Dansk', match: (s) => !!s.tags?.includes('dansk') && !s.tags?.includes('jul') },
+  { name: 'Før 2000', match: (s) => s.year < 2000 && !s.tags?.some((t) => t === 'jul' || t === 'dansk') },
+  { name: "00'erne", match: (s) => s.year >= 2000 && s.year < 2010 && !s.tags?.some((t) => t === 'jul' || t === 'dansk') },
+  { name: "10'erne og frem", match: (s) => s.year >= 2010 && !s.tags?.some((t) => t === 'jul' || t === 'dansk') },
+];
+
+type TeamInput = { id?: TeamId; name?: string; players?: string[] };
+
 export interface NewGameOptions {
   mode: 'full' | 'free';
-  teams?: Partial<Record<TeamId, { name?: string; players?: string[] }>>;
+  /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
+  teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
   plan?: { categoryId: CategoryId; count?: number }[];
   difficulty?: Settings['difficulty'];
 }
@@ -65,11 +80,18 @@ export class GameEngine {
   ) {
     const saved = store.getKV<GameState>('game');
     this.state = saved ? { ...initialState(this.settings), ...saved } : initialState(this.settings);
+    // Ældre gemte spil havde kun rød/blå og intet teamIds-felt
+    if (!this.state.teamIds?.length) this.state.teamIds = ALL_TEAM_IDS.filter((t) => this.state.teams[t]);
+    if (this.state.jeopardy === undefined) this.state.jeopardy = null;
     if (this.state.timer.running) this.scheduleTimer();
   }
 
   get settings(): Settings {
     return loadSettings(this.store);
+  }
+
+  get teamIds(): TeamId[] {
+    return this.state.teamIds;
   }
 
   // ---------- Spørgsmål ----------
@@ -116,6 +138,7 @@ export class GameEngine {
   }
 
   private buildRound(categoryId: CategoryId, count?: number, difficulty?: Settings['difficulty']): RoundPlan {
+    if (categoryId === 'musikjeopardy') return { categoryId, questionIds: [] }; // tavlen bygges, når runden starter
     const s = this.settings;
     const n = count ?? s.categories[categoryId]?.count ?? categoryById(categoryId)?.count ?? 8;
     return { categoryId, questionIds: this.pickQuestions(categoryId, n, difficulty ?? s.difficulty, this.allPlannedIds()) };
@@ -129,6 +152,10 @@ export class GameEngine {
     return this.resolveQuestion(this.state.current.questionId);
   }
 
+  get isJeopardyRound() {
+    return this.currentRound?.categoryId === 'musikjeopardy' && this.state.phase === 'question';
+  }
+
   categorySeconds(cat?: CategoryId): number {
     if (!cat) return 30;
     return this.settings.categories[cat]?.seconds ?? categoryById(cat)?.seconds ?? 30;
@@ -136,6 +163,8 @@ export class GameEngine {
 
   pointsFor(q: Question | null): number {
     const s = this.settings;
+    const jeo = this.state.jeopardy;
+    if (jeo?.active && this.isJeopardyRound) return jeo.columns[jeo.active.col]?.cells[jeo.active.row]?.points ?? 1;
     if (!q) return 1;
     const cat = categoryById(q.category);
     if (q.type === 'music' && q.category === 'musik') return s.musicPoints[this.state.current.attempt - 1] ?? 1;
@@ -143,21 +172,68 @@ export class GameEngine {
     return q.points ?? s.categories[q.category]?.points ?? cat?.points ?? 1;
   }
 
+  private randomSolo() {
+    // Et tilfældigt sted på skærmen – over eller under spørgsmålskortet, så teksten ikke dækkes
+    const top = Math.random() < 0.5;
+    return { x: Math.round(8 + Math.random() * 84), y: Math.round(top ? 13 + Math.random() * 12 : 66 + Math.random() * 10) };
+  }
+
   private loadQuestion(id: string | null) {
     const st = this.state;
-    st.current = { questionId: id, shown: this.settings.autoShowQuestion, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
+    const s = this.settings;
+    st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion };
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
     const q = this.resolveQuestion(id);
+    if (q?.category === 'reaktion' && st.phase === 'question' && Math.random() < (s.soloChance ?? 0.35)) st.current.solo = this.randomSolo();
     const secs = q?.seconds ?? this.categorySeconds(q?.category);
     this.stopTimer(secs);
     if (id) {
       if (!st.usedQuestionIds.includes(id)) st.usedQuestionIds.push(id);
-      const s = this.settings;
       if (!s.playedHistory.includes(id)) saveSettings(this.store, { playedHistory: [...s.playedHistory, id].slice(-3000) });
       this.fx('question');
     }
+  }
+
+  // ---------- Musik-jeopardy ----------
+
+  private buildJeopardy(): JeopardyState {
+    const s = this.settings;
+    const used = new Set(this.state.usedQuestionIds);
+    const history = new Set(s.playedHistory);
+    // Rækker: flest sekunder (færrest point) øverst
+    const rows = s.musicSnippets.map((sec, i) => ({ seconds: sec, points: s.musicPoints[i] ?? 1 })).sort((a, b) => b.seconds - a.seconds);
+    const songs = this.store.listSongs().filter((x) => !used.has('song:' + x.id));
+    const taken = new Set<string>();
+    const columns: JeopardyState['columns'] = [];
+    for (const col of JEOPARDY_COLUMNS) {
+      const candidates = songs.filter((x) => col.match(x) && !taken.has(x.id));
+      if (!candidates.length) continue;
+      const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id)))];
+      columns.push({
+        name: col.name,
+        cells: rows.map((r, i) => {
+          const song = ordered[i];
+          if (song) taken.add(song.id);
+          return { seconds: r.seconds, points: r.points, songId: song?.id ?? null, used: !song };
+        }),
+      });
+    }
+    return { columns, active: null };
+  }
+
+  private jeopardyBack() {
+    const jeo = this.state.jeopardy;
+    if (jeo?.active) {
+      const cell = jeo.columns[jeo.active.col]?.cells[jeo.active.row];
+      if (cell) cell.used = true;
+      jeo.active = null;
+    }
+    this.state.current = emptyCurrent();
+    this.state.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
+    this.resetBuzzer();
+    this.stopTimer();
   }
 
   // ---------- Hjælpere ----------
@@ -167,15 +243,23 @@ export class GameEngine {
   }
 
   private addScore(team: TeamId, delta: number, reason: string) {
-    if (!delta) return;
+    if (!delta || !this.state.teams[team]) return;
     this.state.teams[team].score += delta;
     const id = (this.state.log.at(-1)?.id ?? 0) + 1;
     this.state.log.push({ id, team, delta, reason, round: this.state.roundIndex, at: this.now() });
   }
 
+  /** Hold med højeste score */
+  private leaders(): TeamId[] {
+    const max = Math.max(...this.teamIds.map((t) => this.state.teams[t].score));
+    return this.teamIds.filter((t) => this.state.teams[t].score === max);
+  }
+
   private resetBuzzer() {
     const b = this.state.buzzer;
-    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut: [], at: null, steal: false };
+    // I sudden death må kun de hold, der står lige i toppen, buzze
+    const lockedOut = this.state.phase === 'suddenDeath' ? this.teamIds.filter((t) => !this.leaders().includes(t)) : [];
+    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false };
   }
 
   private stopTimer(duration?: number) {
@@ -217,13 +301,13 @@ export class GameEngine {
     this.scheduleTimer();
   }
 
-  scoreTotals() {
-    return { red: this.state.teams.red.score, blue: this.state.teams.blue.score };
+  scoreTotals(): Partial<Record<TeamId, number>> {
+    return Object.fromEntries(this.teamIds.map((t) => [t, this.state.teams[t].score]));
   }
 
-  roundScores(round: number): Record<TeamId, number> {
-    const res = { red: 0, blue: 0 };
-    for (const e of this.state.log) if (e.round === round) res[e.team] += e.delta;
+  roundScores(round: number): Partial<Record<TeamId, number>> {
+    const res: Partial<Record<TeamId, number>> = Object.fromEntries(this.teamIds.map((t) => [t, 0]));
+    for (const e of this.state.log) if (e.round === round) res[e.team] = (res[e.team] ?? 0) + e.delta;
     return res;
   }
 
@@ -232,7 +316,8 @@ export class GameEngine {
     st.roundIndex = index;
     st.questionIndex = 0;
     st.phase = 'roundIntro';
-    st.current = { questionId: null, shown: false, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
+    st.current = emptyCurrent();
+    st.jeopardy = this.currentRound?.categoryId === 'musikjeopardy' ? this.buildJeopardy() : null;
     this.resetBuzzer();
     this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
     this.fx('start');
@@ -241,22 +326,29 @@ export class GameEngine {
   private gotoQuestion(index: number) {
     const round = this.currentRound;
     if (!round) return;
-    const i = Math.max(0, Math.min(index, round.questionIds.length - 1));
     this.state.phase = 'question';
+    if (round.categoryId === 'musikjeopardy') {
+      // Jeopardy: tavlen vises – quizmaster vælger felt
+      this.state.questionIndex = 0;
+      this.jeopardyBack();
+      return;
+    }
+    const i = Math.max(0, Math.min(index, round.questionIds.length - 1));
     this.state.questionIndex = i;
     this.loadQuestion(round.questionIds[i] ?? null);
   }
 
   private endRound() {
     this.state.phase = 'roundSummary';
+    if (this.state.jeopardy) this.state.jeopardy.active = null;
     this.resetBuzzer();
     this.stopTimer();
     this.fx('roundend');
   }
 
   private finish() {
-    const { red, blue } = this.scoreTotals();
-    this.state.winner = red === blue ? 'tie' : red > blue ? 'red' : 'blue';
+    const top = this.leaders();
+    this.state.winner = top.length === 1 ? top[0] : 'tie';
     this.state.phase = 'final';
     this.fx('roundend');
   }
@@ -283,11 +375,22 @@ export class GameEngine {
     const st = initialState(s);
     st.gameId = Math.random().toString(36).slice(2, 10);
     st.mode = opts.mode;
-    for (const t of TEAM_IDS) {
-      const o = opts.teams?.[t];
-      if (o?.name?.trim()) st.teams[t].name = o.name.trim();
-      if (o?.players) st.teams[t].players = o.players.map((p) => p.trim()).filter(Boolean);
-    }
+    // Hold: liste (2–6) eller { red, blue }
+    const list: TeamInput[] = Array.isArray(opts.teams)
+      ? opts.teams
+      : TEAM_IDS.map((id) => ({ id, ...((opts.teams as Partial<Record<TeamId, TeamInput>>)?.[id] ?? {}) }));
+    const count = Math.max(2, Math.min(ALL_TEAM_IDS.length, list.length || 2));
+    st.teamIds = ALL_TEAM_IDS.slice(0, count);
+    st.teams = {} as GameState['teams'];
+    st.teamIds.forEach((id, i) => {
+      const o = list[i] ?? {};
+      st.teams[id] = {
+        id,
+        name: o.name?.trim() || s.defaultTeamNames[id],
+        score: 0,
+        players: (o.players ?? []).map((p) => p.trim()).filter(Boolean),
+      };
+    });
     st.fx = { seq: this.state.fx.seq + 1, type: 'start', team: null };
     this.state = st;
     const plan: { categoryId: CategoryId; count?: number }[] = opts.plan?.length
@@ -296,8 +399,9 @@ export class GameEngine {
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
         : [];
     for (const p of plan) this.state.rounds.push(this.buildRound(p.categoryId, p.count, opts.difficulty));
-    this.state.phase = opts.mode === 'full' ? 'intro' : this.state.rounds.length ? 'roundIntro' : 'lobby';
-    if (this.state.phase === 'roundIntro') this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
+    if (opts.mode === 'full') this.state.phase = 'intro';
+    else if (this.state.rounds.length) this.gotoRound(0);
+    else this.state.phase = 'lobby';
   }
 
   // ---------- Handlinger ----------
@@ -323,7 +427,10 @@ export class GameEngine {
         else if (st.phase === 'roundIntro') this.gotoQuestion(0);
         else if (st.phase === 'question') {
           const round = this.currentRound;
-          if (round && st.questionIndex < round.questionIds.length - 1) this.gotoQuestion(st.questionIndex + 1);
+          if (round?.categoryId === 'musikjeopardy') {
+            if (st.jeopardy?.active) this.jeopardyBack();
+            else this.endRound();
+          } else if (round && st.questionIndex < round.questionIds.length - 1) this.gotoQuestion(st.questionIndex + 1);
           else this.endRound();
         } else if (st.phase === 'roundSummary') {
           if (st.roundIndex < st.rounds.length - 1) this.gotoRound(st.roundIndex + 1);
@@ -374,6 +481,21 @@ export class GameEngine {
         break;
       }
 
+      // ---- Musik-jeopardy ----
+      case 'jeo:pick': {
+        const jeo = st.jeopardy;
+        const cell = jeo?.columns[p.col]?.cells[p.row];
+        if (!jeo || !cell || cell.used || !cell.songId || !this.isJeopardyRound) return false;
+        if (jeo.active) this.jeopardyBack();
+        jeo.active = { col: p.col, row: p.row };
+        this.loadQuestion('song:' + cell.songId);
+        st.current.shown = true;
+        break;
+      }
+      case 'jeo:back':
+        this.jeopardyBack();
+        break;
+
       case 'q:goto':
         this.gotoQuestion(p.index);
         break;
@@ -382,10 +504,25 @@ export class GameEngine {
         break;
       case 'q:repeat':
         this.loadQuestion(st.current.questionId);
+        if (st.jeopardy?.active) st.current.shown = true;
         break;
       case 'q:skip': {
+        const jeo = st.jeopardy;
+        if (jeo?.active && this.isJeopardyRound) {
+          // Jeopardy: find en anden sang til samme felt
+          const colName = jeo.columns[jeo.active.col].name;
+          const col = JEOPARDY_COLUMNS.find((c) => c.name === colName);
+          const onBoard = new Set(jeo.columns.flatMap((c) => c.cells.map((x) => x.songId)));
+          const used = new Set(st.usedQuestionIds);
+          const next = shuffle(this.store.listSongs().filter((x) => col?.match(x) && !onBoard.has(x.id) && !used.has('song:' + x.id)))[0];
+          if (!next) return false;
+          jeo.columns[jeo.active.col].cells[jeo.active.row].songId = next.id;
+          this.loadQuestion('song:' + next.id);
+          st.current.shown = true;
+          break;
+        }
         // Erstat spørgsmålet med et nyt, ubrugt fra samme kategori
-        const cat = q?.category ?? this.currentRound?.categoryId;
+        const cat = st.phase === 'question' ? this.currentRound?.categoryId ?? q?.category : q?.category;
         if (!cat) break;
         const [next] = this.pickQuestions(cat, 1, 'mixed', this.allPlannedIds());
         if (!next) return false;
@@ -403,6 +540,10 @@ export class GameEngine {
           st.current.shown = true;
           this.fx('reveal');
         }
+        break;
+      case 'q:solo':
+        // Reaktionskamp: SOLO til/fra (nyt tilfældigt sted hver gang)
+        st.current.solo = p.on ? this.randomSolo() : null;
         break;
       case 'q:clueShow':
         // Hvem er jeg: vis ledetråd nr. index på TV (og alle før den)
@@ -431,6 +572,7 @@ export class GameEngine {
         break;
       case 'q:correct': {
         const team = p.team as TeamId;
+        if (!st.teams[team]) return false;
         const pts = p.points ?? this.pointsFor(q);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
@@ -446,15 +588,16 @@ export class GameEngine {
         if (team && !st.current.wrong.includes(team)) st.current.wrong.push(team);
         if (team && p.penalty) this.addScore(team, -Math.abs(p.penalty), 'Forkert svar (minuspoint)');
         if (team && st.buzzer.winner === team) {
-          // Forkert svar giver det andet hold chancen
           st.buzzer.lockedOut = [...new Set([...st.buzzer.lockedOut, team])];
-          const other = otherTeam(team);
-          if (!st.buzzer.lockedOut.includes(other)) {
-            st.buzzer.winner = other;
-            st.buzzer.player = null;
+          const remaining = this.teamIds.filter((t) => !st.buzzer.lockedOut.includes(t));
+          st.buzzer.player = null;
+          if (remaining.length === 1) {
+            // Kun ét hold tilbage: det får chancen direkte
+            st.buzzer.winner = remaining[0];
             st.buzzer.steal = true;
             st.buzzer.at = this.now();
           } else {
+            // Flere hold tilbage: buzzeren åbnes igen for dem
             st.buzzer.winner = null;
             st.buzzer.steal = false;
           }
@@ -470,6 +613,7 @@ export class GameEngine {
         break;
       }
       case 'score:set': {
+        if (!st.teams[p.team as TeamId]) return false;
         const delta = Number(p.score) - st.teams[p.team as TeamId].score;
         this.addScore(p.team, delta, 'Manuel justering');
         break;
@@ -477,12 +621,12 @@ export class GameEngine {
       case 'score:undo': {
         const ev = st.log.pop();
         if (!ev) return false;
-        st.teams[ev.team].score -= ev.delta;
+        if (st.teams[ev.team]) st.teams[ev.team].score -= ev.delta;
         break;
       }
 
       case 'teams:update':
-        for (const t of TEAM_IDS) {
+        for (const t of this.teamIds) {
           if (p[t]?.name !== undefined) st.teams[t].name = String(p[t].name);
           if (p[t]?.players !== undefined) st.teams[t].players = p[t].players;
         }
@@ -490,7 +634,7 @@ export class GameEngine {
 
       case 'buzz': {
         const team = p.team as TeamId;
-        if (!TEAM_IDS.includes(team)) return false;
+        if (!this.teamIds.includes(team)) return false;
         const active = st.phase === 'question' || st.phase === 'suddenDeath' || !!st.challenge.questionId;
         if (!active || st.paused) return false;
         if (st.buzzer.winner) return false; // Første tryk vinder – låst indtil nulstilling
@@ -514,7 +658,7 @@ export class GameEngine {
         st.buzzer.player = p.player || null;
         break;
       case 'buzzer:give': {
-        // Quizmaster giver manuelt buzzeren til et hold
+        if (!this.teamIds.includes(p.team)) return false;
         st.buzzer.winner = p.team;
         st.buzzer.at = this.now();
         this.fx('buzzer', p.team);
@@ -615,9 +759,13 @@ export class GameEngine {
     const round = this.currentRound;
     const nextId = st.phase === 'roundIntro' ? round?.questionIds[0] : round?.questionIds[st.questionIndex + 1];
     const settings = this.settings;
+    // TV må ikke kende sangene bag jeopardy-felterne
+    const state = role === 'tv' && st.jeopardy
+      ? { ...st, jeopardy: { ...st.jeopardy, columns: st.jeopardy.columns.map((c) => ({ ...c, cells: c.cells.map((x) => ({ ...x, songId: x.songId ? 'skjult' : null })) })) } }
+      : st;
     return {
       role,
-      state: st,
+      state,
       question: this.publicQuestion(this.currentQuestion, role, st.current.revealed, st.current.clueIndex, st.current.shown),
       nextQuestion: role === 'qm' ? this.publicQuestion(this.resolveQuestion(nextId), 'qm', true, 0) : null,
       challenge: this.publicQuestion(this.resolveQuestion(st.challenge.questionId), role, st.challenge.revealed, 0, st.challenge.shown),

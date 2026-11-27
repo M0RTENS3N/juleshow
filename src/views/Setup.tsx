@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { CategoryId, Settings, TeamId } from '../../shared/types';
-import { TEAM_IDS } from '../../shared/types';
+import type { CategoryId, Settings } from '../../shared/types';
+import { ALL_TEAM_IDS, scaledCount, TEAM_COLOR_NAME } from '../../shared/types';
+import { MODE_INFO } from '../../shared/categories';
 import { api, useGame } from '../lib/socket';
 import { navigate } from '../components/common';
 
@@ -8,12 +9,20 @@ interface PlanItem {
   categoryId: CategoryId;
   count: number;
   on: boolean;
+  /** true hvis quizmaster selv har ændret antallet – så skaleres det ikke længere med holdene */
+  custom: boolean;
+}
+
+interface TeamDraft {
+  name: string;
+  players: string;
 }
 
 export default function Setup() {
   const mode = new URLSearchParams(location.search).get('mode') === 'free' ? 'free' : 'full';
+  const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
   const { view, send } = useGame('qm');
-  const [teams, setTeams] = useState<Record<TeamId, { name: string; players: string }>>({ red: { name: '', players: '' }, blue: { name: '', players: '' } });
+  const [teams, setTeams] = useState<TeamDraft[]>([]);
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [difficulty, setDifficulty] = useState<Settings['difficulty']>('mixed');
   const [stats, setStats] = useState<Record<string, number>>({});
@@ -26,17 +35,27 @@ export default function Setup() {
   useEffect(() => {
     if (!view || plan.length) return;
     const s = view.settings;
-    setTeams({
-      red: { name: s.defaultTeamNames.red, players: view.state.teams.red.players.join(', ') },
-      blue: { name: s.defaultTeamNames.blue, players: view.state.teams.blue.players.join(', ') },
-    });
+    const prev = view.state.teamIds?.length ? view.state.teamIds : ALL_TEAM_IDS.slice(0, 2);
+    setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
     const order = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
-    setPlan(order.map((id) => ({ categoryId: id, count: s.categories[id]?.count ?? 8, on: mode === 'full' })));
+    setPlan(order.map((id) => ({
+      categoryId: id,
+      count: scaledCount(s.categories[id]?.count ?? 8, prev.length),
+      on: mode === 'full' || id === preset,
+      custom: false,
+    })));
   }, [view]);
 
   if (!view) return <div className="page"><p>Forbinder…</p></div>;
+  const s = view.settings;
 
+  // Flere hold = flere spørgsmål pr. kategori (medmindre antallet er ændret manuelt)
+  const setTeamCount = (n: number) => {
+    const next = Array.from({ length: n }, (_, i) => teams[i] ?? { name: s.defaultTeamNames[ALL_TEAM_IDS[i]], players: '' });
+    setTeams(next);
+    setPlan(plan.map((p) => (p.custom ? p : { ...p, count: scaledCount(s.categories[p.categoryId]?.count ?? 8, n) })));
+  };
   const move = (i: number, d: number) => {
     const p = [...plan];
     const j = i + d;
@@ -45,7 +64,7 @@ export default function Setup() {
     setPlan(p);
   };
   const chosen = plan.filter((p) => p.on);
-  const totalQ = chosen.reduce((a, p) => a + p.count, 0);
+  const totalQ = chosen.reduce((a, p) => a + (p.categoryId === 'musikjeopardy' ? 20 : p.count), 0);
 
   const start = async () => {
     if (view.state.gameId && view.state.phase !== 'winner' && !confirm('Der er et igangværende spil. Vil du starte et nyt? (Det gamle spil og dets point overskrives)')) return;
@@ -53,7 +72,7 @@ export default function Setup() {
     const ok = await send('game:new', {
       mode,
       difficulty,
-      teams: Object.fromEntries(TEAM_IDS.map((t) => [t, { name: teams[t].name, players: teams[t].players.split(',').map((x) => x.trim()).filter(Boolean) }])),
+      teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       plan: chosen.map(({ categoryId, count }) => ({ categoryId, count })),
     });
     setBusy(false);
@@ -69,14 +88,24 @@ export default function Setup() {
       </header>
 
       <section className="panel">
-        <h3>Hold</h3>
+        <h3>
+          Hold ({teams.length})
+          <span className="row">
+            <button className="btn sm" disabled={teams.length <= 2} onClick={() => setTeamCount(teams.length - 1)}>− Fjern hold</button>
+            <button className="btn sm gold" disabled={teams.length >= ALL_TEAM_IDS.length} onClick={() => setTeamCount(teams.length + 1)}>+ Tilføj hold</button>
+          </span>
+        </h3>
+        <p className="muted small">Flere hold giver automatisk flere spørgsmål pr. kategori, så alle hold får lige mange chancer. Antallet kan stadig ændres nedenfor.</p>
         <div className="team-setup">
-          {TEAM_IDS.map((t) => (
-            <div key={t} className={`team-box ${t}`}>
-              <label>Holdnavn<input value={teams[t].name} onChange={(e) => setTeams({ ...teams, [t]: { ...teams[t], name: e.target.value } })} /></label>
-              <label>Spillere (valgfrit, adskilt med komma)<input value={teams[t].players} placeholder="Anna, Bo, Carl" onChange={(e) => setTeams({ ...teams, [t]: { ...teams[t], players: e.target.value } })} /></label>
-            </div>
-          ))}
+          {teams.map((t, i) => {
+            const id = ALL_TEAM_IDS[i];
+            return (
+              <div key={id} className={`team-box ${id}`}>
+                <label>Holdnavn ({TEAM_COLOR_NAME[id]})<input value={t.name} onChange={(e) => setTeams(teams.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} /></label>
+                <label>Spillere (valgfrit, adskilt med komma)<input value={t.players} placeholder="Anna, Bo, Carl" onChange={(e) => setTeams(teams.map((x, j) => (j === i ? { ...x, players: e.target.value } : x)))} /></label>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -96,16 +125,21 @@ export default function Setup() {
         <ol className="plan-list">
           {plan.map((p, i) => {
             const c = view.categories.find((x) => x.id === p.categoryId)!;
+            const m = MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
             return (
               <li key={p.categoryId} className={p.on ? 'on' : ''}>
                 <input type="checkbox" checked={p.on} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} />
                 <span className="plan-icon">{c.icon}</span>
                 <b>{c.name}</b>
-                <small className="muted">{stats[c.id] ?? '…'} i databasen</small>
+                <small className="muted">{m.icon} {m.short} · {stats[c.id] ?? '…'} i databasen</small>
                 <div className="spacer" />
-                <label className="inline">Antal
-                  <input type="number" min={1} max={50} value={p.count} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, count: Math.max(1, +e.target.value) } : x)))} />
-                </label>
+                {c.id === 'musikjeopardy' ? (
+                  <small className="muted">Tavle med 5 × 4 felter</small>
+                ) : (
+                  <label className="inline">Antal
+                    <input type="number" min={1} max={60} value={p.count} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, count: Math.max(1, +e.target.value), custom: true } : x)))} />
+                  </label>
+                )}
                 <button className="btn sm ghost" onClick={() => move(i, -1)}>▲</button>
                 <button className="btn sm ghost" onClick={() => move(i, 1)}>▼</button>
               </li>

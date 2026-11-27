@@ -1,18 +1,18 @@
-import { maker, E, M, H } from './util';
+import { maker, keep, E, M, H } from './util';
 
 const q = maker('nostalgi');
 
-export const NOSTALGI = [
+export const NOSTALGI = keep([
   // Disney Channel / Nickelodeon / Cartoon Network
   q('open', E, 'Hvad hedder Phineas og Ferbs næbdyr?', 'Perry (Agent P)', { subtype: 'Disney Channel', media: { kind: 'emoji', src: '🦆🕵️‍♂️' } }),
   q('mc', M, 'Hvad hedder den onde videnskabsmand i "Phineas og Ferb"?', 'Dr. Heinz Doofenshmirtz', { subtype: 'Disney Channel', options: ['Dr. Heinz Doofenshmirtz', 'Dr. Drakken', 'Professor Poopypants', 'Dr. Evil'] }),
-  q('mc', E, 'Hvad hedder Hannah Montana, når hun ikke er popstjerne?', 'Miley Stewart', { subtype: 'Disney Channel', options: ['Lilly Truscott', 'Miley Stewart', 'Alex Russo', 'Carly Shay'] }),
-  q('mc', M, 'Hvilken skuespiller spillede Alex Russo i "Magi på Waverly Place"?', 'Selena Gomez', { subtype: 'Disney Channel', options: ['Demi Lovato', 'Selena Gomez', 'Miley Cyrus', 'Debby Ryan'] }),
+  q.removed('mc', E, 'Hvad hedder Hannah Montana, når hun ikke er popstjerne?', 'Miley Stewart', { subtype: 'Disney Channel', options: ['Lilly Truscott', 'Miley Stewart', 'Alex Russo', 'Carly Shay'] }),
+  q.removed('mc', M, 'Hvilken skuespiller spillede Alex Russo i "Magi på Waverly Place"?', 'Selena Gomez', { subtype: 'Disney Channel', options: ['Demi Lovato', 'Selena Gomez', 'Miley Cyrus', 'Debby Ryan'] }),
   q('mc', M, 'Hvad hedder hotellet, hvor Zack og Cody bor?', 'Tipton Hotel', { subtype: 'Disney Channel', options: ['Hotel Waverly', 'Tipton Hotel', 'Grand Budapest', 'Bayside Hotel'] }),
-  q('open', E, 'Hvad hedder de to hovedpersoner i "High School Musical"?', 'Troy og Gabriella', { subtype: 'Disney Channel' }),
+  q.removed('open', E, 'Hvad hedder de to hovedpersoner i "High School Musical"?', 'Troy og Gabriella', { subtype: 'Disney Channel' }),
   q('mc', E, 'Hvor bor SvampeBob Firkant?', 'I en ananas under havet', { subtype: 'Nickelodeon', options: ['I en kokosnød', 'I en ananas under havet', 'I et skib', 'Under en sten'] }),
   q('mc', M, 'Hvad hedder Timmys to gudforældre i "Fairly OddParents"?', 'Cosmo og Wanda', { subtype: 'Nickelodeon', options: ['Cosmo og Wanda', 'Jorgen og Poof', 'Tom og Jerry', 'Ed og Eddy'] }),
-  q('mc', H, 'Hvilken figur spillede Ariana Grande i Nickelodeon-serien "Victorious"?', 'Cat Valentine', { subtype: 'Nickelodeon', options: ['Tori Vega', 'Cat Valentine', 'Jade West', 'Sam Puckett'] }),
+  q.removed('mc', H, 'Hvilken figur spillede Ariana Grande i Nickelodeon-serien "Victorious"?', 'Cat Valentine', { subtype: 'Nickelodeon', options: ['Tori Vega', 'Cat Valentine', 'Jade West', 'Sam Puckett'] }),
   q('open', E, 'Hvad hedder den sidste luftbetvinger i "Avatar: The Last Airbender"?', 'Aang', { subtype: 'Nickelodeon' }),
   q('mc', E, 'Hvad hedder den hund, der er bedste ven med Finn i "Adventure Time"?', 'Jake', { subtype: 'Cartoon Network', options: ['Jake', 'Courage', 'Scooby', 'Snoopy'] }),
   q('mc', E, 'Hvad hedder det ur, der kan forvandle Ben Tennyson til aliens?', 'Omnitrix', { subtype: 'Cartoon Network', options: ['Omnitrix', 'Ultratrix', 'Alienwatch', 'Plumber-uret'] }),
@@ -50,7 +50,7 @@ export const NOSTALGI = [
 
   // Musik og Danmark
   q('mc', M, 'Hvem vandt Eurovision for Danmark i 2013?', 'Emmelie de Forest', { subtype: 'Popmusik', options: ['Emmelie de Forest', 'Anja Nissen', 'Rasmussen', 'Medina'] }),
-  q('open', E, 'Hvad hedder Justin Biebers store gennembrudshit fra 2010, hvor han synger "Baby, baby, baby, oh"?', 'Baby', { subtype: 'Popmusik' }),
+  q.removed('open', E, 'Hvad hedder Justin Biebers store gennembrudshit fra 2010, hvor han synger "Baby, baby, baby, oh"?', 'Baby', { subtype: 'Popmusik' }),
   q('mc', M, 'Hvilken sang var VM-sangen i Sydafrika 2010?', 'Waka Waka (This Time for Africa)', { subtype: 'Popmusik', options: ['Waka Waka (This Time for Africa)', 'La La La', 'We Are One', 'Wavin\' Flag'] }),
   q('mc', M, 'Hvilket år gik DR Ramasjang i luften?', '2009', { subtype: 'Børneprogrammer', options: ['2005', '2009', '2012', '2014'] }),
   q('mc', E, 'Hvilket år kom den første iPhone?', '2007', { subtype: 'Mobiltelefoner', options: ['2005', '2007', '2009', '2010'] }),
@@ -58,4 +58,15 @@ export const NOSTALGI = [
   q('music', M, 'Hvem synger sangen? (Musikspørgsmål)', 'Party Rock Anthem – LMFAO', { subtype: 'Popmusik', songId: 'partyrock' }),
   q('music', M, 'Hvem synger sangen? (Musikspørgsmål)', 'Call Me Maybe – Carly Rae Jepsen', { subtype: 'Popmusik', songId: 'callmemaybe' }),
   q('music', E, 'Hvad hedder sangen? (Musikspørgsmål)', 'Gangnam Style – PSY', { subtype: 'Popmusik', songId: 'gangnam' }),
-];
+  // Drenge-nostalgi (tilføjet)
+  q('mc', M, 'Hvad hedder Pokémon nr. 1 i den originale Pokédex?', 'Bulbasaur', { subtype: 'Gaming', options: ['Pikachu', 'Bulbasaur', 'Charmander', 'Mew'] }),
+  q('mc', E, 'Hvad råbte man, når man sendte sin snurretop af sted i Beyblade?', '"Let it rip!"', { subtype: 'Legetøj', options: ['"Let it rip!"', '"Go go go!"', '"Spin to win!"', '"It\'s time to duel!"'] }),
+  q('open', M, 'Hvad hedder det berømte Yu-Gi-Oh!-kort med en hvid drage og blå øjne?', 'Blue-Eyes White Dragon', { subtype: 'Samlekort' }),
+  q('mc', M, 'Hvilken LEGO-serie havde Toa-helte med magiske masker (Kanohi)?', 'Bionicle', { subtype: 'LEGO', options: ['Ninjago', 'Bionicle', 'Hero Factory', 'Exo-Force'] }),
+  q('mc', M, 'Hvilket Call of Duty-spil fra 2009 indeholdt den kontroversielle mission "No Russian"?', 'Modern Warfare 2', { subtype: 'Gaming', options: ['Modern Warfare', 'World at War', 'Modern Warfare 2', 'Black Ops'] }),
+  q('open', E, 'Hvad hedder hovedpersonen i Halo, der altid bærer grøn rustning?', 'Master Chief', { subtype: 'Gaming' }),
+  q('mc', M, 'Hvilket år udkom GTA IV med Niko Bellic?', '2008', { subtype: 'Gaming', options: ['2006', '2008', '2010', '2013'] }),
+  q('open', M, 'Hvad hedder FIFA-spiltilstanden, hvor man åbner pakker og samler spillerkort?', 'Ultimate Team (FUT)', { subtype: 'Gaming' }),
+  q('mc', M, 'I hvilket browserspil fra Jagex startede man i byen Lumbridge?', 'RuneScape', { subtype: 'Gaming', options: ['Habbo', 'RuneScape', 'World of Warcraft', 'Club Penguin'] }),
+  q('mc', H, 'Hvilket år kom Fortnite Battle Royale?', '2017', { subtype: 'Gaming', options: ['2015', '2016', '2017', '2019'] }),
+]);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ClientView, PublicQuestion, TeamId } from '../../shared/types';
-import { TEAM_IDS } from '../../shared/types';
+import { turnTeam } from '../../shared/types';
 import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../components/common';
@@ -61,7 +61,7 @@ export default function TV() {
             <b>{cat.icon} {cat.name}</b>
           </div>
         )}
-        {st.phase === 'question' && round && (
+        {st.phase === 'question' && round && round.categoryId !== 'musikjeopardy' && (
           <div className="tv-qcount">Spørgsmål {st.questionIndex + 1} / {round.questionIds.length}</div>
         )}
       </header>
@@ -71,6 +71,9 @@ export default function TV() {
       </main>
 
       {showScores && <Scoreboard view={view} />}
+      {st.phase === 'question' && st.current.solo && view.question && !view.question.concealed && (
+        <div className="solo-badge" key={`${st.current.solo.x}-${st.current.solo.y}`} style={{ left: `${st.current.solo.x}%`, top: `${st.current.solo.y}%` }}>SOLO</div>
+      )}
       <BuzzOverlay view={view} />
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}
       {st.paused && <div className="overlay pause"><h1>PAUSE</h1><p>Vi er straks tilbage ☕</p></div>}
@@ -104,12 +107,15 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
         <div className="tv-center intro">
           <div className="intro-stars">✦ ✦ ✦</div>
           <h1 className="logo huge">{s.showTitle}</h1>
-          <div className="versus">
-            <TeamName team="red" view={view} />
-            <span className="vs">VS</span>
-            <TeamName team="blue" view={view} />
+          <div className={`versus ${st.teamIds.length > 2 ? 'many' : ''}`}>
+            {st.teamIds.map((t, i) => (
+              <span key={t} className="versus-item">
+                {i > 0 && <span className="vs">VS</span>}
+                <TeamName team={t} view={view} />
+              </span>
+            ))}
           </div>
-          <p className="tagline">{st.rounds.length} runder · Kun ét hold kan vinde</p>
+          <p className="tagline">{st.teamIds.length} hold · {st.rounds.length} runder · Kun ét hold kan vinde</p>
         </div>
       );
     case 'roundIntro':
@@ -128,7 +134,13 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
       return (
         <>
           {st.phase === 'suddenDeath' && <div className="sd-banner">⚡ SUDDEN DEATH ⚡ Første rigtige svar vinder!</div>}
-          {view.question ? <QuestionCard view={view} q={view.question} offset={offset} /> : <div className="tv-center"><p className="muted">Ingen flere spørgsmål</p></div>}
+          {round?.categoryId === 'musikjeopardy' && st.phase === 'question' && !st.jeopardy?.active ? (
+            <JeopardyBoard view={view} />
+          ) : view.question ? (
+            <QuestionCard view={view} q={view.question} offset={offset} />
+          ) : (
+            <div className="tv-center"><p className="muted">Ingen flere spørgsmål</p></div>
+          )}
         </>
       );
     case 'roundSummary':
@@ -155,22 +167,55 @@ function RoundRules({ view }: { view: ClientView }) {
   const st = view.state;
   const round = st.rounds[st.roundIndex];
   if (!round) return null;
-  const intro = roundIntro(round.categoryId, view.settings, round.questionIds.length);
+  const { how } = roundIntro(round.categoryId, view.settings, round.questionIds.length);
   return (
-    <div className="intro-board">
-      <div className="intro-col">
-        <h4>Sådan spiller I</h4>
-        {intro.rules.map((r, i) => (
-          <div key={r} className="intro-rule" style={{ animationDelay: 1 + i * 0.25 + "s" }}><span>{i + 1}</span>{r}</div>
-        ))}
+    <div className="how-board">
+      <span className="how-icon">{how.icon}</span>
+      <div>
+        <h4>Sådan stilles spørgsmålene</h4>
+        <b>{how.title}</b>
+        <p>{how.sub}</p>
       </div>
-      <div className="intro-col">
-        <h4>Point</h4>
-        {intro.points.map((r, i) => (
-          <div key={r} className="intro-points" style={{ animationDelay: 1.4 + i * 0.2 + "s" }}>★ {r}</div>
-        ))}
-        <div className="intro-count">{round.questionIds.length} spørgsmål</div>
-      </div>
+    </div>
+  );
+}
+
+/** Viser hvem der skal svare: holdets tur (skiftes) eller "alle skriver ned" */
+function TurnBanner({ view }: { view: ClientView }) {
+  const st = view.state;
+  const round = st.rounds[st.roundIndex];
+  if (st.phase !== 'question' || !round || st.current.revealed) return null;
+  const mode = view.settings.categories[round.categoryId]?.mode;
+  if (mode === 'alternate') {
+    const t = turnTeam(st);
+    return <div className={`turn-banner ${t}`}>🎯 {st.teams[t].name} svarer</div>;
+  }
+  if (mode === 'write') return <div className="turn-banner write">✍️ Alle hold skriver svaret ned</div>;
+  return null;
+}
+
+function JeopardyBoard({ view }: { view: ClientView }) {
+  const jeo = view.state.jeopardy;
+  if (!jeo) return null;
+  const rows = jeo.columns[0]?.cells.length ?? 0;
+  return (
+    <div className="jeo-board" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
+      {jeo.columns.map((c, ci) => <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's' }}>{c.name}</div>)}
+      {Array.from({ length: rows }, (_, r) =>
+        jeo.columns.map((c, ci) => {
+          const cell = c.cells[r];
+          return (
+            <div key={ci + '-' + r} className={`jeo-cell ${cell.used ? 'used' : ''}`} style={{ animationDelay: 0.3 + (r * jeo.columns.length + ci) * 0.03 + 's' }}>
+              {!cell.used && (
+                <>
+                  <b>{cell.seconds} sek</b>
+                  <small>{cell.points} point</small>
+                </>
+              )}
+            </div>
+          );
+        }),
+      )}
     </div>
   );
 }
@@ -196,12 +241,17 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         <p className="listen-sub">{q.type === 'clues' ? 'Første ledetråd kommer nu – lyt godt efter' : 'Quizmaster læser spørgsmålet op'}</p>
         {(q.type === 'music' || q.type === 'beforeafter') && <MusicPanel view={view} />}
         <Awarded view={view} />
+        <TurnBanner view={view} />
       </div>
     );
   }
 
+  const jeo = st.jeopardy?.active ? st.jeopardy.columns[st.jeopardy.active.col] : null;
+  const jeoCell = jeo && st.jeopardy?.active ? jeo.cells[st.jeopardy.active.row] : null;
+
   return (
     <div className={`qcard type-${q.type} ${revealed ? 'revealed' : ''}`}>
+      {jeo && jeoCell && <div className="jeo-active">🎹 {jeo.name} · {jeoCell.seconds} sek · {jeoCell.points} point</div>}
       <div className="qmeta">
         <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {q.subtype ?? cat?.short}</span>
         <span className={`diff ${q.difficulty}`}>{q.difficulty === 'easy' ? '●○○' : q.difficulty === 'medium' ? '●●○' : '●●●'}</span>
@@ -254,6 +304,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
       )}
 
       <Awarded view={view} />
+      <TurnBanner view={view} />
     </div>
   );
 }
@@ -261,7 +312,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
 function MusicPanel({ view }: { view: ClientView }) {
   const st = view.state;
   const s = view.settings;
-  const isMusicRound = view.question?.category === 'musik';
+  const isMusicRound = view.question?.category === 'musik' && !st.jeopardy?.active;
   return (
     <div className="music-panel">
       <div className={`eq ${st.music.playing ? 'on' : ''}`}>
@@ -285,7 +336,7 @@ function Awarded({ view }: { view: ClientView }) {
   const a = view.state.current.awarded;
   return (
     <div className="awarded">
-      {TEAM_IDS.filter((t) => a[t]).map((t) => (
+      {view.state.teamIds.filter((t) => a[t]).map((t) => (
         <div key={t} className={`award ${t}`}>+{a[t]} {view.state.teams[t].name}</div>
       ))}
     </div>
@@ -294,10 +345,12 @@ function Awarded({ view }: { view: ClientView }) {
 
 function Scoreboard({ view }: { view: ClientView }) {
   const st = view.state;
-  const lead = st.teams.red.score === st.teams.blue.score ? null : st.teams.red.score > st.teams.blue.score ? 'red' : 'blue';
+  const max = Math.max(...st.teamIds.map((t) => st.teams[t].score));
+  const leaders = st.teamIds.filter((t) => st.teams[t].score === max);
+  const lead = leaders.length === 1 ? leaders[0] : null;
   return (
-    <footer className="scoreboard">
-      {TEAM_IDS.map((t) => (
+    <footer className={`scoreboard ${st.teamIds.length > 2 ? 'many' : ''}`}>
+      {st.teamIds.map((t) => (
         <div
           key={t}
           className={`score-panel ${t} ${st.buzzer.winner === t ? 'buzzing' : ''} ${lead === t ? 'leading' : ''} ${st.buzzer.lockedOut.includes(t) ? 'locked' : ''}`}
@@ -372,18 +425,18 @@ function ChallengeOverlay({ view, offset }: { view: ClientView; offset: number }
 function Summary({ view }: { view: ClientView }) {
   const st = view.state;
   const isLobby = st.phase === 'lobby';
-  const rs = { red: 0, blue: 0 };
-  for (const e of st.log) if (e.round === st.roundIndex) rs[e.team] += e.delta;
+  const rs: Record<string, number> = {};
+  for (const e of st.log) if (e.round === st.roundIndex) rs[e.team] = (rs[e.team] ?? 0) + e.delta;
   const cat = catOf(view, st.rounds[st.roundIndex]?.categoryId);
   return (
     <div className="tv-center summary">
       <div className="round-no">{isLobby ? 'STILLINGEN' : `EFTER RUNDE ${st.roundIndex + 1}`}</div>
       {!isLobby && <h1 className="round-name small">{cat?.icon} {cat?.name}</h1>}
-      <div className="summary-grid">
-        {TEAM_IDS.map((t) => (
+      <div className={`summary-grid ${st.teamIds.length > 2 ? 'many' : ''}`}>
+        {st.teamIds.map((t) => (
           <div key={t} className={`summary-team ${t}`}>
             <h3>{st.teams[t].name}</h3>
-            {!isLobby && <div className="round-pts">{rs[t] >= 0 ? '+' : ''}{rs[t]} i runden</div>}
+            {!isLobby && <div className="round-pts">{(rs[t] ?? 0) >= 0 ? '+' : ''}{rs[t] ?? 0} i runden</div>}
             <div className="total"><AnimatedNumber value={st.teams[t].score} /></div>
             <small>point i alt</small>
           </div>
@@ -400,8 +453,8 @@ function Final({ view }: { view: ClientView }) {
     <div className="tv-center summary final">
       <div className="round-no">🏆 FINALEN 🏆</div>
       <h1 className="round-name">Det endelige resultat</h1>
-      <div className="summary-grid">
-        {TEAM_IDS.map((t, i) => (
+      <div className={`summary-grid ${st.teamIds.length > 2 ? 'many' : ''}`}>
+        {st.teamIds.map((t, i) => (
           <div key={t} className={`summary-team ${t} drum`} style={{ animationDelay: `${0.6 + i * 0.8}s` }}>
             <h3>{st.teams[t].name}</h3>
             <div className="total"><AnimatedNumber value={st.teams[t].score} /></div>
@@ -428,10 +481,12 @@ function Winner({ view }: { view: ClientView }) {
           {st.teams[w].players.length > 0 && <p className="tagline">{st.teams[w].players.join(' · ')}</p>}
         </>
       ) : (
-        <h1 className="winner-name">Begge hold vinder! 🎉</h1>
+        <h1 className="winner-name">Alle er vindere! 🎉</h1>
       )}
       <div className="final-score">
-        <span className="red">{st.teams.red.score}</span> – <span className="blue">{st.teams.blue.score}</span>
+        {st.teamIds.map((t, i) => (
+          <span key={t}>{i > 0 && ' – '}<span className={`fs-${t}`}>{st.teams[t].score}</span></span>
+        ))}
       </div>
     </div>
   );

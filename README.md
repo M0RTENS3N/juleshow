@@ -77,6 +77,30 @@ Buzzeren har ingen forbindelse til computeren, så quizmaster registrerer selv, 
 
 TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
 
+## Hold og svarformer
+
+- **2–6 hold** (rød, blå, grøn, gul, lilla, orange). Tilføj hold i opsætningen. Flere hold giver automatisk flere spørgsmål pr. kategori, og antallet kan stadig ændres. Buzzertaster: R, B, G, Y, P, O eller 1–6.
+- **Svarform pr. kategori** (kan ændres under Indstillinger → Hold & spil):
+
+| Kategori | Svarform |
+|---|---|
+| Musikquiz, Julespørgsmål, Gæt filmen, Hvem er jeg, Reaktionskamp, Nostalgi, Julekalender | ⚡ Først til at buzze |
+| CS:GO, Sandt eller falsk | ✍️ Alle hold skriver svaret ned |
+| Før eller efter, Umulige spørgsmål (dobbelt point) | 🔁 Holdene skiftes til at svare. TV'et viser, hvis tur det er |
+
+- TV'ets rundeintro viser kun, hvordan spørgsmålene stilles. Regler og point forklarer quizmaster via manuskriptet.
+- **Reaktionskamp – SOLO:** Ca. hvert tredje spørgsmål får et SOLO-skilt et tilfældigt sted på TV'et. Så må kun personen, der buzzede, svare. Quizmaster kan slå SOLO til og fra eller flytte det, og chancen kan ændres i indstillingerne.
+
+## Musik-jeopardy
+
+Vælg **🎹 Musik-jeopardy** i menuen, eller tilføj runden i fri spiltilstand. Tavlen har kategorierne *Julesange, Dansk, Før 2000, 00'erne og 10'erne og frem*, og hver kategori har felterne 20/10/5/1 sekund til 1/2/3/4 point. Klik på et felt, så spiller sangen automatisk i præcis så mange sekunder. Kategorierne bygger på sangenes år og tags (`jul`, `dansk`), som kan redigeres i sanglisten.
+
+## Musik: præcise klip
+
+- Sangen forudindlæses lydløst, når spørgsmålet vises, så et 1-sekunds-klip starter med det samme med ét klik.
+- Klippets nedtælling starter først, når lyden faktisk kører.
+- Har en sang en stille intro, kan du rykke starten med **+1 s / +5 s** direkte i quizmaster-panelet (gemmes) eller trykke **⏭ Spring sangen over**.
+
 ## Quizmaster læser spørgsmålene op
 
 Spørgsmålet står kun på quizmasterens skærm. TV'et viser "🎙️ Lyt godt efter… Quizmaster læser spørgsmålet op" med kategori, nedtælling og (ved musik) lydvisning.

@@ -1,4 +1,5 @@
-import type { Settings } from '../shared/types';
+import type { CategorySettings, Settings } from '../shared/types';
+import { ALL_TEAM_IDS, TEAM_COLOR_NAME } from '../shared/types';
 import { CATEGORIES, FULL_GAME_ORDER } from '../shared/categories';
 import type { Store } from './db';
 
@@ -10,13 +11,14 @@ export function defaultSettings(): Settings {
     sfxVolume: 0.8,
     sfxOutput: 'tv',
     difficulty: 'mixed',
-    defaultTeamNames: { red: 'Hold Rød', blue: 'Hold Blå' },
+    defaultTeamNames: Object.fromEntries(ALL_TEAM_IDS.map((t) => [t, `Hold ${TEAM_COLOR_NAME[t]}`])) as Settings['defaultTeamNames'],
     categoryOrder: [...FULL_GAME_ORDER],
-    categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, { points: c.points, count: c.count, seconds: c.seconds }])),
+    categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, { points: c.points, count: c.count, seconds: c.seconds, mode: c.mode }])),
     musicPoints: [4, 3, 2, 1],
     musicSnippets: [1, 5, 10, 20],
     cluePoints: [3, 2, 1],
     bonusPoints: 1,
+    soloChance: 0.35,
     autoShowQuestion: false,
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
@@ -27,10 +29,15 @@ export function defaultSettings(): Settings {
 export function loadSettings(store: Store): Settings {
   const saved = store.getKV<Partial<Settings>>('settings') ?? {};
   const d = defaultSettings();
+  // Kategorier flettes enkeltvis, så nye felter (fx svarform) får standardværdier
+  const categories: Record<string, CategorySettings> = {};
+  for (const id of new Set([...Object.keys(d.categories), ...Object.keys(saved.categories ?? {})])) {
+    categories[id] = { ...d.categories[id], ...(saved.categories?.[id] ?? {}) };
+  }
   return {
     ...d,
     ...saved,
-    categories: { ...d.categories, ...(saved.categories ?? {}) },
+    categories,
     defaultTeamNames: { ...d.defaultTeamNames, ...(saved.defaultTeamNames ?? {}) },
     spotifyClientId: saved.spotifyClientId || d.spotifyClientId,
   };

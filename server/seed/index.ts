@@ -9,9 +9,14 @@ import { NOSTALGI } from './nostalgi.ts';
 import { UMULIGE } from './umulige.ts';
 import { FOEREFTER } from './foerefter.ts';
 import { UDFORDRING } from './udfordring.ts';
+import { JULEKALENDER } from './julekalender.ts';
 
 export { SEED_SONGS } from './songs.ts';
+export { REMOVED_SEED_IDS } from './util.ts';
+
+/** Hæves når standardspørgsmålene ændres – så opdateres eksisterende databaser */
+export const SEED_VERSION = 2;
 
 export const SEED_QUESTIONS: Question[] = [
-  ...CSGO, ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING,
+  ...CSGO, ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER,
 ];

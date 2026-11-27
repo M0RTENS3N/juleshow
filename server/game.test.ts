@@ -201,15 +201,98 @@ describe('persistens', () => {
 });
 
 describe('rundeintroduktioner', () => {
-  it('alle kategorier har manuskript, regler og point', async () => {
+  it('alle kategorier har manuskript og svarform', async () => {
     const { roundIntro } = await import('../shared/scripts');
     const { CATEGORIES } = await import('../shared/categories');
     for (const c of CATEGORIES) {
       const intro = roundIntro(c.id, g.settings, 8);
       expect(intro.script.length, c.id).toBeGreaterThan(200);
-      expect(intro.rules.length, c.id).toBeGreaterThanOrEqual(3);
-      expect(intro.points.length, c.id).toBeGreaterThanOrEqual(1);
+      expect(intro.how.title.length, c.id).toBeGreaterThan(5);
     }
     expect(roundIntro('musik', g.settings, 8).script).toContain('fire point');
+    expect(roundIntro('reaktion', g.settings, 8).script).toContain('SOLO');
+    expect(roundIntro('csgo', g.settings, 8).mode).toBe('write');
+    expect(roundIntro('umulige', g.settings, 8).mode).toBe('alternate');
+  });
+});
+
+describe('flere hold', () => {
+  it('opretter 4 hold og skalerer ikke automatisk – antal styres af planen', () => {
+    g.dispatch('game:new', { mode: 'free', teams: [{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }], plan: [{ categoryId: 'jul', count: 6 }] });
+    expect(g.state.teamIds).toEqual(['red', 'blue', 'green', 'yellow']);
+    expect(g.state.teams.green.name).toBe('C');
+    expect(g.state.rounds[0].questionIds).toHaveLength(6);
+  });
+  it('forkert svar med 3 hold åbner buzzeren igen for de resterende', () => {
+    g.dispatch('game:new', { mode: 'free', teams: [{}, {}, {}], plan: [{ categoryId: 'reaktion', count: 3 }] });
+    g.dispatch('flow:next');
+    t += 1000;
+    g.dispatch('buzz', { team: 'green' });
+    g.dispatch('q:wrong');
+    expect(g.state.buzzer.winner).toBe(null);
+    expect(g.state.buzzer.lockedOut).toEqual(['green']);
+    expect(g.dispatch('buzz', { team: 'green' })).toBe(false);
+    expect(g.dispatch('buzz', { team: 'red' })).toBe(true);
+    g.dispatch('q:wrong');
+    expect(g.state.buzzer.winner).toBe('blue');
+  });
+  it('vinderen er holdet med flest point', () => {
+    g.dispatch('game:new', { mode: 'free', teams: [{}, {}, {}], plan: [{ categoryId: 'jul', count: 1 }] });
+    g.dispatch('score:adjust', { team: 'green', delta: 3 });
+    g.dispatch('flow:final');
+    expect(g.state.winner).toBe('green');
+  });
+  it('holdene skiftes til at svare', async () => {
+    const { turnTeam } = await import('../shared/types');
+    g.dispatch('game:new', { mode: 'free', teams: [{}, {}, {}], plan: [{ categoryId: 'umulige', count: 4 }] });
+    g.dispatch('flow:next');
+    const turns = [turnTeam(g.state)];
+    g.dispatch('flow:next');
+    turns.push(turnTeam(g.state));
+    g.dispatch('flow:next');
+    turns.push(turnTeam(g.state));
+    expect(new Set(turns).size).toBe(3);
+  });
+});
+
+describe('reaktionskamp SOLO', () => {
+  it('SOLO kan slås til og får en position på skærmen', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'reaktion', count: 2 }] });
+    g.dispatch('flow:next');
+    g.dispatch('q:solo', { on: true });
+    const solo = g.state.current.solo!;
+    expect(solo.x).toBeGreaterThanOrEqual(0);
+    expect(solo.y).toBeLessThanOrEqual(100);
+    g.dispatch('q:solo', { on: false });
+    expect(g.state.current.solo).toBe(null);
+  });
+});
+
+describe('musik-jeopardy', () => {
+  it('bygger en tavle, spiller et felt og giver feltets point', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy' }] });
+    g.dispatch('flow:next');
+    const jeo = g.state.jeopardy!;
+    expect(jeo.columns.length).toBeGreaterThanOrEqual(4);
+    expect(jeo.columns.map((c) => c.name)).toContain('Julesange');
+    const row = jeo.columns[0].cells.findIndex((c) => c.seconds === 1);
+    expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(true);
+    expect(g.currentQuestion!.type).toBe('music');
+    // TV må ikke kende sangen bag felterne
+    expect(g.view('tv').state.jeopardy!.columns[0].cells[1].songId).toBe('skjult');
+    g.dispatch('q:correct', { team: 'blue' });
+    expect(g.state.teams.blue.score).toBe(4);
+    g.dispatch('jeo:back');
+    expect(g.state.jeopardy!.columns[0].cells[row].used).toBe(true);
+    expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(false);
+  });
+});
+
+describe('databaseopdatering', () => {
+  it('fjerner udgåede standardspørgsmål og har julekalender-spørgsmål', () => {
+    expect(store.getQuestion('nostalgi-003')).toBe(null);
+    expect(store.listQuestions('julekalender').length).toBeGreaterThanOrEqual(15);
+    expect(store.listQuestions('nostalgi').some((q) => /Bieber/.test(q.question))).toBe(false);
+    expect(store.getSong('lastchristmas')!.tags).toContain('jul');
   });
 });

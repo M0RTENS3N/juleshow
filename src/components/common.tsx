@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CategoryDef, ClientView, TeamId } from '../../shared/types';
+import { ALL_TEAM_IDS, TEAM_KEYS } from '../../shared/types';
 import { categoryById } from '../../shared/categories';
 import type { Send } from '../lib/socket';
 
@@ -108,8 +109,9 @@ export function useShortcuts(send: Send) {
       if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'Space') e.preventDefault();
       if (e.repeat) return;
-      if (e.code === 'KeyR') send('buzz', { team: 'red' });
-      else if (e.code === 'KeyB') send('buzz', { team: 'blue' });
+      const byKey = (Object.keys(TEAM_KEYS) as TeamId[]).find((t) => e.code === 'Key' + TEAM_KEYS[t]);
+      const byDigit = /^Digit[1-6]$/.test(e.code) ? ALL_TEAM_IDS[Number(e.code.slice(5)) - 1] : undefined;
+      if (byKey || byDigit) send('buzz', { team: byKey ?? byDigit });
       else if (e.code === 'Escape') send('buzzer:reset');
       else if (e.code === 'KeyV') send('q:show');
       else if (e.code === 'Space') {

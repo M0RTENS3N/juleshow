@@ -12,10 +12,12 @@ export default function Menu() {
   const canResume = !!st?.gameId;
   const s = view?.settings;
 
+  const scores = st?.teamIds?.map((t) => `${st.teams[t].name} ${st.teams[t].score}`).join(' · ') ?? '';
   const items: [string, string, string, () => void][] = [
     ['🎄', 'Start fuldt spil', 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', () => navigate('/setup?mode=full')],
     ['🎯', 'Vælg enkelte runder', 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', () => navigate('/setup?mode=free')],
-    ['⏯', 'Fortsæt tidligere spil', canResume ? `${st!.teams.red.name} ${st!.teams.red.score} – ${st!.teams.blue.score} ${st!.teams.blue.name}` : 'Intet gemt spil', () => canResume && navigate('/qm')],
+    ['🎹', 'Musik-jeopardy', 'Vælg kategori og antal sekunder – så spiller sangen.', () => navigate('/setup?mode=free&round=musikjeopardy')],
+    ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
     ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
     ['🔴', 'Buzzer', 'Sådan registrerer quizmaster buzzertryk og genveje.', () => navigate('/settings?tab=buzzer')],

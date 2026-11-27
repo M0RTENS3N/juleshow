@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Question, Song } from '../shared/types';
-import { SEED_QUESTIONS, SEED_SONGS } from './seed/index.ts';
+import { REMOVED_SEED_IDS, SEED_QUESTIONS, SEED_SONGS, SEED_VERSION } from './seed/index.ts';
 
 export class Store {
   private db: DatabaseSync;
@@ -19,6 +19,27 @@ export class Store {
     `);
     const count = (this.db.prepare('SELECT COUNT(*) AS n FROM questions').get() as { n: number }).n;
     if (count === 0) this.restoreDefaults();
+    this.migrateSeed();
+  }
+
+  /**
+   * Opdaterer en eksisterende database til nyeste standardspørgsmål:
+   * nye spørgsmål/sange tilføjes, udgåede slettes, og sange får nye tags.
+   * Spørgsmål, som brugeren selv har ændret eller oprettet, røres ikke.
+   */
+  migrateSeed() {
+    const current = this.getKV<number>('seedVersion') ?? 1;
+    if (current >= SEED_VERSION) return;
+    this.restoreDefaults();
+    const del = this.db.prepare('DELETE FROM questions WHERE id = ?');
+    this.tx(() => {
+      for (const id of REMOVED_SEED_IDS) del.run(id);
+      for (const seed of SEED_SONGS) {
+        const s = this.getSong(seed.id);
+        if (s && !s.tags?.length && seed.tags?.length) this.upsertSong({ ...s, tags: seed.tags });
+      }
+    });
+    this.setKV('seedVersion', SEED_VERSION);
   }
 
   /** Indsætter standardspørgsmål og -sange, der mangler. Eksisterende ændringer bevares. */

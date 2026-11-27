@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { CategoryId, Settings as S, Song, TeamId } from '../../shared/types';
-import { CATEGORIES } from '../../shared/categories';
+import type { CategoryId, Settings as S, Song, TeamId, AnswerMode } from '../../shared/types';
+import { ALL_TEAM_IDS, TEAM_COLOR_NAME } from '../../shared/types';
+import { CATEGORIES, MODE_INFO } from '../../shared/categories';
 import { api } from '../lib/socket';
 import { navigate } from '../components/common';
 import { playSfx } from '../lib/sfx';
@@ -58,7 +59,7 @@ function GameSettings({ s, save }: P) {
     [o[i], o[j]] = [o[j], o[i]];
     save({ categoryOrder: o });
   };
-  const setCat = (id: CategoryId, k: 'points' | 'count' | 'seconds', v: number) =>
+  const setCat = (id: CategoryId, k: 'points' | 'count' | 'seconds' | 'mode', v: number | string) =>
     save({ categories: { ...s.categories, [id]: { ...s.categories[id], [k]: v } } });
   const nums = (v: number[]) => v.join(', ');
   const parseNums = (t: string) => t.split(',').map((x) => +x.trim()).filter((x) => !isNaN(x));
@@ -75,8 +76,8 @@ function GameSettings({ s, save }: P) {
               <option value="neutral">Neutral (til andre arrangementer)</option>
             </select>
           </label>
-          {(['red', 'blue'] as TeamId[]).map((t) => (
-            <label key={t}>Standardnavn {t === 'red' ? 'rødt' : 'blåt'} hold
+          {ALL_TEAM_IDS.map((t) => (
+            <label key={t}>Standardnavn – hold {TEAM_COLOR_NAME[t].toLowerCase()}
               <input defaultValue={s.defaultTeamNames[t]} onBlur={(e) => save({ defaultTeamNames: { ...s.defaultTeamNames, [t]: e.target.value } })} />
             </label>
           ))}
@@ -86,6 +87,7 @@ function GameSettings({ s, save }: P) {
             </select>
           </label>
           <label className="check"><input type="checkbox" checked={s.autoShowQuestion} onChange={(e) => save({ autoShowQuestion: e.target.checked })} /> Vis spørgsmål på TV med det samme (ellers læser quizmaster op og trykker "Vis spørgsmål")</label>
+          <label>Reaktionskamp: chance for SOLO-spørgsmål (%)<input type="number" min={0} max={100} defaultValue={Math.round((s.soloChance ?? 0.35) * 100)} onBlur={(e) => save({ soloChance: Math.max(0, Math.min(100, +e.target.value)) / 100 })} /></label>
           <label>Bonuspoint (knappen ⭐)<input type="number" defaultValue={s.bonusPoints} onBlur={(e) => save({ bonusPoints: +e.target.value })} /></label>
           <label>Musikquiz: klip-længder (sek)<input defaultValue={nums(s.musicSnippets)} onBlur={(e) => save({ musicSnippets: parseNums(e.target.value) })} /></label>
           <label>Musikquiz: point pr. forsøg<input defaultValue={nums(s.musicPoints)} onBlur={(e) => save({ musicPoints: parseNums(e.target.value) })} /></label>
@@ -96,9 +98,10 @@ function GameSettings({ s, save }: P) {
         </button>
       </section>
       <section className="panel">
-        <h3>Kategorier – rækkefølge (fuldt spil), antal, point og tid</h3>
+        <h3>Kategorier – rækkefølge (fuldt spil), svarform, antal, point og tid</h3>
+        <p className="muted small">Antal spørgsmål gælder for 2 hold – med flere hold skaleres antallet automatisk op.</p>
         <table className="qtable">
-          <thead><tr><th>#</th><th>Kategori</th><th>Antal spørgsmål</th><th>Point</th><th>Sek. pr. spørgsmål</th><th /></tr></thead>
+          <thead><tr><th>#</th><th>Kategori</th><th>Svarform</th><th>Antal spørgsmål</th><th>Point</th><th>Sek. pr. spørgsmål</th><th /></tr></thead>
           <tbody>
             {[...order, ...CATEGORIES.map((c) => c.id).filter((id) => !order.includes(id))].map((id) => {
               const c = CATEGORIES.find((x) => x.id === id)!;
@@ -108,6 +111,11 @@ function GameSettings({ s, save }: P) {
                 <tr key={id} className={i < 0 ? 'muted' : ''}>
                   <td>{i >= 0 ? i + 1 : '–'}</td>
                   <td>{c.icon} {c.name}</td>
+                  <td>
+                    <select value={cs.mode} onChange={(e) => setCat(id, 'mode', e.target.value)}>
+                      {(Object.keys(MODE_INFO) as AnswerMode[]).map((m) => <option key={m} value={m}>{MODE_INFO[m].icon} {MODE_INFO[m].short}</option>)}
+                    </select>
+                  </td>
                   <td><input type="number" defaultValue={cs.count} onBlur={(e) => setCat(id, 'count', +e.target.value)} /></td>
                   <td><input type="number" defaultValue={cs.points} onBlur={(e) => setCat(id, 'points', +e.target.value)} /></td>
                   <td><input type="number" defaultValue={cs.seconds} onBlur={(e) => setCat(id, 'seconds', +e.target.value)} /></td>
@@ -255,7 +263,7 @@ function MusicSettings({ s, save }: P) {
           {music.status.error && <span className="error">{music.status.error}</span>}
         </div>
         <table className="qtable">
-          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th /></tr></thead>
+          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th /></tr></thead>
           <tbody>
             {songs.map((song) => (
               <tr key={song.id}>
@@ -263,6 +271,7 @@ function MusicSettings({ s, save }: P) {
                 <td><input defaultValue={song.title} onBlur={(e) => e.target.value !== song.title && updateSong({ ...song, title: e.target.value })} /></td>
                 <td><input defaultValue={song.artist} onBlur={(e) => e.target.value !== song.artist && updateSong({ ...song, artist: e.target.value })} /></td>
                 <td><input type="number" style={{ width: 70 }} defaultValue={song.year} onBlur={(e) => updateSong({ ...song, year: +e.target.value })} /></td>
+                <td><input style={{ width: 90 }} placeholder="jul, dansk" defaultValue={(song.tags ?? []).join(', ')} onBlur={(e) => updateSong({ ...song, tags: e.target.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) })} /></td>
                 <td><input placeholder="spotify:track:…" defaultValue={song.spotifyUri ?? ''} onBlur={(e) => updateSong({ ...song, spotifyUri: e.target.value.trim() || undefined })} /></td>
                 <td>
                   <select value={song.localFile ?? ''} onChange={(e) => updateSong({ ...song, localFile: e.target.value || undefined })}>
