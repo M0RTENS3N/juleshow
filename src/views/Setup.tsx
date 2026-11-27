@@ -47,7 +47,7 @@ export default function Setup() {
       count: scaledCount(s.categories[id]?.count ?? 8, prev.length),
       on: mode === 'full' || id === preset,
       custom: false,
-      songCats: [],
+      songCats: id === 'musik' ? ['alle'] : [],
     })));
   }, [view]);
 

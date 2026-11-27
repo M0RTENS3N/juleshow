@@ -308,6 +308,11 @@ describe('sangkategorier', () => {
     g.dispatch('q:skip');
     expect(store.getSong(g.state.current.questionId!.slice(5))!.tags).toContain('dansk');
   });
+  it('alle sange (blandet) bruger hele biblioteket', () => {
+    const total = store.listSongs().length;
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musik', count: total, songCats: ['alle'] }] });
+    expect(g.state.rounds[0].questionIds.length).toBe(total);
+  });
   it('musik-jeopardy med valgte kolonner', () => {
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: ['jul', 'dansk'] }] });
     expect(g.state.jeopardy!.columns.map((c) => c.name)).toEqual(['Julesange', 'Dansk']);

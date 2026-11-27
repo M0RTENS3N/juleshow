@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Song } from '../../shared/types';
-import { SONG_CATEGORIES } from '../../shared/music';
+import { ALL_SONGS, SONG_CATEGORIES } from '../../shared/music';
 import { api } from '../lib/socket';
 
 let cache: Promise<Song[]> | null = null;
@@ -12,11 +12,22 @@ export function SongCatPicker({ value, onChange, jeopardy }: { value: string[]; 
   useEffect(() => {
     loadSongs().then(setSongs);
   }, []);
-  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  const toggle = (id: string) => {
+    const v = value.filter((x) => x !== ALL_SONGS);
+    onChange(v.includes(id) ? v.filter((x) => x !== id) : [...v, id]);
+  };
+  const all = value.includes(ALL_SONGS);
   return (
     <div className="songcat-picker">
       <small className="muted">{jeopardy ? 'Kolonner på tavlen:' : 'Sangkategori:'}</small>
-      <button className={`songcat ${value.length === 0 ? 'on' : ''}`} onClick={() => onChange([])}>Alle</button>
+      {!jeopardy && (
+        <button className={`songcat ${all ? 'on' : ''}`} onClick={() => onChange([ALL_SONGS])} title="Hele sangbiblioteket i tilfældig rækkefølge">
+          🔀 Alle sange <small>{songs.length}</small>
+        </button>
+      )}
+      <button className={`songcat ${value.length === 0 ? 'on' : ''}`} onClick={() => onChange([])} title={jeopardy ? 'Alle kategorier som kolonner' : 'Kun sange markeret "med i musikquizzen"'}>
+        {jeopardy ? 'Alle kategorier' : `Udvalgte ${songs.filter((s) => s.inMusicQuiz).length}`}
+      </button>
       {SONG_CATEGORIES.map((c) => {
         const n = songs.filter(c.match).length;
         return (

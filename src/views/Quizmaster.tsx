@@ -170,7 +170,7 @@ function RoundList({ view, send }: { view: ClientView; send: Send }) {
 function AddRound({ view, send }: { view: ClientView; send: Send }) {
   const [cat, setCat] = useState<CategoryId>('jul');
   const [count, setCount] = useState(5);
-  const [songCats, setSongCats] = useState<string[]>([]);
+  const [songCats, setSongCats] = useState<string[]>(['alle']);
   const isMusic = cat === 'musik' || cat === 'musikjeopardy';
   return (
     <div className="add-round">

@@ -11,7 +11,9 @@ export const SONG_CATEGORIES: { id: string; name: string; icon: string; match: (
 ];
 
 /** Passer sangen til mindst én af de valgte kategorier? (ingen valgt = alle) */
-export const songMatches = (s: Song, cats?: string[]) => !cats?.length || SONG_CATEGORIES.some((c) => cats.includes(c.id) && c.match(s));
+export const ALL_SONGS = 'alle';
+export const songMatches = (s: Song, cats?: string[]) =>
+  !cats?.length || cats.includes(ALL_SONGS) || SONG_CATEGORIES.some((c) => cats.includes(c.id) && c.match(s));
 
 export const songCatNames = (cats?: string[]) =>
-  SONG_CATEGORIES.filter((c) => cats?.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join(' · ');
+  cats?.includes(ALL_SONGS) ? '🔀 Alle sange (blandet)' : SONG_CATEGORIES.filter((c) => cats?.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join(' · ');

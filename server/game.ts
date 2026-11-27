@@ -204,7 +204,7 @@ export class GameEngine {
     const songs = this.store.listSongs().filter((x) => !used.has('song:' + x.id));
     const taken = new Set<string>();
     const columns: JeopardyState['columns'] = [];
-    const chosen = this.currentRound?.songCats;
+    const chosen = this.currentRound?.songCats?.filter((c) => c !== 'alle');
     for (const col of SONG_CATEGORIES.filter((c) => !chosen?.length || chosen.includes(c.id))) {
       const candidates = songs.filter((x) => col.match(x) && !taken.has(x.id));
       if (!candidates.length) continue;

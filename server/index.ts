@@ -104,6 +104,13 @@ app.post('/api/songs', (req, res) => {
   res.json(store.upsertSong({ startMs: 0, ...s, inMusicQuiz: s.inMusicQuiz ?? true }));
   broadcast();
 });
+app.put('/api/songs-all', (req, res) => {
+  // Vælg/fravælg alle sange til musikquizzen på én gang
+  const on = !!req.body.inMusicQuiz;
+  for (const s of store.listSongs()) if (s.inMusicQuiz !== on) store.upsertSong({ ...s, inMusicQuiz: on });
+  broadcast();
+  res.json({ ok: true });
+});
 app.put('/api/songs/:id', (req, res) => {
   res.json(store.upsertSong({ ...req.body, id: req.params.id }));
   broadcast();

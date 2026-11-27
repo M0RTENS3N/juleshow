@@ -258,6 +258,8 @@ function MusicSettings({ s, save }: P) {
         <h3>Sangliste ({songs.length}) <small className="muted">{songs.filter((x) => x.inMusicQuiz).length} i musikquizzen</small></h3>
         <div className="row wrap">
           <button className="btn sm" onClick={addManual}>+ Tilføj sang manuelt</button>
+          <button className="btn sm" onClick={async () => { await api('/api/songs-all', 'PUT', { inMusicQuiz: true }); load(); }}>☑ Vælg alle til musikquizzen</button>
+          <button className="btn sm ghost" onClick={async () => { if (confirm('Fravælg alle sange i musikquizzen?')) { await api('/api/songs-all', 'PUT', { inMusicQuiz: false }); load(); } }}>☐ Fravælg alle</button>
           {status.connected && <button className="btn sm" onClick={matchAll} disabled={!!busy}>Find alle på Spotify</button>}
           {busy && <span className="muted">{busy}</span>}
           {music.status.playing && <button className="btn sm" onClick={music.stop}>■ Stop afspilning</button>}
