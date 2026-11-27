@@ -347,3 +347,15 @@ describe('databaseopdatering', () => {
     expect(store.getSong('flyonwings')!.tags).toEqual(['dansk']);
   });
 });
+
+describe('musikspørgsmål på TV', () => {
+  it('spørgsmålet vises på TV med det samme, men sangen og facit skjules', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musik', count: 2 }] });
+    g.dispatch('flow:next');
+    const tv = g.view('tv').question!;
+    expect(tv.concealed).toBeUndefined();
+    expect(tv.question).toBe('Gæt sangen!');
+    expect(tv.answer).toBeUndefined();
+    expect(tv.song).toBeUndefined();
+  });
+});

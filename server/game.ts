@@ -177,7 +177,8 @@ export class GameEngine {
   private loadQuestion(id: string | null) {
     const st = this.state;
     const s = this.settings;
-    st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion };
+    // Musikspørgsmål vises altid på TV med det samme – sangtitel og facit vises dog først ved afsløring
+    st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion || this.resolveQuestion(id)?.type === 'music' };
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();

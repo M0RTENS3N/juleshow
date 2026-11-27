@@ -358,7 +358,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
           {q.song && <div className="muted">🎵 {q.song.title} – {q.song.artist} ({q.song.year})</div>}
           {q.explanation && <div className="muted">{q.explanation}</div>}
         </div>
-        {!q.clues && <div className={`show-bar ${c.shown || c.revealed ? 'on' : ''}`}>
+        {!q.clues && q.type !== 'music' && <div className={`show-bar ${c.shown || c.revealed ? 'on' : ''}`}>
           <span>{c.shown || c.revealed ? '📺 Spørgsmålet vises på TV' : '🎙️ Læs spørgsmålet højt – TV\'et viser kun "Lyt godt efter…"'}</span>
           {!c.revealed && (
             <button className={`btn big ${c.shown ? '' : 'gold'}`} onClick={() => send('q:show')}>{c.shown ? 'Skjul spørgsmål på TV' : '📺 Vis spørgsmål på TV (V)'}</button>
