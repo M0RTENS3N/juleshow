@@ -253,6 +253,12 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
           {q.song && <div className="muted">🎵 {q.song.title} – {q.song.artist} ({q.song.year})</div>}
           {q.explanation && <div className="muted">{q.explanation}</div>}
         </div>
+        <div className={`show-bar ${c.shown || c.revealed ? 'on' : ''}`}>
+          <span>{c.shown || c.revealed ? '📺 Spørgsmålet vises på TV' : '🎙️ Læs spørgsmålet højt – TV\'et viser kun "Lyt godt efter…"'}</span>
+          {!c.revealed && (
+            <button className={`btn big ${c.shown ? '' : 'gold'}`} onClick={() => send('q:show')}>{c.shown ? 'Skjul spørgsmål på TV' : '📺 Vis spørgsmål på TV (V)'}</button>
+          )}
+        </div>
         <div className="row wrap">
           <button className={`btn ${c.revealed ? '' : 'gold'}`} onClick={() => send('q:reveal')}>{c.revealed ? '🙈 Skjul svar på TV' : '👁 Afslør svar på TV'}</button>
           {q.clues && (
@@ -516,7 +522,12 @@ function ChallengePanel({ view, send }: { view: ClientView; send: Send }) {
       ) : (
         ch && (
           <>
-            <p><b>{ch.subtype}:</b> {ch.question}</p>
+            <p className="qm-question small-q"><b>{ch.subtype}:</b> {ch.question}</p>
+            {ch.forbidden && <p className="small">Forbudte ord: {ch.forbidden.join(', ')}</p>}
+            <button className={`btn ${st.challenge.shown ? '' : 'gold'}`} onClick={() => send('challenge:show')}>
+              {st.challenge.shown ? 'Skjul udfordringen på TV' : '📺 Vis udfordringen på TV'}
+            </button>
+            {ch.subtype === 'Tabu' && <p className="muted small">Tip til Tabu: Vis kun ordet til den, der forklarer (på din skærm) – ikke på TV'et.</p>}
             <p className="gold-text small">{ch.answer}</p>
             <div className="row wrap">
               <button className="btn" onClick={() => send('timer:toggle')}>{st.timer.running ? '⏸' : '▶'} Ur ({ch.seconds ?? 10}s)</button>

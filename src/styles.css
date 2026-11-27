@@ -468,3 +468,14 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .intro-wait { font-size: 1.2vw; color: #ffffffaa; margin: 0; animation: pulse 1.2s infinite alternate; }
 .qm-left, .qm-center, .qm-right { min-width: 0; }
 .qm { overflow-x: hidden; }
+
+/* Quizmaster læser op – TV venter */
+.qcard.concealed { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; padding: 6vh 4vw; }
+.listen-icon { font-size: 9vw; line-height: 1; animation: zoomIn .8s cubic-bezier(.2, 1.6, .4, 1) both, float 2.4s 1s ease-in-out infinite; }
+.listen-title { font: 6vw var(--display); letter-spacing: .3vw; margin: 0; color: var(--gold); text-shadow: 0 0 40px #ffcc4d55; }
+.listen-sub { font-size: 2vw; margin: 0; color: #dfe6ff; animation: pulse 1.4s infinite alternate; }
+.challenge-card .listen-title { font-size: 4vw; }
+.show-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: #ffcc4d14; border: 1px solid var(--gold-d); }
+.show-bar.on { background: #2fbf7118; border-color: var(--green); }
+.show-bar span { font-weight: 700; }
+.small-q { font-size: 16px; }

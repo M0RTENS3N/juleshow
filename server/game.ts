@@ -22,11 +22,11 @@ export function initialState(settings?: Settings): GameState {
     rounds: [],
     roundIndex: 0,
     questionIndex: 0,
-    current: { questionId: null, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] },
+    current: { questionId: null, shown: false, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] },
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
-    challenge: { questionId: null, revealed: false },
+    challenge: { questionId: null, shown: false, revealed: false },
     usedQuestionIds: [],
     log: [],
     winner: null,
@@ -144,7 +144,7 @@ export class GameEngine {
 
   private loadQuestion(id: string | null) {
     const st = this.state;
-    st.current = { questionId: id, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
+    st.current = { questionId: id, shown: this.settings.autoShowQuestion, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
     this.resetBuzzer();
     const q = this.resolveQuestion(id);
@@ -230,7 +230,7 @@ export class GameEngine {
     st.roundIndex = index;
     st.questionIndex = 0;
     st.phase = 'roundIntro';
-    st.current = { questionId: null, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
+    st.current = { questionId: null, shown: false, revealed: false, clueIndex: 0, attempt: 1, awarded: {}, wrong: [] };
     this.resetBuzzer();
     this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
     this.fx('start');
@@ -391,9 +391,16 @@ export class GameEngine {
         this.loadQuestion(next);
         break;
       }
+      case 'q:show':
+        st.current.shown = p.shown ?? !st.current.shown;
+        if (st.current.shown) this.fx('question');
+        break;
       case 'q:reveal':
         st.current.revealed = p.revealed ?? !st.current.revealed;
-        if (st.current.revealed) this.fx('reveal');
+        if (st.current.revealed) {
+          st.current.shown = true;
+          this.fx('reveal');
+        }
         break;
       case 'q:clue':
         if (q?.clues) {
@@ -411,6 +418,7 @@ export class GameEngine {
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
         st.current.revealed = true;
+        st.current.shown = true;
         this.pauseTimer();
         this.fx('correct', team);
         if (st.phase === 'suddenDeath') this.declareWinner(team);
@@ -520,7 +528,7 @@ export class GameEngine {
         const id = p.questionId ?? this.pickQuestions('udfordring', 1, 'mixed', new Set(st.usedQuestionIds))[0]
           ?? this.pickQuestions('udfordring', 1, 'mixed', new Set())[0];
         if (!id) return false;
-        st.challenge = { questionId: id, revealed: false };
+        st.challenge = { questionId: id, shown: this.settings.autoShowQuestion, revealed: false };
         if (!st.usedQuestionIds.includes(id)) st.usedQuestionIds.push(id);
         st.buzzer.mode = 'individual';
         this.resetBuzzer();
@@ -529,11 +537,16 @@ export class GameEngine {
         this.fx('question');
         break;
       }
+      case 'challenge:show':
+        st.challenge.shown = p.shown ?? !st.challenge.shown;
+        if (st.challenge.shown) this.fx('question');
+        break;
       case 'challenge:reveal':
         st.challenge.revealed = !st.challenge.revealed;
+        if (st.challenge.revealed) st.challenge.shown = true;
         break;
       case 'challenge:close':
-        st.challenge = { questionId: null, revealed: false };
+        st.challenge = { questionId: null, shown: false, revealed: false };
         st.buzzer.mode = 'team';
         this.resetBuzzer();
         this.stopTimer(this.categorySeconds(q?.category));
@@ -557,10 +570,14 @@ export class GameEngine {
 
   // ---------- Visninger ----------
 
-  publicQuestion(q: Question | null, role: 'qm' | 'tv', revealed: boolean, clueIndex: number): PublicQuestion | null {
+  publicQuestion(q: Question | null, role: 'qm' | 'tv', revealed: boolean, clueIndex: number, shown = true): PublicQuestion | null {
     if (!q) return null;
     const song = q.songId ? this.store.getSong(q.songId) : null;
     if (role === 'qm') return { ...q, song };
+    // Quizmaster læser spørgsmålet op – TV'et får kun kategori og type, indtil det vises
+    if (!shown && !revealed) {
+      return { id: q.id, category: q.category, type: q.type, difficulty: q.difficulty, subtype: q.subtype, question: '', seconds: q.seconds, hidden: true, concealed: true };
+    }
     const pub: PublicQuestion = {
       id: q.id, category: q.category, type: q.type, question: q.question, difficulty: q.difficulty,
       options: q.options, media: q.media, subtype: q.subtype, year: q.year, forbidden: q.forbidden,
@@ -584,9 +601,9 @@ export class GameEngine {
     return {
       role,
       state: st,
-      question: this.publicQuestion(this.currentQuestion, role, st.current.revealed, st.current.clueIndex),
+      question: this.publicQuestion(this.currentQuestion, role, st.current.revealed, st.current.clueIndex, st.current.shown),
       nextQuestion: role === 'qm' ? this.publicQuestion(this.resolveQuestion(nextId), 'qm', true, 0) : null,
-      challenge: this.publicQuestion(this.resolveQuestion(st.challenge.questionId), role, st.challenge.revealed, 0),
+      challenge: this.publicQuestion(this.resolveQuestion(st.challenge.questionId), role, st.challenge.revealed, 0, st.challenge.shown),
       settings: role === 'qm' ? settings : { ...settings, playedHistory: [], spotifyClientId: '' },
       categories: CATEGORIES,
       serverTime: this.now(),

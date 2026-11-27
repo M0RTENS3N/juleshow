@@ -170,6 +170,23 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
   const showTimer = st.timer.running || (st.timer.remaining < st.timer.duration && st.timer.remaining >= 0);
   const cat = catOf(view, q.category);
 
+  if (q.concealed) {
+    // Quizmaster læser spørgsmålet op – TV'et viser først indholdet, når quizmaster trykker "Vis spørgsmål"
+    return (
+      <div className={`qcard concealed type-${q.type}`}>
+        <div className="qmeta">
+          <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {q.subtype ?? cat?.short}</span>
+        </div>
+        {showTimer && <div className="qtimer"><CountdownRing seconds={secs} total={st.timer.duration} size={130} /></div>}
+        <div className="listen-icon">🎙️</div>
+        <h2 className="listen-title">Lyt godt efter…</h2>
+        <p className="listen-sub">Quizmaster læser spørgsmålet op</p>
+        {(q.type === 'music' || q.type === 'beforeafter') && <MusicPanel view={view} />}
+        <Awarded view={view} />
+      </div>
+    );
+  }
+
   return (
     <div className={`qcard type-${q.type} ${revealed ? 'revealed' : ''}`}>
       <div className="qmeta">
@@ -314,7 +331,11 @@ function ChallengeOverlay({ view, offset }: { view: ClientView; offset: number }
       <div className="challenge-card">
         <div className="challenge-type">🔴 {c.subtype ?? 'Udfordring'}</div>
         <p className="challenge-rule">Kun den, der trykker på buzzeren, må svare!</p>
-        <h1>{c.question}</h1>
+        {c.concealed ? (
+          <h1 className="listen-title">🎙️ Lyt godt efter – quizmaster læser udfordringen op</h1>
+        ) : (
+          <h1>{c.question}</h1>
+        )}
         {c.forbidden && (
           <div className="forbidden">
             <span>Forbudte ord:</span>

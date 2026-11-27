@@ -77,6 +77,13 @@ Buzzeren har ingen forbindelse til computeren, så quizmaster registrerer selv, 
 
 TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
 
+## Quizmaster læser spørgsmålene op
+
+Spørgsmålet står kun på quizmasterens skærm. TV'et viser "🎙️ Lyt godt efter… Quizmaster læser spørgsmålet op" med kategori, nedtælling og (ved musik) lydvisning.
+Når spørgsmålet er læst op, trykker quizmaster **📺 Vis spørgsmål på TV** (eller tasten `V`), og spørgsmålet, svarmulighederne og billederne kommer frem på TV'et.
+Det samme gælder de individuelle udfordringer. Ved Tabu kan man lade ordet blive på quizmasterens skærm.
+Når svaret afsløres, eller der gives point, vises spørgsmålet automatisk. Under Indstillinger → Hold & spil kan man vælge at vise spørgsmålene med det samme.
+
 ## Introduktion før hver runde
 
 Før hver runde viser TV'et en introskærm med rundens navn, beskrivelse, regler og pointmuligheder.

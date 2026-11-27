@@ -85,6 +85,7 @@ function GameSettings({ s, save }: P) {
               <option value="mixed">Blandet</option><option value="easy">Let</option><option value="medium">Middel</option><option value="hard">Svær</option>
             </select>
           </label>
+          <label className="check"><input type="checkbox" checked={s.autoShowQuestion} onChange={(e) => save({ autoShowQuestion: e.target.checked })} /> Vis spørgsmål på TV med det samme (ellers læser quizmaster op og trykker "Vis spørgsmål")</label>
           <label>Bonuspoint (knappen ⭐)<input type="number" defaultValue={s.bonusPoints} onBlur={(e) => save({ bonusPoints: +e.target.value })} /></label>
           <label>Musikquiz: klip-længder (sek)<input defaultValue={nums(s.musicSnippets)} onBlur={(e) => save({ musicSnippets: parseNums(e.target.value) })} /></label>
           <label>Musikquiz: point pr. forsøg<input defaultValue={nums(s.musicPoints)} onBlur={(e) => save({ musicPoints: parseNums(e.target.value) })} /></label>
@@ -295,7 +296,7 @@ function BuzzerHelp() {
         <li>Tryk <b>Nulstil buzzer</b> før næste spørgsmål. Det sker også automatisk, når der skiftes spørgsmål.</li>
       </ol>
       <p><b>Individuelle drillerunder:</b> Slå "Individuel buzzer-mode" til (sker automatisk ved udfordringer). Klik på navnet på personen, der trykkede, eller skriv navnet. TV'et viser, at kun den person må svare. Spillernavne tilføjes, når spillet oprettes.</p>
-      <p className="muted small">Tastaturgenveje i quizmaster-vinduet: R = Hold Rød · B = Hold Blå · ESC = nulstil buzzer · SPACE = start/pause nedtælling · F = fuld skærm (i TV-vinduet)</p>
+      <p className="muted small">Tastaturgenveje i quizmaster-vinduet: R = Hold Rød · B = Hold Blå · ESC = nulstil buzzer · SPACE = start/pause nedtælling · V = vis/skjul spørgsmål på TV · F = fuld skærm (i TV-vinduet)</p>
     </section>
   );
 }

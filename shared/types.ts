@@ -145,6 +145,8 @@ export interface MusicState {
 
 export interface CurrentQuestionState {
   questionId: string | null;
+  /** Er spørgsmålet vist på TV? (quizmaster læser det op først) */
+  shown: boolean;
   revealed: boolean;
   clueIndex: number;
   attempt: number;
@@ -154,6 +156,7 @@ export interface CurrentQuestionState {
 
 export interface ChallengeState {
   questionId: string | null;
+  shown: boolean;
   revealed: boolean;
 }
 
@@ -198,6 +201,8 @@ export interface Settings {
   musicSnippets: number[];
   cluePoints: number[];
   bonusPoints: number;
+  /** Vis spørgsmål på TV med det samme i stedet for at quizmaster læser op først */
+  autoShowQuestion: boolean;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
   playedHistory: string[];
@@ -222,4 +227,6 @@ export interface PublicQuestion extends Partial<Question> {
   question: string;
   song?: Song | null;
   hidden?: boolean;
+  /** TV: spørgsmålet er endnu ikke vist – quizmaster læser det op */
+  concealed?: boolean;
 }

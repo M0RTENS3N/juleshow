@@ -99,7 +99,8 @@ const isTyping = (e: KeyboardEvent) => {
 
 /**
  * Tastaturgenveje for quizmaster. Buzzeren er fysisk og batteridrevet, så quizmaster
- * registrerer selv vinderen: R = Hold Rød, B = Hold Blå, ESC = nulstil, SPACE = nedtælling.
+ * registrerer selv vinderen: R = Hold Rød, B = Hold Blå, ESC = nulstil, SPACE = nedtælling,
+ * V = vis/skjul spørgsmålet på TV.
  */
 export function useShortcuts(send: Send) {
   useEffect(() => {
@@ -110,6 +111,7 @@ export function useShortcuts(send: Send) {
       if (e.code === 'KeyR') send('buzz', { team: 'red' });
       else if (e.code === 'KeyB') send('buzz', { team: 'blue' });
       else if (e.code === 'Escape') send('buzzer:reset');
+      else if (e.code === 'KeyV') send('q:show');
       else if (e.code === 'Space') {
         (document.activeElement as HTMLElement | null)?.blur?.();
         send('timer:toggle');

@@ -101,8 +101,20 @@ describe('point', () => {
     expect(g.state.teams.red.score).toBe(3);
     expect(g.roundScores(0).red).toBe(3);
   });
+  it('TV ser ikke spørgsmålet, før quizmaster viser det', () => {
+    startRound('csgo');
+    const hidden = g.view('tv').question!;
+    expect(hidden.concealed).toBe(true);
+    expect(hidden.question).toBe('');
+    expect(hidden.options).toBeUndefined();
+    expect(g.view('qm').question!.question.length).toBeGreaterThan(5);
+    g.dispatch('q:show');
+    expect(g.view('tv').question!.question.length).toBeGreaterThan(5);
+    expect(g.view('tv').question!.answer).toBeUndefined();
+  });
   it('TV får ikke facit før afsløring', () => {
     startRound('csgo');
+    g.dispatch('q:show');
     expect(g.view('tv').question!.answer).toBeUndefined();
     expect(g.view('qm').question!.answer).toBeTruthy();
     g.dispatch('q:reveal');
@@ -152,6 +164,9 @@ describe('buzzer', () => {
     g.dispatch('buzz', { team: 'red', player: 'Mathias' });
     expect(g.state.buzzer.player).toBe('Mathias');
     expect(g.view('tv').challenge!.answer).toBeUndefined();
+    expect(g.view('tv').challenge!.concealed).toBe(true);
+    g.dispatch('challenge:show');
+    expect(g.view('tv').challenge!.question.length).toBeGreaterThan(5);
   });
 });
 

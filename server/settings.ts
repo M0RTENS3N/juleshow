@@ -17,6 +17,7 @@ export function defaultSettings(): Settings {
     musicSnippets: [1, 5, 10, 20],
     cluePoints: [3, 2, 1],
     bonusPoints: 1,
+    autoShowQuestion: false,
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
     playedHistory: [],
