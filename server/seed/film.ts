@@ -1,0 +1,56 @@
+import { maker, E, M, H, type D } from './util';
+
+const q = maker('film');
+const emoji = (d: D, src: string, answer: string, extra = {}) =>
+  q('open', d, 'Hvilken film er det?', answer, { subtype: 'Emojis', media: { kind: 'emoji', src }, ...extra });
+const quote = (d: D, line: string, answer: string) => q('open', d, `Hvilken film er citatet fra?\n"${line}"`, answer, { subtype: 'Citat' });
+const desc = (d: D, text: string, answer: string) => q('open', d, text, answer, { subtype: 'Beskrivelse' });
+
+export const FILM = [
+  emoji(E, '🦁👑🌅', 'Løvernes Konge (The Lion King)'),
+  emoji(E, '🚢🧊💔', 'Titanic'),
+  emoji(M, '🧙‍♂️💍🌋', 'Ringenes Herre (The Lord of the Rings)'),
+  emoji(M, '🦈🏖️🎶', 'Dødens Gab (Jaws)'),
+  emoji(E, '🏠👦🎄🪤', 'Alene hjemme (Home Alone)'),
+  emoji(M, '🧝‍♂️🎄🗽', 'Elf'),
+  emoji(E, '🦖🏝️🚙', 'Jurassic Park'),
+  emoji(M, '👽📞🏠', 'E.T.'),
+  emoji(M, '🐀👨‍🍳🇫🇷', 'Ratatouille'),
+  emoji(M, '🤖🌱🚀', 'WALL·E'),
+  emoji(E, '🐠🔍🌊', 'Find Nemo (Finding Nemo)'),
+  emoji(E, '❄️👸⛄', 'Frost (Frozen)'),
+  emoji(M, '🎈🏠👴', 'Op (Up)'),
+  emoji(E, '🧸🚀🤠', 'Toy Story'),
+  emoji(M, '🦇🃏🌃', 'The Dark Knight'),
+  emoji(M, '🍫🏭🎫', 'Charlie og chokoladefabrikken'),
+  emoji(E, '🧙‍♂️⚡👓', 'Harry Potter'),
+  emoji(H, '👨‍🚀🌽🕳️⏳', 'Interstellar'),
+  emoji(M, '🎅💥🏢🔫', 'Die Hard'),
+  emoji(E, '💚🎄😠', 'The Grinch'),
+  emoji(M, '⏰🚗⚡', 'Tilbage til fremtiden (Back to the Future)'),
+  emoji(H, '🐼🥋🥟', 'Kung Fu Panda'),
+  emoji(H, '👻🚫📞', 'Ghostbusters'),
+  emoji(H, '🎅👶🏼🧝‍♂️📦', 'Arthur Christmas'),
+  emoji(M, '👨‍👩‍👧‍👦🏠🎄🐿️💡', 'Fars fede juleferie (Christmas Vacation)'),
+  quote(E, 'I\'ll be back.', 'Terminator'),
+  quote(E, 'To infinity and beyond!', 'Toy Story'),
+  quote(E, 'Keep the change, ya filthy animal.', 'Alene hjemme (Home Alone)'),
+  quote(M, 'Why so serious?', 'The Dark Knight'),
+  quote(E, 'Just keep swimming.', 'Find Nemo (Finding Nemo)'),
+  quote(M, 'Life is like a box of chocolates.', 'Forrest Gump'),
+  quote(M, 'You shall not pass!', 'Ringenes Herre: Eventyret om Ringen'),
+  quote(H, 'I see dead people.', 'The Sixth Sense'),
+  quote(M, 'Houston, we have a problem.', 'Apollo 13'),
+  quote(M, 'Buddy the Elf, what\'s your favorite color?', 'Elf'),
+  quote(M, 'Yippee-ki-yay…', 'Die Hard'),
+  quote(E, 'May the Force be with you.', 'Star Wars'),
+  quote(H, 'Bah! Humbug!', 'Et juleeventyr (A Christmas Carol / Muppets Christmas Carol)'),
+  desc(M, 'En mand vågner op samme dag igen og igen – den 2. februar – i en lille by i Pennsylvania, hvor alle venter på et murmeldyr.', 'En ny dag truer (Groundhog Day)'),
+  desc(E, 'En ensom ogre får sin sump invaderet af eventyrfigurer og tager på mission for at redde en prinsesse sammen med et talende æsel.', 'Shrek'),
+  desc(M, 'Et menneske-barn opvokset af ulve i junglen bliver venner med en bjørn og en panter, men jages af en tiger.', 'Junglebogen'),
+  desc(H, 'En gruppe tyve bryder ind i drømme for at plante en idé, og en snurretop afslører, om man er vågen.', 'Inception'),
+  desc(M, 'To kongelige søstre – den ene har magiske iskræfter og kaster ved et uheld riget ud i evig vinter. En snemand drømmer om sommer.', 'Frost (Frozen)'),
+  desc(H, 'Julemanden falder ned fra et tag, og den mand, der tager hans dragt på, bliver langsomt til den nye julemand.', 'The Santa Clause'),
+  desc(M, 'En gammel kvinde fortæller om et "hjerte af havet", et flydende palads og en dør, der burde have været plads til to.', 'Titanic'),
+  desc(E, 'En gruppe legetøj bliver levende, når ingen ser – men en ny astronaut-figur tror, han er rigtig.', 'Toy Story'),
+];

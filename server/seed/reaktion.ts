@@ -1,0 +1,41 @@
+import { maker, E, M, H, type D } from './util';
+
+const q = maker('reaktion');
+const r = (d: D, question: string, answer: string, extra = {}) => q('buzzer', d, question, answer, extra);
+
+export const REAKTION = [
+  r(E, 'Nævn tre bilmærker på fem sekunder!', 'Fx Volvo, BMW, Toyota – quizmaster dømmer', { seconds: 5 }),
+  r(E, 'Hvad er hovedstaden i Australien?', 'Canberra'),
+  r(E, 'Nævn tre julefilm!', 'Fx Alene hjemme, Elf, Grinchen', { seconds: 5 }),
+  r(E, 'Hvilken farve har julemandens dragt?', 'Rød (og hvid)'),
+  r(M, 'Hvad hedder hovedpersonerne i GTA V? (Nævn én!)', 'Michael, Franklin eller Trevor'),
+  r(E, 'Hvor mange ben har en edderkop?', '8'),
+  r(E, 'Hvad er 7 × 8?', '56'),
+  r(M, 'Hvad er hovedstaden i Canada?', 'Ottawa'),
+  r(E, 'Hvilket dyr siger "muh"?', 'Ko'),
+  r(M, 'Hvad hedder Danmarks længste å?', 'Gudenå'),
+  r(E, 'Hvilken planet er nærmest Solen?', 'Merkur'),
+  r(M, 'Nævn fire lande i Afrika!', 'Fx Egypten, Kenya, Nigeria, Marokko', { seconds: 5 }),
+  r(E, 'Hvad hedder Mickey Mouses hund?', 'Pluto'),
+  r(M, 'Hvad er det kemiske tegn for guld?', 'Au'),
+  r(E, 'Hvor mange minutter er der i en time og et kvarter?', '75'),
+  r(M, 'Hvilket land har vundet flest fodbold-VM?', 'Brasilien (5)'),
+  r(E, 'Hvad hedder Harry Potters ugle?', 'Hedwig'),
+  r(M, 'Hvad er hovedstaden i Tyrkiet?', 'Ankara'),
+  r(E, 'Nævn tre ting, der er grønne!', 'Fx græs, frø, agurk', { seconds: 5 }),
+  r(M, 'Hvad er 15 % af 200?', '30'),
+  r(H, 'Hvor mange hjerter har en blæksprutte?', '3'),
+  r(E, 'Hvad hedder Sveriges hovedstad?', 'Stockholm'),
+  r(M, 'Hvem malede Mona Lisa?', 'Leonardo da Vinci'),
+  r(E, 'Hvad hedder SpongeBobs bedste ven?', 'Patrick'),
+  r(M, 'Hvor mange spillere er der på et fodboldhold på banen?', '11'),
+  r(H, 'Hvad er kvadratroden af 144?', '12'),
+  r(M, 'Hvilken by er Eiffeltårnet i?', 'Paris'),
+  r(E, 'Nævn tre slags julesmåkager!', 'Fx vaniljekranse, brunkager, pebernødder', { seconds: 5 }),
+  r(M, 'Hvad hedder verdens største ocean?', 'Stillehavet'),
+  r(H, 'Hvilket år faldt Berlinmuren?', '1989'),
+  r(M, 'Hvad hedder Batmans butler?', 'Alfred'),
+  r(E, 'Hvad er 100 minus 37?', '63'),
+  r(M, 'Nævn tre ting, man finder i et badeværelse!', 'Fx tandbørste, håndklæde, sæbe', { seconds: 5 }),
+  r(H, 'Hvad hedder den største planet i solsystemet?', 'Jupiter'),
+];

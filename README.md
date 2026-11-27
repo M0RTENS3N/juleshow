@@ -1,0 +1,107 @@
+# 🎄 JULESHOW – interaktivt julequiz-gameshow
+
+Et gameshow til juleaftenen med to hold, en quizmaster, et fjernsyn og en computer.
+Quizmaster styrer alt fra sin computer, mens TV'et viser selve showet. Begge skærme er synkroniserede via en lokal server.
+
+## Kom i gang (Windows)
+
+Kræver **Node.js 22.5 eller nyere** (bruger den indbyggede `node:sqlite`, så intet skal kompileres).
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Eller dobbeltklik på **`start.bat`**.
+
+Åbn derefter **http://127.0.0.1:3000** i Chrome eller Edge (brug `127.0.0.1` og ikke `localhost` – Spotify-login kræver det).
+
+1. Klik **📺 Åbn TV-visning**. Har du to skærme, åbner Chrome vinduet direkte på den anden skærm (giv adgang til "vinduesplacering" første gang).
+2. Træk TV-vinduet over på fjernsynet, og tryk **F** for fuld skærm.
+3. Vælg **Start fuldt spil** eller **Vælg enkelte runder** i quizmaster-vinduet.
+
+Udvikling med hot reload: `npm run dev` (åbn http://127.0.0.1:5173).
+
+## Funktioner
+
+| | |
+|---|---|
+| **Quizmaster-visning** (`/qm`) | Facit, næste spørgsmål, point (+/−, bonus, sæt, fortryd), buzzer, nedtælling, musik, pause, spring over, gentag, gå til runde/spørgsmål |
+| **TV-visning** (`/tv`) | Store spørgsmål, animationer, sne og julelys, scoreboard, buzzer-animation, nedtælling, rundeintro, pointoversigt, finale, konfetti |
+| **Fuldt spil** | Intro → 10 runder → pointoversigt efter hver runde → finale → sudden death ved uafgjort → vinderkåring |
+| **Fri spiltilstand** | Vælg kategorier, rækkefølge og antal; tilføj runder undervejs fra lobbyen; pointene bevares |
+| **Individuelle udfordringer** | Tænk hurtigt, Ingen må grine, Tabu, Kategori-kaos, Hurtige tal – kun personen, der buzzer, må svare |
+| **Spørgsmålseditor** (`/editor`) | Opret/redigér/slet, billeder (upload), emojis, import/eksport som JSON, gendan standard |
+| **Indstillinger** (`/settings`) | Holdnavne, titel, tema (jul/neutral), point, antal, tid, rækkefølge, sværhedsgrad, lyd, buzzer, musik |
+
+Spillet gemmes i SQLite (`data/juleshow.db`) efter hver handling. Lukkes et vindue, eller genstartes serveren, fortsætter spillet med alle point via **Fortsæt tidligere spil**.
+
+Spørgsmål, der er spillet før, bliver fravalgt i nye spil, til alle er brugt (kan nulstilles under Indstillinger).
+
+### Runderne
+
+1. **Musikquiz** – 1/5/10/20 sek. klip = 4/3/2/1 point
+2. **CS:GO Quiz** – kun Counter-Strike: Global Offensive (2012–2023), ingen CS2
+3. **Før eller efter** – udkom sangen før eller efter årstallet?
+4. **Julespørgsmål** – skøre og overraskende
+5. **Gæt filmen** – emojis, citater og beskrivelser
+6. **Hvem er jeg?** – 3/2/1 point efter antal ledetråde
+7. **Sandt eller falsk** – med forklaring efter afsløring
+8. **Reaktionskamp** – buzzerrunde; forkert svar giver modstanderen chancen
+9. **Nostalgirunden 03** – 00'erne og 10'erne
+10. **Umulige spørgsmål** – med bonuspoint for præcision
+
+Databasen har ca. 400 spørgsmål og 85 sange, nok til flere spil.
+
+## Buzzer
+
+- **Tastatur (standard):** `R` = Hold Rød · `B` = Hold Blå · `ESC` = nulstil buzzer · `SPACE` = start/pause nedtælling · `F` = fuld skærm (TV)
+- **USB-buzzer som tastatur** (den mest almindelige type): Indstillinger → Buzzer → "Lær buzzer" → tryk på knappen.
+- **USB-buzzer som gamepad:** virker via Gamepad API; brug "Lær buzzer" på samme måde.
+- **Andre USB-HID-enheder:** "Forbind USB-buzzer (WebHID)" i Chrome/Edge, derefter "Lær buzzer". Chrome tillader ikke WebHID for enheder, der er tastaturer, så de skal bruge tastaturindlæring.
+
+Serveren afgør, hvem der trykkede først. Buzzeren låses, til quizmaster nulstiller den, og tryk inden for 300 ms efter en nulstilling ignoreres. Et tryk kan derfor ikke tælle for begge hold.
+
+## Musik og Spotify
+
+Vælg kilde under **Indstillinger → Musik**:
+
+1. **Spotify** (Web API + Web Playback SDK)
+   - Opret en app på https://developer.spotify.com/dashboard (Web API + Web Playback SDK).
+   - Redirect URI: `http://127.0.0.1:3000/callback` (og `http://127.0.0.1:5173/callback` til udvikling).
+   - Indsæt Client ID og log ind. OAuth bruger PKCE, så der er ingen client secret, og refresh-token gemmes lokalt.
+   - Sangene findes automatisk på Spotify første gang de spilles, eller med "Find alle på Spotify".
+   - Klippene er præcise: appen starter nummeret, venter til Spotify melder "spiller", og pauser efter 1/5/10/20 sekunder. Afvigelsen er typisk under ca. 0,2 sek.
+2. **Lokale filer:** læg mp3/ogg/wav i `music/` og vælg filen ud for sangen.
+3. **Manuel:** afspil selv sangen (fx i Spotify-appen). Quizzen styrer kun visning og nedtælling.
+
+### Begrænsninger hos Spotify (pr. 2026)
+
+- Web Playback SDK og afspilningsstyring kræver **Spotify Premium**.
+- Siden februar 2026 skal ejeren af en app i Development Mode have Premium. Der må højst være 5 godkendte brugere, så husk at tilføje din konto under "User Management". Hver udvikler kan have én Client ID.
+- Spotify kræver `127.0.0.1` (loopback-IP) i redirect URI'er. `localhost` virker ikke.
+- Download eller udtræk af lyd fra Spotify bruges ikke.
+- Svarer afspilleren ikke, så brug "Lokale filer" eller "Manuel".
+
+## Lydeffekter
+
+Lydeffekterne lægges i `public/sounds/sfx_<navn>.wav`: `start, question, correct, wrong, buzzer, points, roundend, winner, timeup`. Mangler en fil, springes lyden over. Lyden kan slås fra og afspilles fra TV-vinduet, quizmaster-vinduet eller begge.
+
+## Teknik
+
+- **Frontend:** React 19 + TypeScript + Vite, egen CSS
+- **Backend:** Node.js + Express + Socket.IO (`server/`)
+- **Database:** SQLite via `node:sqlite` (`data/juleshow.db`)
+- **Delte typer:** `shared/`
+- **Spørgsmålsdata:** `server/seed/*.ts` (lægges i databasen ved første start)
+
+Serveren holder hele spiltilstanden. Klienterne sender handlinger og modtager tilstanden. TV-klienten får en filtreret udgave uden facit, sangtitler eller forklaringer, indtil quizmaster afslører svaret. TV-vinduet må kun sende buzzer- og timerhandlinger.
+
+```bash
+npm test          # spilmotor, point, buzzer, persistens, datavalidering
+npm run typecheck
+npm run build
+```
+
+Konfiguration: kopiér `.env.example` til `.env` (PORT, SPOTIFY_CLIENT_ID, DB_PATH).

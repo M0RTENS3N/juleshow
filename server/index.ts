@@ -1,0 +1,186 @@
+import express from 'express';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Server } from 'socket.io';
+import { Store } from './db';
+import { GameEngine } from './game';
+import { loadSettings, saveSettings } from './settings';
+import { SpotifyAuth } from './spotify';
+import type { Question, Song } from '../shared/types';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+loadDotEnv(path.join(root, '.env'));
+
+const PORT = Number(process.env.PORT || 3000);
+const DB_PATH = path.resolve(root, process.env.DB_PATH || 'data/juleshow.db');
+const UPLOAD_DIR = path.join(root, 'uploads');
+const MUSIC_DIR = path.join(root, 'music');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+fs.mkdirSync(MUSIC_DIR, { recursive: true });
+
+const store = new Store(DB_PATH);
+const spotify = new SpotifyAuth(store);
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: true } });
+
+const broadcast = () => {
+  io.to('qm').emit('view', game.view('qm'));
+  io.to('tv').emit('view', game.view('tv'));
+};
+const game = new GameEngine(store, broadcast);
+
+const presence = () => {
+  const count = (room: string) => io.sockets.adapter.rooms.get(room)?.size ?? 0;
+  io.emit('presence', { qm: count('qm'), tv: count('tv') });
+};
+
+io.on('connection', (socket) => {
+  const role = socket.handshake.query.role === 'tv' ? 'tv' : 'qm';
+  socket.join(role);
+  socket.emit('view', game.view(role));
+  presence();
+  socket.on('action', (msg: { type: string; payload?: any }, ack?: (ok: boolean) => void) => {
+    // TV-vinduet må kun sende buzzertryk (tastatur på TV'et)
+    if (role === 'tv' && !['buzz', 'buzzer:reset', 'timer:toggle'].includes(msg?.type)) return ack?.(false);
+    let ok = false;
+    try {
+      ok = game.dispatch(msg.type, msg.payload ?? {});
+    } catch (e) {
+      console.error('Fejl i handling', msg?.type, e);
+    }
+    ack?.(ok);
+  });
+  // Buzzer-test i indstillinger påvirker ikke spillet
+  socket.on('buzzTest', (data) => io.emit('buzzTest', { ...data, at: Date.now() }));
+  socket.on('disconnect', presence);
+});
+
+app.use(express.json({ limit: '20mb' }));
+
+// ---------- Spørgsmål ----------
+app.get('/api/questions', (req, res) => res.json(store.listQuestions(req.query.category as string | undefined)));
+app.get('/api/questions/export', (_req, res) => {
+  res.setHeader('Content-Disposition', 'attachment; filename="juleshow-spoergsmaal.json"');
+  res.json({ questions: store.listQuestions(), songs: store.listSongs() });
+});
+app.post('/api/questions/import', (req, res) => {
+  const body = req.body;
+  const questions: Question[] = Array.isArray(body) ? body : body.questions ?? [];
+  const songs: Song[] = Array.isArray(body?.songs) ? body.songs : [];
+  const valid = questions.filter((q) => q && q.id && q.category && q.type && q.question !== undefined);
+  store.importQuestions(valid);
+  songs.filter((s) => s?.id && s.title).forEach((s) => store.upsertSong(s));
+  broadcast();
+  res.json({ imported: valid.length, songs: songs.length, skipped: questions.length - valid.length });
+});
+app.post('/api/questions/restore-defaults', (_req, res) => res.json({ added: store.restoreDefaults() }));
+app.post('/api/questions', (req, res) => {
+  const q = req.body as Question;
+  if (!q.category || !q.type) return res.status(400).json({ error: 'Kategori og type er påkrævet' });
+  if (!q.id) q.id = `${q.category}-u${Date.now().toString(36)}`;
+  res.json(store.upsertQuestion(q));
+  broadcast();
+});
+app.put('/api/questions/:id', (req, res) => {
+  res.json(store.upsertQuestion({ ...req.body, id: req.params.id }));
+  broadcast();
+});
+app.delete('/api/questions/:id', (req, res) => {
+  store.deleteQuestion(req.params.id);
+  res.json({ ok: true });
+});
+
+// ---------- Sange ----------
+app.get('/api/songs', (_req, res) => res.json(store.listSongs()));
+app.post('/api/songs', (req, res) => {
+  const s = req.body as Song;
+  if (!s.title) return res.status(400).json({ error: 'Titel mangler' });
+  if (!s.id) s.id = 's' + Date.now().toString(36);
+  res.json(store.upsertSong({ startMs: 0, ...s, inMusicQuiz: s.inMusicQuiz ?? true }));
+  broadcast();
+});
+app.put('/api/songs/:id', (req, res) => {
+  res.json(store.upsertSong({ ...req.body, id: req.params.id }));
+  broadcast();
+});
+app.delete('/api/songs/:id', (req, res) => {
+  store.deleteSong(req.params.id);
+  res.json({ ok: true });
+});
+app.get('/api/music-files', (_req, res) => {
+  res.json(fs.readdirSync(MUSIC_DIR).filter((f) => /\.(mp3|ogg|wav|m4a|flac)$/i.test(f)));
+});
+
+// ---------- Indstillinger ----------
+app.get('/api/settings', (_req, res) => res.json(loadSettings(store)));
+app.put('/api/settings', (req, res) => {
+  const s = saveSettings(store, req.body);
+  broadcast();
+  res.json(s);
+});
+app.get('/api/state', (_req, res) => res.json(game.view('qm')));
+app.get('/api/categories/stats', (_req, res) => {
+  const stats: Record<string, number> = {};
+  for (const q of store.listQuestions()) stats[q.category] = (stats[q.category] ?? 0) + 1;
+  stats.musik = (stats.musik ?? 0) + store.listSongs().filter((s) => s.inMusicQuiz).length;
+  res.json(stats);
+});
+
+// ---------- Upload af billeder/lyd ----------
+app.post('/api/upload', express.raw({ type: '*/*', limit: '50mb' }), (req, res) => {
+  const original = String(req.headers['x-filename'] || 'fil');
+  const ext = path.extname(original).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.bin';
+  const name = `${Date.now().toString(36)}-${path.basename(original, path.extname(original)).replace(/[^a-z0-9_-]/gi, '_').slice(0, 40)}${ext}`;
+  fs.writeFileSync(path.join(UPLOAD_DIR, name), req.body);
+  res.json({ url: `/uploads/${name}` });
+});
+
+// ---------- Spotify ----------
+app.get('/api/spotify/status', (_req, res) => res.json(spotify.status()));
+app.post('/api/spotify/token', async (req, res) => {
+  try {
+    await spotify.exchange(req.body.code, req.body.verifier, req.body.redirectUri);
+    res.json(spotify.status());
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+app.get('/api/spotify/access-token', async (_req, res) => {
+  try {
+    res.json({ token: await spotify.accessToken() });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+app.post('/api/spotify/logout', (_req, res) => {
+  spotify.logout();
+  res.json({ ok: true });
+});
+
+app.use('/uploads', express.static(UPLOAD_DIR));
+app.use('/music', express.static(MUSIC_DIR));
+
+// ---------- Produktionsbuild ----------
+const dist = path.join(root, 'dist');
+if (fs.existsSync(dist)) {
+  app.use(express.static(dist));
+  app.get(/^\/(?!api|socket\.io|uploads|music|sounds).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+}
+
+server.listen(PORT, () => {
+  const url = fs.existsSync(dist) && process.env.NODE_ENV === 'production' ? `http://127.0.0.1:${PORT}` : 'http://127.0.0.1:5173';
+  console.log(`\n🎄 JULESHOW-server kører på port ${PORT}`);
+  console.log(`   Quizmaster: ${url}/`);
+  console.log(`   TV:         ${url}/tv\n`);
+});
+
+function loadDotEnv(file: string) {
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}

@@ -1,0 +1,49 @@
+import { useEffect } from 'react';
+import { useGame } from '../lib/socket';
+import { navigate, Snow } from '../components/common';
+import { openTV } from './Quizmaster';
+
+export default function Menu() {
+  const { view, connected } = useGame('qm');
+  useEffect(() => {
+    document.title = 'JULESHOW – Menu';
+  }, []);
+  const st = view?.state;
+  const canResume = !!st?.gameId;
+  const s = view?.settings;
+
+  const items: [string, string, string, () => void][] = [
+    ['🎄', 'Start fuldt spil', 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', () => navigate('/setup?mode=full')],
+    ['🎯', 'Vælg enkelte runder', 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', () => navigate('/setup?mode=free')],
+    ['⏯', 'Fortsæt tidligere spil', canResume ? `${st!.teams.red.name} ${st!.teams.red.score} – ${st!.teams.blue.score} ${st!.teams.blue.name}` : 'Intet gemt spil', () => canResume && navigate('/qm')],
+    ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
+    ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
+    ['🔴', 'Buzzerindstillinger', 'Forbind og test den fysiske buzzer.', () => navigate('/settings?tab=buzzer')],
+    ['🔊', 'Lydindstillinger', 'Lydeffekter, lydstyrke og hvor lyden afspilles.', () => navigate('/settings?tab=lyd')],
+    ['👥', 'Hold- og spilindstillinger', 'Holdnavne, point, tid, sværhedsgrad og rækkefølge.', () => navigate('/settings?tab=spil')],
+  ];
+
+  return (
+    <div className={`menu theme-${s?.theme ?? 'jul'}`}>
+      {s?.theme !== 'neutral' && <Snow count={50} />}
+      <div className="menu-inner">
+        <h1 className="logo big">{s?.showTitle ?? 'JULESHOW'}</h1>
+        <p className="tagline">Det interaktive gameshow · Quizmaster-kontrol</p>
+        <div className="menu-status">
+          <span className={`dot ${connected ? 'ok' : 'bad'}`}>{connected ? 'Server kører' : 'Server ikke fundet – kør "npm start"'}</span>
+          <button className="btn sm" onClick={openTV}>📺 Åbn TV-visning</button>
+        </div>
+        <div className="menu-grid">
+          {items.map(([icon, title, desc, fn]) => (
+            <button key={title} className={`menu-item ${title.startsWith('Fortsæt') && !canResume ? 'disabled' : ''}`} onClick={fn}>
+              <span className="menu-icon">{icon}</span>
+              <b>{title}</b>
+              <small>{desc}</small>
+            </button>
+          ))}
+        </div>
+        <p className="muted small">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
+      </div>
+    </div>
+  );
+}

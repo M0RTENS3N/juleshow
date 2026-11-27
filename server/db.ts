@@ -1,0 +1,101 @@
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Question, Song } from '../shared/types';
+import { SEED_QUESTIONS, SEED_SONGS } from './seed/index.ts';
+
+export class Store {
+  private db: DatabaseSync;
+
+  constructor(file: string) {
+    if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
+    this.db = new DatabaseSync(file);
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, category TEXT NOT NULL, data TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS idx_q_cat ON questions(category);
+      CREATE TABLE IF NOT EXISTS songs (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    `);
+    const count = (this.db.prepare('SELECT COUNT(*) AS n FROM questions').get() as { n: number }).n;
+    if (count === 0) this.restoreDefaults();
+  }
+
+  /** Indsætter standardspørgsmål og -sange, der mangler. Eksisterende ændringer bevares. */
+  restoreDefaults() {
+    const qs = this.db.prepare('INSERT OR IGNORE INTO questions (id, category, data) VALUES (?, ?, ?)');
+    const ss = this.db.prepare('INSERT OR IGNORE INTO songs (id, data) VALUES (?, ?)');
+    let added = 0;
+    this.tx(() => {
+      for (const q of SEED_QUESTIONS) added += Number(qs.run(q.id, q.category, JSON.stringify(q)).changes);
+      for (const s of SEED_SONGS) added += Number(ss.run(s.id, JSON.stringify(s)).changes);
+    });
+    return added;
+  }
+
+  private tx(fn: () => void) {
+    this.db.exec('BEGIN');
+    try {
+      fn();
+      this.db.exec('COMMIT');
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
+  }
+
+  listQuestions(category?: string): Question[] {
+    const rows = (category
+      ? this.db.prepare('SELECT data FROM questions WHERE category = ? ORDER BY id').all(category)
+      : this.db.prepare('SELECT data FROM questions ORDER BY category, id').all()) as { data: string }[];
+    return rows.map((r) => JSON.parse(r.data));
+  }
+
+  getQuestion(id: string): Question | null {
+    const row = this.db.prepare('SELECT data FROM questions WHERE id = ?').get(id) as { data: string } | undefined;
+    return row ? JSON.parse(row.data) : null;
+  }
+
+  upsertQuestion(q: Question) {
+    this.db.prepare('INSERT OR REPLACE INTO questions (id, category, data) VALUES (?, ?, ?)').run(q.id, q.category, JSON.stringify(q));
+    return q;
+  }
+
+  importQuestions(list: Question[]) {
+    this.tx(() => list.forEach((q) => this.upsertQuestion(q)));
+    return list.length;
+  }
+
+  deleteQuestion(id: string) {
+    this.db.prepare('DELETE FROM questions WHERE id = ?').run(id);
+  }
+
+  listSongs(): Song[] {
+    return (this.db.prepare('SELECT data FROM songs').all() as { data: string }[])
+      .map((r) => JSON.parse(r.data) as Song)
+      .sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  }
+
+  getSong(id: string): Song | null {
+    const row = this.db.prepare('SELECT data FROM songs WHERE id = ?').get(id) as { data: string } | undefined;
+    return row ? JSON.parse(row.data) : null;
+  }
+
+  upsertSong(s: Song) {
+    this.db.prepare('INSERT OR REPLACE INTO songs (id, data) VALUES (?, ?)').run(s.id, JSON.stringify(s));
+    return s;
+  }
+
+  deleteSong(id: string) {
+    this.db.prepare('DELETE FROM songs WHERE id = ?').run(id);
+  }
+
+  getKV<T>(key: string): T | null {
+    const row = this.db.prepare('SELECT value FROM kv WHERE key = ?').get(key) as { value: string } | undefined;
+    return row ? (JSON.parse(row.value) as T) : null;
+  }
+
+  setKV(key: string, value: unknown) {
+    this.db.prepare('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)').run(key, JSON.stringify(value));
+  }
+}

@@ -1,0 +1,36 @@
+import { maker, E, M, H } from './util';
+
+const q = maker('jul');
+
+export const JUL = [
+  q('mc', E, 'Hvor mange rensdyr trækker julemandens kane, når Rudolf er med?', '9', { options: ['6', '8', '9', '12'] }),
+  q('mc', M, 'Hvad hedder Grinchens hund?', 'Max', { options: ['Rex', 'Max', 'Buddy', 'Fido'] }),
+  q('open', E, 'Hvad gemmer man i risalamanden, som giver en gave til den heldige finder?', 'En hel mandel (mandelgaven)'),
+  q('mc', M, 'Hvilket land fik Danmark verdens første julemærke fra i 1904? (Trickspørgsmål!)', 'Danmark selv – julemærket er dansk', { options: ['Sverige', 'Tyskland', 'Danmark selv – julemærket er dansk', 'England'], explanation: 'Postmester Einar Holbøll fik idéen, og det første julemærke kom i Danmark i 1904.' }),
+  q('open', M, 'I "Alene hjemme" (1990) flyver familien til Paris. Hvor flyver de hen i "Alene hjemme 2"?', 'Florida (Kevin havner i New York)'),
+  q('mc', E, 'Hvilken skuespiller spiller Buddy i filmen "Elf"?', 'Will Ferrell', { options: ['Jim Carrey', 'Will Ferrell', 'Adam Sandler', 'Ben Stiller'] }),
+  q('open', H, 'Ifølge filmen "Elf" – hvad er alfernes fire fødevaregrupper?', 'Slik, bolsjestokke, candy corn og sirup'),
+  q('mc', M, 'Hvem skrev "Et juleeventyr" (A Christmas Carol) om den gnieragtige Ebenezer Scrooge?', 'Charles Dickens', { options: ['H.C. Andersen', 'Charles Dickens', 'Mark Twain', 'Roald Dahl'] }),
+  q('mc', H, 'Hvor mange gaver får man i alt i sangen "The Twelve Days of Christmas", hvis man lægger alle dagene sammen?', '364', { options: ['78', '144', '364', '365'], explanation: 'Én for hver dag i året – minus én!' }),
+  q('mc', M, 'Hvilket land sender hvert år et juletræ som gave til Trafalgar Square i London?', 'Norge', { options: ['Danmark', 'Sverige', 'Norge', 'Finland'], explanation: 'Som tak for Storbritanniens hjælp under 2. verdenskrig – siden 1947.' }),
+  q('mc', M, 'Hvad spiser mange japanere traditionelt til jul?', 'KFC', { options: ['Sushi', 'KFC', 'Pizza', 'Ramen'], explanation: 'En reklamekampagne fra 1974 ("Kentucky for Christmas") skabte traditionen.' }),
+  q('mc', H, 'Hvad er "Caga Tió" fra Catalonien?', 'En træstamme, der "skider" gaver', { options: ['En julekage', 'En træstamme, der "skider" gaver', 'En julenisse med pibe', 'En julesang'], explanation: 'Børnene slår på stammen med stokke og synger, indtil den "skider" slik og gaver.' }),
+  q('mc', M, 'Hvad gør den islandske julekat (Jólakötturinn) ifølge folkesagnet?', 'Æder folk, der ikke har fået nyt tøj til jul', { options: ['Bringer gaver', 'Æder folk, der ikke har fået nyt tøj til jul', 'Stjæler julemaden', 'Synger julesange'] }),
+  q('mc', M, 'Hvad ser svenskerne traditionelt i fjernsynet kl. 15 juleaften?', 'Anders And (Kalle Anka)', { options: ['Kongens tale', 'Anders And (Kalle Anka)', 'Alene hjemme', 'Nøddebo Præstegård'] }),
+  q('open', M, 'Hvem oversatte "Glade jul, dejlige jul" til dansk?', 'B.S. Ingemann'),
+  q('mc', H, 'Hvilken sang var den første, der blev spillet i rummet (Gemini 6, 1965)?', 'Jingle Bells', { options: ['Silent Night', 'Jingle Bells', 'White Christmas', 'Rudolph the Red-Nosed Reindeer'] }),
+  q('mc', E, 'Hvilket år udkom "All I Want for Christmas Is You" med Mariah Carey?', '1994', { options: ['1989', '1994', '1999', '2003'] }),
+  q('open', E, 'Hvad hedder bandet bag "Last Christmas"?', 'Wham!'),
+  q('mc', M, 'Hvad hedder byen, som Grinchen stjæler julen fra?', 'Hvemby (Whoville)', { options: ['Hvemby (Whoville)', 'Nordpolen', 'Juleby', 'Snedal'] }),
+  q('mc', H, 'Hvad forbød det engelske parlament i 1647 under puritanerne?', 'At fejre jul', { options: ['Juletræer', 'At fejre jul', 'Julesange i kirken', 'Gaver'] }),
+  q('open', E, 'Hvad hedder den bygning, der bliver overtaget af terrorister i "Die Hard"?', 'Nakatomi Plaza'),
+  q('mc', M, 'Hvilket rensdyr er IKKE et af julemandens klassiske rensdyr?', 'Snefnug', { options: ['Komet', 'Lyn (Blitzen)', 'Snefnug', 'Danser'] }),
+  q('mc', E, 'Hvad skal man ifølge traditionen give nissen juleaften, så han ikke laver ballade?', 'Risengrød med smør', { options: ['Æbleskiver', 'Risengrød med smør', 'Gløgg', 'Brunkager'] }),
+  q('mc', M, 'Hvilken dansk julekalender fra 1991 handler om nisser fra "Æ Nisseland"?', 'The Julekalender', { options: ['Nissebanden', 'The Julekalender', 'Jul i Valhal', 'Pyrus på pletten'], explanation: 'Med De Nattergale – og den ikoniske "Æ hva så?"-humor.' }),
+  q('mc', M, 'I Ukraine er en bestemt julepynt meget populær ifølge en folkelegende. Hvilken?', 'Edderkoppespind', { options: ['Spejlæg', 'Edderkoppespind', 'Pølser', 'Tandbørster'] }),
+  q('mc', H, 'Hvad gemmer man traditionelt væk i Norge juleaften, så hekse ikke kan flyve på dem?', 'Koste', { options: ['Skeer', 'Koste', 'Sko', 'Sakse'] }),
+  q('mc', E, 'Hvad hedder den tyske juledrik med rødvin og krydderier, som vi kalder gløgg?', 'Glühwein', { options: ['Glühwein', 'Eierpunsch', 'Feuerzangenbowle', 'Schnapps'] }),
+  q('mc', E, 'Hvad er "pebernødder" faktisk lavet uden?', 'Peber', { options: ['Mel', 'Sukker', 'Peber', 'Smør'], explanation: 'Moderne pebernødder har sjældent peber i – de er krydret med kanel, ingefær og nelliker.' }),
+  q('mc', M, 'I hvilket land er julemanden officielt bosat ifølge finnerne?', 'Finland (Rovaniemi)', { options: ['Grønland', 'Finland (Rovaniemi)', 'Norge', 'Nordpolen'], explanation: 'Danskerne siger selvfølgelig Grønland. Begge svar kan godkendes af en flink quizmaster.' }),
+  q('open', H, 'Hvilken amerikansk varehuskæde fik i 1939 skrevet historien om Rudolf med den røde tud?', 'Montgomery Ward'),
+];

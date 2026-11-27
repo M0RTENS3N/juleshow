@@ -1,0 +1,489 @@
+import { useEffect, useState } from 'react';
+import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
+import { TEAM_IDS } from '../../shared/types';
+import { useCountdown, useGame, type Send } from '../lib/socket';
+import { useSfx } from '../lib/sfx';
+import { useMusic } from '../lib/music';
+import { catOf, CountdownRing, navigate, useBuzzerBridge } from '../components/common';
+
+export async function openTV() {
+  let features = 'popup,width=1280,height=720';
+  try {
+    if ('getScreenDetails' in window) {
+      const d = await (window as any).getScreenDetails();
+      const other = d.screens.find((s: any) => s !== d.currentScreen);
+      if (other) features = `popup,left=${other.availLeft},top=${other.availTop},width=${other.availWidth},height=${other.availHeight}`;
+    }
+  } catch {
+    /* brugeren afviste skærmadgang – åbn normalt vindue */
+  }
+  window.open('/tv', 'juleshow-tv', features);
+}
+
+const PHASE_LABEL: Record<string, string> = {
+  menu: 'Ingen aktivt spil', intro: 'Intro', roundIntro: 'Rundeintro', question: 'Spørgsmål', roundSummary: 'Rundeoversigt',
+  lobby: 'Lobby (fri spiltilstand)', final: 'Finale', suddenDeath: 'Sudden death', winner: 'Vinderkåring',
+};
+
+export default function Quizmaster() {
+  const { view, connected, presence, send, clockOffset } = useGame('qm');
+  useSfx(view);
+  const inputs = useBuzzerBridge(view, send);
+  const music = useMusic(view?.settings.musicSource ?? 'manual', (m) => send('music:state', m));
+  const qid = view?.state.current.questionId;
+
+  useEffect(() => {
+    document.title = 'JULESHOW – Quizmaster';
+  }, []);
+  // Stop musikken når spørgsmålet skifter
+  useEffect(() => {
+    if (music.status.playing) music.stop();
+  }, [qid]);
+
+  if (!view) return <div className="qm"><p className="muted pad">Forbinder til serveren…</p></div>;
+  const st = view.state;
+
+  if (!st.gameId) {
+    return (
+      <div className="qm empty-state">
+        <h1>Intet aktivt spil</h1>
+        <button className="btn gold" onClick={() => navigate('/setup?mode=full')}>Start fuldt spil</button>
+        <button className="btn" onClick={() => navigate('/setup?mode=free')}>Fri spiltilstand</button>
+        <button className="btn ghost" onClick={() => navigate('/')}>Til menuen</button>
+      </div>
+    );
+  }
+
+  const hardware = [...inputs.hidDevices, ...inputs.gamepads];
+
+  return (
+    <div className="qm">
+      <header className="qm-top">
+        <button className="btn ghost sm" onClick={() => navigate('/')}>☰ Menu</button>
+        <div className="qm-brand">{view.settings.showTitle} <small>Quizmaster</small></div>
+        <span className={`dot ${connected ? 'ok' : 'bad'}`}>{connected ? 'Server forbundet' : 'Ingen forbindelse!'}</span>
+        <span className={`dot ${presence.tv ? 'ok' : 'warn'}`}>{presence.tv ? `TV forbundet (${presence.tv})` : 'TV ikke åbent'}</span>
+        <span className={`dot ${hardware.length ? 'ok' : 'idle'}`} title={hardware.join(', ')}>
+          {hardware.length ? `Buzzer: ${hardware[0]}` : 'Buzzer: tastatur (R/B)'}
+        </span>
+        <div className="spacer" />
+        <button className="btn sm" onClick={openTV}>📺 Åbn TV-visning</button>
+        <button className={`btn sm ${st.paused ? 'gold' : ''}`} onClick={() => send('game:pause')}>{st.paused ? '▶ Genoptag' : '⏸ Pause'}</button>
+        <button className="btn sm ghost" onClick={() => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sfxEnabled: !view.settings.sfxEnabled }) })}>
+          {view.settings.sfxEnabled ? '🔊 Lyd' : '🔇 Lyd fra'}
+        </button>
+      </header>
+
+      <div className="qm-grid">
+        <aside className="qm-left">
+          <RoundList view={view} send={send} />
+        </aside>
+
+        <section className="qm-center">
+          <div className="phase-bar">
+            <span className="phase-label">{PHASE_LABEL[st.phase]}</span>
+            <FlowButton view={view} send={send} />
+          </div>
+          <CenterPanel view={view} send={send} music={music} />
+        </section>
+
+        <aside className="qm-right">
+          <ScorePanel view={view} send={send} />
+          <BuzzerPanel view={view} send={send} />
+          <TimerPanel view={view} send={send} offset={clockOffset} />
+          <ChallengePanel view={view} send={send} />
+          <LogPanel view={view} send={send} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function FlowButton({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const round = st.rounds[st.roundIndex];
+  const last = round && st.questionIndex >= round.questionIds.length - 1;
+  const lastRound = st.roundIndex >= st.rounds.length - 1;
+  let label = 'Næste ▶';
+  switch (st.phase) {
+    case 'intro': label = 'Start runde 1 ▶'; break;
+    case 'roundIntro': label = 'Første spørgsmål ▶'; break;
+    case 'question': label = last ? 'Afslut runden ▶' : 'Næste spørgsmål ▶'; break;
+    case 'roundSummary': label = lastRound ? (st.mode === 'full' ? 'Til finalen ▶' : 'Tilbage til lobby ▶') : `Runde ${st.roundIndex + 2} ▶`; break;
+    case 'lobby': label = lastRound ? 'Afslut spillet – finale ▶' : `Start runde ${st.roundIndex + 2} ▶`; break;
+    case 'final': label = st.winner === 'tie' ? 'Start sudden death ⚡' : 'Kår vinderen 🏆'; break;
+    case 'suddenDeath': return <span className="muted">Giv point til det hold, der svarer rigtigt først</span>;
+    case 'winner': return <button className="btn gold" onClick={() => navigate('/setup?mode=full')}>Nyt spil</button>;
+  }
+  return <button className="btn gold big" onClick={() => send('flow:next')}>{label}</button>;
+}
+
+function RoundList({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  return (
+    <div className="panel">
+      <h3>Runder</h3>
+      <ol className="round-list">
+        {st.rounds.map((r, i) => {
+          const c = catOf(view, r.categoryId);
+          const active = i === st.roundIndex;
+          return (
+            <li key={i} className={`${active ? 'active' : ''} ${i < st.roundIndex ? 'done' : ''}`}>
+              <button onClick={() => confirm(`Gå til runde ${i + 1}: ${c?.name}?`) && send('round:goto', { index: i })}>
+                <span>{c?.icon}</span> {c?.name} <small>{r.questionIds.length} sp.</small>
+              </button>
+              {active && st.phase === 'question' && (
+                <ol className="q-list">
+                  {r.questionIds.map((id, qi) => (
+                    <li key={id} className={qi === st.questionIndex ? 'active' : qi < st.questionIndex ? 'done' : ''}>
+                      <button onClick={() => send('q:goto', { index: qi })}>Spørgsmål {qi + 1}</button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {i > st.roundIndex && st.mode === 'free' && (
+                <button className="x" title="Fjern runde" onClick={() => send('round:remove', { index: i })}>✕</button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="row wrap">
+        {st.phase === 'question' && <button className="btn sm" onClick={() => send('round:end')}>Afslut runde nu</button>}
+        {st.mode === 'full' && st.phase !== 'final' && st.phase !== 'winner' && (
+          <button className="btn sm ghost" onClick={() => confirm('Spring direkte til finalen?') && send('flow:final')}>Til finale</button>
+        )}
+        {st.mode === 'free' && st.phase !== 'lobby' && <button className="btn sm ghost" onClick={() => send('flow:lobby')}>Til lobby</button>}
+      </div>
+      {(st.mode === 'free' || st.phase === 'lobby') && <AddRound view={view} send={send} />}
+    </div>
+  );
+}
+
+function AddRound({ view, send }: { view: ClientView; send: Send }) {
+  const [cat, setCat] = useState<CategoryId>('jul');
+  const [count, setCount] = useState(5);
+  return (
+    <div className="add-round">
+      <h4>Tilføj runde</h4>
+      <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}>
+        {view.categories.filter((c) => c.id !== 'udfordring').map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+      </select>
+      <input type="number" min={1} max={30} value={count} onChange={(e) => setCount(+e.target.value)} />
+      <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count })}>+ Tilføj</button>
+      <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, start: true })}>Start nu</button>
+    </div>
+  );
+}
+
+type MusicApi = ReturnType<typeof useMusic>;
+
+function CenterPanel({ view, send, music }: { view: ClientView; send: Send; music: MusicApi }) {
+  const st = view.state;
+  const q = view.question;
+  if (st.phase === 'question' || st.phase === 'suddenDeath') {
+    if (!q) return <div className="panel"><p>Ingen spørgsmål i denne runde. <button className="btn sm" onClick={() => send('q:skip')}>Hent et spørgsmål</button></p></div>;
+    return <QuestionControl view={view} send={send} q={q} music={music} />;
+  }
+  const round = st.rounds[st.roundIndex];
+  const cat = catOf(view, round?.categoryId);
+  return (
+    <div className="panel">
+      {st.phase === 'intro' && <p className="lead">TV'et viser introen med holdnavnene. Præsentér holdene, og tryk "Start runde 1".</p>}
+      {st.phase === 'roundIntro' && <p className="lead">TV'et viser: <b>Runde {st.roundIndex + 1} – {cat?.name}</b>. Forklar reglerne.</p>}
+      {st.phase === 'roundSummary' && <p className="lead">Pointoversigt efter runden vises på TV'et.</p>}
+      {st.phase === 'lobby' && <p className="lead">Fri spiltilstand: vælg eller tilføj næste runde i venstre side. Pointene gemmes.</p>}
+      {st.phase === 'final' && <p className="lead">Finalen: TV'et afslører slutstillingen. {st.winner === 'tie' ? 'Det er uafgjort – start sudden death!' : ''}</p>}
+      {st.phase === 'winner' && <p className="lead">🏆 Vinderen er kåret!</p>}
+      {view.nextQuestion && st.phase === 'roundIntro' && <NextPreview q={view.nextQuestion} />}
+      {st.phase === 'final' && (
+        <div className="row wrap">
+          <button className="btn" onClick={() => send('flow:winner', { team: 'red' })}>Kår {st.teams.red.name}</button>
+          <button className="btn" onClick={() => send('flow:winner', { team: 'blue' })}>Kår {st.teams.blue.name}</button>
+          <button className="btn" onClick={() => send('flow:suddenDeath')}>Sudden death alligevel</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NextPreview({ q }: { q: PublicQuestion }) {
+  return (
+    <div className="next-preview">
+      <small>Næste spørgsmål</small>
+      <div>{q.type === 'music' && q.song ? `🎵 ${q.song.title} – ${q.song.artist}` : q.question}</div>
+      <small className="gold-text">Svar: {q.answer}</small>
+    </div>
+  );
+}
+
+function QuestionControl({ view, send, q, music }: { view: ClientView; send: Send; q: PublicQuestion; music: MusicApi }) {
+  const st = view.state;
+  const s = view.settings;
+  const cat = catOf(view, q.category);
+  const c = st.current;
+  const isBuzzer = cat?.scoring === 'buzzer' || st.phase === 'suddenDeath';
+  const pts = (() => {
+    if (q.type === 'music' && q.category === 'musik') return s.musicPoints[c.attempt - 1] ?? 1;
+    if (q.type === 'clues') return s.cluePoints[c.clueIndex] ?? 1;
+    return q.points ?? s.categories[q.category]?.points ?? cat?.points ?? 1;
+  })();
+
+  return (
+    <>
+      <div className="panel qpanel">
+        <div className="qhead">
+          <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {cat?.short}{q.subtype ? ` · ${q.subtype}` : ''}</span>
+          <span className={`diff ${q.difficulty}`}>{q.difficulty === 'easy' ? 'Let' : q.difficulty === 'medium' ? 'Middel' : 'Svær'}</span>
+          <span className="pts">Værdi nu: <b>{pts} point</b></span>
+          <span className="muted small">ID: {q.id}</span>
+        </div>
+        {q.media?.kind === 'emoji' && <div className="qm-emoji">{q.media.src}</div>}
+        {q.media?.kind === 'image' && <img className="qm-img" src={q.media.src} alt="" />}
+        <h2 className="qm-question">{q.type === 'beforeafter' ? `${q.question}` : q.question}</h2>
+        {q.clues && (
+          <ol className="qm-clues">
+            {q.clues.map((cl, i) => <li key={i} className={i <= c.clueIndex ? 'shown' : ''}>{cl} <small>({s.cluePoints[i] ?? 1}p)</small></li>)}
+          </ol>
+        )}
+        {q.forbidden && <p>Forbudte ord: {q.forbidden.join(', ')}</p>}
+        {q.options && <div className="qm-options">{q.options.map((o) => <span key={o} className={o === q.answer ? 'right' : ''}>{o}</span>)}</div>}
+        <div className="qm-answer">
+          <small>FACIT (kun synligt her)</small>
+          <div>{q.answer}</div>
+          {q.song && <div className="muted">🎵 {q.song.title} – {q.song.artist} ({q.song.year})</div>}
+          {q.explanation && <div className="muted">{q.explanation}</div>}
+        </div>
+        <div className="row wrap">
+          <button className={`btn ${c.revealed ? '' : 'gold'}`} onClick={() => send('q:reveal')}>{c.revealed ? '🙈 Skjul svar på TV' : '👁 Afslør svar på TV'}</button>
+          {q.clues && (
+            <>
+              <button className="btn" disabled={c.clueIndex >= q.clues.length - 1} onClick={() => send('q:clue', { delta: 1 })}>Næste ledetråd ({s.cluePoints[c.clueIndex + 1] ?? '–'}p)</button>
+              <button className="btn ghost" disabled={c.clueIndex === 0} onClick={() => send('q:clue', { delta: -1 })}>Forrige ledetråd</button>
+            </>
+          )}
+          <button className="btn ghost" onClick={() => send('q:prev')} disabled={st.questionIndex === 0 || st.phase !== 'question'}>◀ Forrige</button>
+          <button className="btn ghost" onClick={() => send('q:repeat')}>↺ Gentag</button>
+          <button className="btn ghost" onClick={() => send('q:skip')}>⏭ Spring over (nyt spørgsmål)</button>
+        </div>
+      </div>
+
+      {q.song && <MusicControl view={view} send={send} q={q} music={music} />}
+
+      <div className="panel award-panel">
+        <h3>Point for dette spørgsmål</h3>
+        {isBuzzer && (
+          <p className="muted">
+            {st.buzzer.winner
+              ? <>🔔 <b style={{ color: `var(--${st.buzzer.winner})` }}>{st.teams[st.buzzer.winner].name}</b> {st.buzzer.steal ? 'har fået chancen' : 'buzzede først'}.</>
+              : 'Venter på buzzer… (R / B eller fysisk buzzer)'}
+          </p>
+        )}
+        {isBuzzer && st.buzzer.winner && (
+          <div className="row">
+            <button className="btn correct big" onClick={() => send('q:correct', { team: st.buzzer.winner })}>✔ Rigtigt (+{pts})</button>
+            <button className="btn wrong big" onClick={() => send('q:wrong')}>✘ Forkert → {st.buzzer.lockedOut.length ? 'ingen flere' : 'andet hold får chancen'}</button>
+          </div>
+        )}
+        <div className="award-grid">
+          {TEAM_IDS.map((t) => (
+            <div key={t} className={`award-col ${t}`}>
+              <b>{st.teams[t].name}{c.awarded[t] ? ` (+${c.awarded[t]})` : ''}{c.wrong.includes(t) ? ' ✘' : ''}</b>
+              <button className="btn correct" onClick={() => send('q:correct', { team: t })}>✔ Rigtigt +{pts}</button>
+              <button className="btn wrong" onClick={() => send('q:wrong', { team: t })}>✘ Forkert</button>
+              <div className="row">
+                <button className="btn sm" onClick={() => send('score:adjust', { team: t, delta: s.bonusPoints, reason: 'Bonuspoint' })}>⭐ Bonus +{s.bonusPoints}</button>
+                <button className="btn sm ghost" onClick={() => send('q:wrong', { team: t, penalty: 1 })}>Minus −1</button>
+              </div>
+            </div>
+          ))}
+        </div>
+        {q.type === 'beforeafter' && <p className="muted small">Før eller efter: begge hold kan svare – giv point til hvert hold, der svarede rigtigt.</p>}
+      </div>
+      {view.nextQuestion && <NextPreview q={view.nextQuestion} />}
+    </>
+  );
+}
+
+function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; q: PublicQuestion; music: MusicApi }) {
+  const s = view.settings;
+  const c = view.state.current;
+  const song = q.song!;
+  const isMusicRound = q.category === 'musik' && q.type === 'music';
+  const st = music.status;
+  return (
+    <div className="panel music-control">
+      <h3>🎵 Musik <small className="muted">Kilde: {s.musicSource === 'spotify' ? `Spotify (${music.spotifyStatus === 'ready' ? 'klar' : music.spotifyStatus})` : s.musicSource === 'local' ? 'lokale filer' : 'manuel'}</small></h3>
+      {isMusicRound ? (
+        <div className="row wrap">
+          {s.musicSnippets.map((sec, i) => (
+            <button
+              key={i}
+              className={`btn ${c.attempt === i + 1 ? 'gold' : ''}`}
+              onClick={() => {
+                send('q:attempt', { attempt: i + 1 });
+                music.play(song, sec);
+              }}
+            >
+              ▶ Forsøg {i + 1}: {sec}s ({s.musicPoints[i]}p)
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="row wrap">
+          <button className="btn gold" onClick={() => music.play(song, 20)}>▶ Afspil 20 sek</button>
+          <button className="btn" onClick={() => music.play(song, 10)}>▶ 10 sek</button>
+        </div>
+      )}
+      <div className="row wrap">
+        <button className="btn" onClick={() => music.play(song, isMusicRound ? s.musicSnippets[c.attempt - 1] : 20)}>↺ Genafspil</button>
+        <button className="btn" onClick={() => music.stop()} disabled={!st.playing}>■ Stop</button>
+        <button className="btn ghost" onClick={() => music.play(song, 0)}>♫ Spil hele sangen</button>
+        {st.playing && <span className="playing">● Spiller{st.seconds ? ` ${st.seconds}s-klip` : ''}</span>}
+      </div>
+      {s.musicSource === 'manual' && <p className="muted small">Manuel tilstand: afspil selv sangen (fx i Spotify-appen). Knapperne styrer kun visningen/nedtællingen på TV'et.</p>}
+      {(st.error || (s.musicSource === 'spotify' && music.spotifyError)) && (
+        <p className="error">⚠ {st.error || music.spotifyError} <button className="btn sm ghost" onClick={music.retrySpotify}>Prøv igen</button></p>
+      )}
+    </div>
+  );
+}
+
+function ScorePanel({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  return (
+    <div className="panel">
+      <h3>Point</h3>
+      {TEAM_IDS.map((t) => (
+        <div key={t} className={`score-row ${t}`}>
+          <input
+            className="team-input"
+            defaultValue={st.teams[t].name}
+            key={st.teams[t].name}
+            onBlur={(e) => e.target.value !== st.teams[t].name && send('teams:update', { [t]: { name: e.target.value } })}
+          />
+          <b className="score-big">{st.teams[t].score}</b>
+          <div className="row">
+            <button className="btn sm" onClick={() => send('score:adjust', { team: t, delta: -1, reason: 'Manuel −1' })}>−1</button>
+            <button className="btn sm" onClick={() => send('score:adjust', { team: t, delta: 1, reason: 'Manuel +1' })}>+1</button>
+            <button className="btn sm" onClick={() => send('score:adjust', { team: t, delta: 5, reason: 'Manuel +5' })}>+5</button>
+            <button
+              className="btn sm ghost"
+              onClick={() => {
+                const v = prompt(`Sæt point for ${st.teams[t].name}`, String(st.teams[t].score));
+                if (v !== null && !isNaN(+v)) send('score:set', { team: t, score: +v });
+              }}
+            >
+              Sæt…
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BuzzerPanel({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const b = st.buzzer;
+  return (
+    <div className="panel">
+      <h3>Buzzer <small className="muted">{b.mode === 'individual' ? 'individuel' : 'hold'}</small></h3>
+      <div className={`buzz-status ${b.winner ?? ''}`}>
+        {b.winner ? `🔔 ${b.player ?? st.teams[b.winner].name}${b.steal ? ' (chance)' : ''}` : 'Klar – venter på tryk'}
+      </div>
+      {b.lockedOut.length > 0 && <p className="muted small">Låst ude: {b.lockedOut.map((t) => st.teams[t].name).join(', ')}</p>}
+      <div className="row wrap">
+        <button className="btn" onClick={() => send('buzzer:reset')}>Nulstil (ESC)</button>
+        <button className="btn sm ghost" onClick={() => send('buzz', { team: 'red' })}>Test Rød (R)</button>
+        <button className="btn sm ghost" onClick={() => send('buzz', { team: 'blue' })}>Test Blå (B)</button>
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={b.mode === 'individual'} onChange={(e) => send('buzzer:mode', { mode: e.target.checked ? 'individual' : 'team' })} />
+        Individuel buzzer-mode (kun personen, der trykker, må svare)
+      </label>
+      {b.winner && st.teams[b.winner].players.length > 0 && (
+        <div className="row wrap">
+          <small>Hvem trykkede?</small>
+          {st.teams[b.winner].players.map((p) => (
+            <button key={p} className={`btn sm ${b.player === p ? 'gold' : ''}`} onClick={() => send('buzzer:player', { player: p })}>{p}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TimerPanel({ view, send, offset }: { view: ClientView; send: Send; offset: number }) {
+  const t = view.state.timer;
+  const secs = useCountdown(t, offset);
+  return (
+    <div className="panel timer-panel">
+      <h3>Nedtælling</h3>
+      <div className="row">
+        <CountdownRing seconds={secs} total={t.duration} size={74} />
+        <div className="col">
+          <button className="btn" onClick={() => send('timer:toggle')}>{t.running ? '⏸ Pause' : '▶ Start'} (SPACE)</button>
+          <div className="row">
+            <button className="btn sm ghost" onClick={() => send('timer:reset')}>Nulstil</button>
+            {[5, 10, 30, 60].map((n) => <button key={n} className="btn sm ghost" onClick={() => send('timer:start', { seconds: n })}>{n}s</button>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChallengePanel({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const ch = view.challenge;
+  return (
+    <div className="panel challenge-panel">
+      <h3>🔴 Individuelle udfordringer</h3>
+      {!st.challenge.questionId ? (
+        <>
+          <p className="muted small">Viser en drilleudfordring på TV'et (Tænk hurtigt, Ingen må grine, Tabu, Kategori-kaos, Hurtige tal). Kun personen, der buzzer, må svare.</p>
+          <button className="btn gold" onClick={() => send('challenge:open')}>Start tilfældig udfordring</button>
+        </>
+      ) : (
+        ch && (
+          <>
+            <p><b>{ch.subtype}:</b> {ch.question}</p>
+            <p className="gold-text small">{ch.answer}</p>
+            <div className="row wrap">
+              <button className="btn" onClick={() => send('timer:toggle')}>{st.timer.running ? '⏸' : '▶'} Ur ({ch.seconds ?? 10}s)</button>
+              <button className="btn ghost" onClick={() => send('challenge:reveal')}>{st.challenge.revealed ? 'Skjul' : 'Vis'} svar</button>
+              <button className="btn ghost" onClick={() => send('challenge:open')}>Ny udfordring</button>
+              <button className="btn wrong" onClick={() => send('challenge:close')}>Luk</button>
+            </div>
+            {st.buzzer.winner && (
+              <div className="row">
+                <button className="btn correct" onClick={() => send('score:adjust', { team: st.buzzer.winner, delta: view.settings.categories.udfordring?.points ?? 1, reason: `Udfordring: ${ch.subtype}` })}>
+                  ✔ Point til {st.teams[st.buzzer.winner].name}
+                </button>
+                <button className="btn wrong" onClick={() => send('q:wrong')}>✘ Fejlede</button>
+              </div>
+            )}
+          </>
+        )
+      )}
+    </div>
+  );
+}
+
+function LogPanel({ view, send }: { view: ClientView; send: Send }) {
+  const log = view.state.log.slice(-6).reverse();
+  return (
+    <div className="panel">
+      <h3>Pointlog <button className="btn sm ghost" disabled={!log.length} onClick={() => send('score:undo')}>↶ Fortryd sidste</button></h3>
+      <ul className="log">
+        {log.map((e) => (
+          <li key={e.id} className={e.team as TeamId}>
+            <b>{e.delta > 0 ? '+' : ''}{e.delta}</b> {view.state.teams[e.team].name} <small>{e.reason}</small>
+          </li>
+        ))}
+        {!log.length && <li className="muted">Ingen point endnu</li>}
+      </ul>
+    </div>
+  );
+}
