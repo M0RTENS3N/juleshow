@@ -55,7 +55,6 @@ type Payload = Record<string, any>;
 
 export class GameEngine {
   state: GameState;
-  private lastBuzzerReset = 0;
   private timerHandle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -175,7 +174,6 @@ export class GameEngine {
   private resetBuzzer() {
     const b = this.state.buzzer;
     this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut: [], at: null, steal: false };
-    this.lastBuzzerReset = this.now();
   }
 
   private stopTimer(duration?: number) {
@@ -472,7 +470,6 @@ export class GameEngine {
         if (!active || st.paused) return false;
         if (st.buzzer.winner) return false; // Første tryk vinder – låst indtil nulstilling
         if (st.buzzer.lockedOut.includes(team)) return false;
-        if (this.now() - this.lastBuzzerReset < this.settings.buzzerLockMs) return false;
         st.buzzer.winner = team;
         st.buzzer.player = p.player ?? null;
         st.buzzer.at = this.now();

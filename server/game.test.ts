@@ -136,12 +136,10 @@ describe('buzzer', () => {
     g.dispatch('q:wrong');
     expect(g.state.buzzer.winner).toBe(null);
   });
-  it('nulstilling ignorerer tryk lige efter (prel)', () => {
+  it('nulstilling åbner buzzeren igen', () => {
     g.dispatch('buzz', { team: 'red' });
     g.dispatch('buzzer:reset');
-    expect(g.dispatch('buzz', { team: 'red' })).toBe(false);
-    t += 500;
-    expect(g.dispatch('buzz', { team: 'red' })).toBe(true);
+    expect(g.dispatch('buzz', { team: 'blue' })).toBe(true);
   });
   it('pause blokerer buzzer', () => {
     g.dispatch('game:pause');
@@ -165,5 +163,19 @@ describe('persistens', () => {
     const g2 = new GameEngine(store, () => {}, now);
     expect(g2.state.teams.blue.score).toBe(5);
     expect(g2.state.phase).toBe('roundIntro');
+  });
+});
+
+describe('rundeintroduktioner', () => {
+  it('alle kategorier har manuskript, regler og point', async () => {
+    const { roundIntro } = await import('../shared/scripts');
+    const { CATEGORIES } = await import('../shared/categories');
+    for (const c of CATEGORIES) {
+      const intro = roundIntro(c.id, g.settings, 8);
+      expect(intro.script.length, c.id).toBeGreaterThan(200);
+      expect(intro.rules.length, c.id).toBeGreaterThanOrEqual(3);
+      expect(intro.points.length, c.id).toBeGreaterThanOrEqual(1);
+    }
+    expect(roundIntro('musik', g.settings, 8).script).toContain('fire point');
   });
 });

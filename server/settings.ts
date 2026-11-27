@@ -17,8 +17,6 @@ export function defaultSettings(): Settings {
     musicSnippets: [1, 5, 10, 20],
     cluePoints: [3, 2, 1],
     bonusPoints: 1,
-    buzzerLockMs: 300,
-    buzzer: { keyboard: { red: ['KeyR'], blue: ['KeyB'] }, gamepad: {}, hid: {} },
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
     playedHistory: [],
@@ -32,7 +30,6 @@ export function loadSettings(store: Store): Settings {
     ...d,
     ...saved,
     categories: { ...d.categories, ...(saved.categories ?? {}) },
-    buzzer: { ...d.buzzer, ...(saved.buzzer ?? {}) },
     defaultTeamNames: { ...d.defaultTeamNames, ...(saved.defaultTeamNames ?? {}) },
     spotifyClientId: saved.spotifyClientId || d.spotifyClientId,
   };

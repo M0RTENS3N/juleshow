@@ -54,14 +54,23 @@ Spørgsmål, der er spillet før, bliver fravalgt i nye spil, til alle er brugt 
 
 Databasen har ca. 400 spørgsmål og 85 sange, nok til flere spil.
 
-## Buzzer
+## Buzzer (fysisk, batteridrevet – manuel registrering)
 
-- **Tastatur (standard):** `R` = Hold Rød · `B` = Hold Blå · `ESC` = nulstil buzzer · `SPACE` = start/pause nedtælling · `F` = fuld skærm (TV)
-- **USB-buzzer som tastatur** (den mest almindelige type): Indstillinger → Buzzer → "Lær buzzer" → tryk på knappen.
-- **USB-buzzer som gamepad:** virker via Gamepad API; brug "Lær buzzer" på samme måde.
-- **Andre USB-HID-enheder:** "Forbind USB-buzzer (WebHID)" i Chrome/Edge, derefter "Lær buzzer". Chrome tillader ikke WebHID for enheder, der er tastaturer, så de skal bruge tastaturindlæring.
+Buzzeren har ingen forbindelse til computeren, så quizmaster registrerer selv, hvem der trykkede først:
 
-Serveren afgør, hvem der trykkede først. Buzzeren låses, til quizmaster nulstiller den, og tryk inden for 300 ms efter en nulstilling ignoreres. Et tryk kan derfor ikke tælle for begge hold.
+- Tryk **HOLD RØD BUZZER** eller **HOLD BLÅ BUZZER** i quizmaster-panelet (eller tast `R` / `B`). Buzzeren låses, og TV'et viser en stor animation. Det andet hold må ikke svare.
+- Svarer holdet forkert: **"Forkert – giv det andet hold chancen"**. Holdet, der svarede forkert, låses ude.
+- **Nulstil buzzer** (`ESC`). Den nulstilles også automatisk ved nyt spørgsmål.
+- **Individuel buzzer-mode** (til drillerunderne): klik på personens navn eller skriv det. TV'et viser, at kun den person må svare.
+- `SPACE` starter og pauser nedtællingen. `F` giver fuld skærm i TV-vinduet.
+
+TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
+
+## Introduktion før hver runde
+
+Før hver runde viser TV'et en introskærm med rundens navn, beskrivelse, regler og pointmuligheder.
+Quizmaster-panelet viser samtidig et manuskript, der kan læses højt. Det har knapperne **Vis introduktion** og **Kopiér tekst**.
+Manuskripterne ligger i `shared/scripts.ts` og bruger de aktuelle pointindstillinger. Ændrer du fx musikquizzens point, ændres teksten også.
 
 ## Musik og Spotify
 

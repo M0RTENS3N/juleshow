@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CategoryId, Settings as S, Song, TeamId } from '../../shared/types';
 import { CATEGORIES } from '../../shared/categories';
-import { api, useGame } from '../lib/socket';
+import { api } from '../lib/socket';
 import { navigate } from '../components/common';
 import { playSfx } from '../lib/sfx';
-import { hidSupported, requestHidDevice, teamForInput, useBuzzerInputs, type RawInput } from '../lib/buzzer';
 import { redirectUri, resolveSongUri, searchTracks, spotifyLogin, spotifyPlayer, type TrackHit } from '../lib/spotify';
 import { useMusic } from '../lib/music';
 
@@ -12,7 +11,6 @@ const TABS = [['spil', '👥 Hold & spil'], ['musik', '🎵 Musik'], ['buzzer', 
 
 export default function Settings() {
   const [tab, setTab] = useState(new URLSearchParams(location.search).get('tab') || 'spil');
-  const { view, socket } = useGame('qm');
   const [s, setS] = useState<S | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -27,7 +25,7 @@ export default function Settings() {
     setTimeout(() => setSaved(false), 1200);
   };
 
-  if (!s || !view) return <div className="page"><p>Indlæser…</p></div>;
+  if (!s) return <div className="page"><p>Indlæser…</p></div>;
 
   return (
     <div className="page wide">
@@ -43,7 +41,7 @@ export default function Settings() {
       </nav>
       {tab === 'spil' && <GameSettings s={s} save={save} />}
       {tab === 'musik' && <MusicSettings s={s} save={save} />}
-      {tab === 'buzzer' && <BuzzerSettings s={s} save={save} socket={socket} />}
+      {tab === 'buzzer' && <BuzzerHelp />}
       {tab === 'lyd' && <SoundSettings s={s} save={save} />}
     </div>
   );
@@ -285,96 +283,20 @@ function MusicSettings({ s, save }: P) {
   );
 }
 
-function BuzzerSettings({ s, save, socket }: P & { socket: React.MutableRefObject<any> }) {
-  const [learn, setLearn] = useState<TeamId | null>(null);
-  const [last, setLast] = useState<{ input: RawInput; team: TeamId | null; at: number } | null>(null);
-  const [testWinner, setTestWinner] = useState<TeamId | null>(null);
-  const [err, setErr] = useState('');
-  const learnRef = useRef(learn);
-  learnRef.current = learn;
-  const sRef = useRef(s);
-  sRef.current = s;
-
-  const inputs = useBuzzerInputs((input) => {
-    const cur = sRef.current;
-    if (input.source === 'keyboard' && input.code === 'Escape') {
-      setTestWinner(null);
-      return;
-    }
-    const L = learnRef.current;
-    if (L) {
-      const b = cur.buzzer;
-      if (input.source === 'keyboard') save({ buzzer: { ...b, keyboard: { ...b.keyboard, [L]: [input.code] } } });
-      if (input.source === 'gamepad') save({ buzzer: { ...b, gamepad: { ...b.gamepad, [L]: { index: input.index, button: input.button } } } });
-      if (input.source === 'hid') save({ buzzer: { ...b, hid: { ...b.hid, [L]: { vendorId: input.vendorId, productId: input.productId, signature: input.signature } } } });
-      setLearn(null);
-      return;
-    }
-    const team = teamForInput(input, cur.buzzer);
-    setLast({ input, team, at: Date.now() });
-    if (team) {
-      setTestWinner((w) => w ?? team); // første tryk vinder, ligesom i spillet
-      socket.current?.emit('buzzTest', { team });
-    }
-  });
-
-  const describe = (t: TeamId) => {
-    const b = s.buzzer;
-    const parts = [...(b.keyboard[t] ?? []).map((k) => `Tast ${k.replace('Key', '')}`)];
-    if (b.gamepad[t]) parts.push(`Gamepad ${b.gamepad[t]!.index} knap ${b.gamepad[t]!.button}`);
-    if (b.hid[t]) parts.push(`HID ${b.hid[t]!.vendorId.toString(16)}:${b.hid[t]!.productId.toString(16)}`);
-    return parts.join(' · ') || 'Ingen';
-  };
-  const connected = [...inputs.hidDevices, ...inputs.gamepads];
-
+function BuzzerHelp() {
   return (
-    <>
-      <section className="panel">
-        <h3>Status</h3>
-        <div className="row wrap">
-          <span className={`dot ${connected.length ? 'ok' : 'idle'}`}>{connected.length ? `Tilsluttet: ${connected.join(', ')}` : 'Ingen HID/gamepad-buzzer fundet – tastatur bruges'}</span>
-          <button className="btn" onClick={async () => { setErr(''); try { await requestHidDevice(); } catch (e: any) { setErr(e.message); } }} disabled={!hidSupported()}>
-            🔌 Forbind USB-buzzer (WebHID)
-          </button>
-        </div>
-        {!hidSupported() && <p className="error">WebHID kræver Chrome eller Edge.</p>}
-        {err && <p className="error">{err}</p>}
-        <p className="muted small">
-          Sådan virker det: De fleste USB-buzzere opfører sig som et <b>tastatur</b> (sender et tastetryk) eller en <b>gamepad</b>. Begge virker uden ekstra opsætning – tryk "Lær" og tryk på buzzeren.
-          Andre buzzere kan forbindes via WebHID-knappen ovenfor (Chrome tillader ikke WebHID for tastatur-enheder – brug tastaturindlæring til dem).
-        </p>
-      </section>
-
-      <section className="panel">
-        <h3>Tildeling</h3>
-        {(['red', 'blue'] as TeamId[]).map((t) => (
-          <div key={t} className={`map-row ${t}`}>
-            <b>{t === 'red' ? 'Hold Rød' : 'Hold Blå'}</b>
-            <span>{describe(t)}</span>
-            <button className={`btn ${learn === t ? 'gold' : ''}`} onClick={() => setLearn(learn === t ? null : t)}>{learn === t ? 'Tryk på buzzeren nu…' : 'Lær buzzer'}</button>
-            <button className="btn sm ghost" onClick={() => save({ buzzer: { ...s.buzzer, keyboard: { ...s.buzzer.keyboard, [t]: [t === 'red' ? 'KeyR' : 'KeyB'] }, gamepad: { ...s.buzzer.gamepad, [t]: undefined }, hid: { ...s.buzzer.hid, [t]: undefined } } })}>Nulstil</button>
-          </div>
-        ))}
-        <label>Spærretid efter nulstilling (ms) – forhindrer at et "hængende" tryk tæller
-          <input type="number" defaultValue={s.buzzerLockMs} onBlur={(e) => save({ buzzerLockMs: +e.target.value })} />
-        </label>
-      </section>
-
-      <section className="panel">
-        <h3>Test buzzeren</h3>
-        <div className={`buzz-test ${testWinner ?? ''}`}>
-          {testWinner ? `🔔 ${testWinner === 'red' ? 'RØD' : 'BLÅ'} VANDT!` : 'Tryk på en buzzer…'}
-        </div>
-        <button className="btn" onClick={() => setTestWinner(null)}>Nulstil (ESC)</button>
-        {last && (
-          <p className="muted small">
-            Sidste input: {last.input.source} {last.input.source === 'keyboard' ? last.input.code : last.input.source === 'gamepad' ? `${last.input.name} knap ${last.input.button}` : `${last.input.name} ${last.input.signature}`}
-            {' → '}{last.team ? (last.team === 'red' ? 'Hold Rød' : 'Hold Blå') : 'ikke tildelt'}
-          </p>
-        )}
-        <p className="muted small">Genveje i spillet: R = Rød · B = Blå · ESC = nulstil buzzer · SPACE = start/pause nedtælling · F = fuld skærm (TV)</p>
-      </section>
-    </>
+    <section className="panel">
+      <h3>Sådan bruges buzzeren</h3>
+      <p>Buzzeren er en almindelig batteridrevet buzzer uden forbindelse til computeren. Derfor registrerer quizmaster selv, hvem der trykkede først:</p>
+      <ol>
+        <li>Se og hør, hvilket hold (eller hvilken person) der trykker først.</li>
+        <li>Tryk på <b>HOLD RØD BUZZER</b> eller <b>HOLD BLÅ BUZZER</b> i quizmaster-panelet. Buzzeren låses, og TV'et viser en stor animation.</li>
+        <li>Svarer holdet forkert, tryk <b>"Forkert – giv det andet hold chancen"</b>. Holdet, der svarede forkert, bliver låst ude.</li>
+        <li>Tryk <b>Nulstil buzzer</b> før næste spørgsmål. Det sker også automatisk, når der skiftes spørgsmål.</li>
+      </ol>
+      <p><b>Individuelle drillerunder:</b> Slå "Individuel buzzer-mode" til (sker automatisk ved udfordringer). Klik på navnet på personen, der trykkede, eller skriv navnet. TV'et viser, at kun den person må svare. Spillernavne tilføjes, når spillet oprettes.</p>
+      <p className="muted small">Tastaturgenveje i quizmaster-vinduet: R = Hold Rød · B = Hold Blå · ESC = nulstil buzzer · SPACE = start/pause nedtælling · F = fuld skærm (i TV-vinduet)</p>
+    </section>
   );
 }
 

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CategoryDef, ClientView, TeamId } from '../../shared/types';
 import { categoryById } from '../../shared/categories';
-import { teamForInput, useBuzzerInputs } from '../lib/buzzer';
 import type { Send } from '../lib/socket';
 
 export function navigate(path: string) {
@@ -93,23 +92,32 @@ export function catOf(view: ClientView | null, id?: string): CategoryDef | undef
 
 export const teamColor = (t: TeamId) => (t === 'red' ? 'var(--red)' : 'var(--blue)');
 
-/** Forbinder fysiske/tastatur-buzzere med serveren og håndterer ESC/SPACE-genveje. */
-export function useBuzzerBridge(view: ClientView | null, send: Send, opts: { shortcuts?: boolean } = {}) {
-  const viewRef = useRef(view);
-  viewRef.current = view;
-  return useBuzzerInputs((input) => {
-    const v = viewRef.current;
-    if (!v) return;
-    if (input.source === 'keyboard') {
-      if (input.code === 'Escape' && opts.shortcuts !== false) return void send('buzzer:reset');
-      if (input.code === 'Space' && opts.shortcuts !== false) {
+const isTyping = (e: KeyboardEvent) => {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+};
+
+/**
+ * Tastaturgenveje for quizmaster. Buzzeren er fysisk og batteridrevet, så quizmaster
+ * registrerer selv vinderen: R = Hold Rød, B = Hold Blå, ESC = nulstil, SPACE = nedtælling.
+ */
+export function useShortcuts(send: Send) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'Space') e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === 'KeyR') send('buzz', { team: 'red' });
+      else if (e.code === 'KeyB') send('buzz', { team: 'blue' });
+      else if (e.code === 'Escape') send('buzzer:reset');
+      else if (e.code === 'Space') {
         (document.activeElement as HTMLElement | null)?.blur?.();
-        return void send('timer:toggle');
+        send('timer:toggle');
       }
-    }
-    const team = teamForInput(input, v.settings.buzzer);
-    if (team) send('buzz', { team });
-  });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [send]);
 }
 
 export function useNow(intervalMs = 250) {

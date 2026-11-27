@@ -184,12 +184,6 @@ export interface CategorySettings {
   seconds: number;
 }
 
-export interface BuzzerMapping {
-  keyboard: Record<TeamId, string[]>;
-  gamepad: Partial<Record<TeamId, { index: number; button: number }>>;
-  hid: Partial<Record<TeamId, { vendorId: number; productId: number; signature: string }>>;
-}
-
 export interface Settings {
   showTitle: string;
   theme: 'jul' | 'neutral';
@@ -204,8 +198,6 @@ export interface Settings {
   musicSnippets: number[];
   cluePoints: number[];
   bonusPoints: number;
-  buzzerLockMs: number;
-  buzzer: BuzzerMapping;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
   playedHistory: string[];

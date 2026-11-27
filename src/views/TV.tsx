@@ -3,14 +3,14 @@ import type { ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { TEAM_IDS } from '../../shared/types';
 import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
-import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useBuzzerBridge, useNow } from '../components/common';
+import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../components/common';
+import { roundIntro } from '../../shared/scripts';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export default function TV() {
-  const { view, connected, send, clockOffset } = useGame('tv');
+  const { view, connected, clockOffset } = useGame('tv');
   useSfx(view);
-  useBuzzerBridge(view, send);
   const [fs, setFs] = useState(!!document.fullscreenElement);
 
   useEffect(() => {
@@ -107,6 +107,7 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
           <h1 className="round-name">{cat?.name}</h1>
           <p className="round-desc">{cat?.description}</p>
           <RoundRules view={view} />
+          <p className="intro-wait">Gør jer klar – quizmaster starter runden om lidt…</p>
         </div>
       );
     case 'question':
@@ -139,16 +140,26 @@ function TeamName({ team, view }: { team: TeamId; view: ClientView }) {
 
 function RoundRules({ view }: { view: ClientView }) {
   const st = view.state;
-  const s = view.settings;
   const round = st.rounds[st.roundIndex];
-  const cat = catOf(view, round?.categoryId);
-  if (!cat) return null;
-  const pts = s.categories[cat.id]?.points ?? cat.points;
-  let rules: string[] = [`${round.questionIds.length} spørgsmål`, `${pts} point pr. rigtigt svar`];
-  if (cat.scoring === 'music') rules = s.musicSnippets.map((sec, i) => `${sec} sek = ${s.musicPoints[i]} point`);
-  if (cat.scoring === 'clues') rules = s.cluePoints.map((p, i) => `Ledetråd ${i + 1} = ${p} point`);
-  if (cat.scoring === 'buzzer') rules = ['Første hold på buzzeren svarer', 'Forkert svar = modstanderen får chancen'];
-  return <div className="rules">{rules.map((r) => <span key={r}>{r}</span>)}</div>;
+  if (!round) return null;
+  const intro = roundIntro(round.categoryId, view.settings, round.questionIds.length);
+  return (
+    <div className="intro-board">
+      <div className="intro-col">
+        <h4>Sådan spiller I</h4>
+        {intro.rules.map((r, i) => (
+          <div key={r} className="intro-rule" style={{ animationDelay: 1 + i * 0.25 + "s" }}><span>{i + 1}</span>{r}</div>
+        ))}
+      </div>
+      <div className="intro-col">
+        <h4>Point</h4>
+        {intro.points.map((r, i) => (
+          <div key={r} className="intro-points" style={{ animationDelay: 1.4 + i * 0.2 + "s" }}>★ {r}</div>
+        ))}
+        <div className="intro-count">{round.questionIds.length} spørgsmål</div>
+      </div>
+    </div>
+  );
 }
 
 export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQuestion; offset: number }) {

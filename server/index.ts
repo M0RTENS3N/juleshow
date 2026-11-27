@@ -43,8 +43,8 @@ io.on('connection', (socket) => {
   socket.emit('view', game.view(role));
   presence();
   socket.on('action', (msg: { type: string; payload?: any }, ack?: (ok: boolean) => void) => {
-    // TV-vinduet må kun sende buzzertryk (tastatur på TV'et)
-    if (role === 'tv' && !['buzz', 'buzzer:reset', 'timer:toggle'].includes(msg?.type)) return ack?.(false);
+    // TV-vinduet er kun en visning – al styring sker fra quizmaster
+    if (role === 'tv') return ack?.(false);
     let ok = false;
     try {
       ok = game.dispatch(msg.type, msg.payload ?? {});
@@ -53,8 +53,6 @@ io.on('connection', (socket) => {
     }
     ack?.(ok);
   });
-  // Buzzer-test i indstillinger påvirker ikke spillet
-  socket.on('buzzTest', (data) => io.emit('buzzTest', { ...data, at: Date.now() }));
   socket.on('disconnect', presence);
 });
 

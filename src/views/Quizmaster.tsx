@@ -4,7 +4,8 @@ import { TEAM_IDS } from '../../shared/types';
 import { useCountdown, useGame, type Send } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { useMusic } from '../lib/music';
-import { catOf, CountdownRing, navigate, useBuzzerBridge } from '../components/common';
+import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
+import { roundIntro } from '../../shared/scripts';
 
 export async function openTV() {
   let features = 'popup,width=1280,height=720';
@@ -28,7 +29,7 @@ const PHASE_LABEL: Record<string, string> = {
 export default function Quizmaster() {
   const { view, connected, presence, send, clockOffset } = useGame('qm');
   useSfx(view);
-  const inputs = useBuzzerBridge(view, send);
+  useShortcuts(send);
   const music = useMusic(view?.settings.musicSource ?? 'manual', (m) => send('music:state', m));
   const qid = view?.state.current.questionId;
 
@@ -54,8 +55,6 @@ export default function Quizmaster() {
     );
   }
 
-  const hardware = [...inputs.hidDevices, ...inputs.gamepads];
-
   return (
     <div className="qm">
       <header className="qm-top">
@@ -63,9 +62,6 @@ export default function Quizmaster() {
         <div className="qm-brand">{view.settings.showTitle} <small>Quizmaster</small></div>
         <span className={`dot ${connected ? 'ok' : 'bad'}`}>{connected ? 'Server forbundet' : 'Ingen forbindelse!'}</span>
         <span className={`dot ${presence.tv ? 'ok' : 'warn'}`}>{presence.tv ? `TV forbundet (${presence.tv})` : 'TV ikke åbent'}</span>
-        <span className={`dot ${hardware.length ? 'ok' : 'idle'}`} title={hardware.join(', ')}>
-          {hardware.length ? `Buzzer: ${hardware[0]}` : 'Buzzer: tastatur (R/B)'}
-        </span>
         <div className="spacer" />
         <button className="btn sm" onClick={openTV}>📺 Åbn TV-visning</button>
         <button className={`btn sm ${st.paused ? 'gold' : ''}`} onClick={() => send('game:pause')}>{st.paused ? '▶ Genoptag' : '⏸ Pause'}</button>
@@ -84,12 +80,15 @@ export default function Quizmaster() {
             <span className="phase-label">{PHASE_LABEL[st.phase]}</span>
             <FlowButton view={view} send={send} />
           </div>
+          {st.rounds[st.roundIndex] && ['roundIntro', 'question', 'roundSummary'].includes(st.phase) && (
+            <IntroScript view={view} defaultOpen={st.phase === 'roundIntro'} key={`${st.roundIndex}-${st.phase === 'roundIntro'}`} />
+          )}
           <CenterPanel view={view} send={send} music={music} />
         </section>
 
         <aside className="qm-right">
-          <ScorePanel view={view} send={send} />
           <BuzzerPanel view={view} send={send} />
+          <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
           <ChallengePanel view={view} send={send} />
           <LogPanel view={view} send={send} />
@@ -107,7 +106,7 @@ function FlowButton({ view, send }: { view: ClientView; send: Send }) {
   let label = 'Næste ▶';
   switch (st.phase) {
     case 'intro': label = 'Start runde 1 ▶'; break;
-    case 'roundIntro': label = 'Første spørgsmål ▶'; break;
+    case 'roundIntro': label = 'Start runden – første spørgsmål ▶'; break;
     case 'question': label = last ? 'Afslut runden ▶' : 'Næste spørgsmål ▶'; break;
     case 'roundSummary': label = lastRound ? (st.mode === 'full' ? 'Til finalen ▶' : 'Tilbage til lobby ▶') : `Runde ${st.roundIndex + 2} ▶`; break;
     case 'lobby': label = lastRound ? 'Afslut spillet – finale ▶' : `Start runde ${st.roundIndex + 2} ▶`; break;
@@ -190,7 +189,7 @@ function CenterPanel({ view, send, music }: { view: ClientView; send: Send; musi
   return (
     <div className="panel">
       {st.phase === 'intro' && <p className="lead">TV'et viser introen med holdnavnene. Præsentér holdene, og tryk "Start runde 1".</p>}
-      {st.phase === 'roundIntro' && <p className="lead">TV'et viser: <b>Runde {st.roundIndex + 1} – {cat?.name}</b>. Forklar reglerne.</p>}
+      {st.phase === 'roundIntro' && <p className="lead">TV'et viser introen til <b>Runde {st.roundIndex + 1} – {cat?.name}</b> med regler og point. Læs manuskriptet ovenfor højt, og tryk så "Start runden".</p>}
       {st.phase === 'roundSummary' && <p className="lead">Pointoversigt efter runden vises på TV'et.</p>}
       {st.phase === 'lobby' && <p className="lead">Fri spiltilstand: vælg eller tilføj næste runde i venstre side. Pointene gemmes.</p>}
       {st.phase === 'final' && <p className="lead">Finalen: TV'et afslører slutstillingen. {st.winner === 'tie' ? 'Det er uafgjort – start sudden death!' : ''}</p>}
@@ -386,29 +385,97 @@ function ScorePanel({ view, send }: { view: ClientView; send: Send }) {
 function BuzzerPanel({ view, send }: { view: ClientView; send: Send }) {
   const st = view.state;
   const b = st.buzzer;
+  const [name, setName] = useState('');
+  const individual = b.mode === 'individual';
+  const other: TeamId | null = b.winner ? (b.winner === 'red' ? 'blue' : 'red') : null;
+  const canSteal = !!other && !b.lockedOut.includes(other);
+  const press = (team: TeamId, player?: string) => send('buzz', { team, player: player || name.trim() || undefined });
   return (
-    <div className="panel">
-      <h3>Buzzer <small className="muted">{b.mode === 'individual' ? 'individuel' : 'hold'}</small></h3>
-      <div className={`buzz-status ${b.winner ?? ''}`}>
-        {b.winner ? `🔔 ${b.player ?? st.teams[b.winner].name}${b.steal ? ' (chance)' : ''}` : 'Klar – venter på tryk'}
-      </div>
-      {b.lockedOut.length > 0 && <p className="muted small">Låst ude: {b.lockedOut.map((t) => st.teams[t].name).join(', ')}</p>}
-      <div className="row wrap">
-        <button className="btn" onClick={() => send('buzzer:reset')}>Nulstil (ESC)</button>
-        <button className="btn sm ghost" onClick={() => send('buzz', { team: 'red' })}>Test Rød (R)</button>
-        <button className="btn sm ghost" onClick={() => send('buzz', { team: 'blue' })}>Test Blå (B)</button>
-      </div>
-      <label className="check">
-        <input type="checkbox" checked={b.mode === 'individual'} onChange={(e) => send('buzzer:mode', { mode: e.target.checked ? 'individual' : 'team' })} />
-        Individuel buzzer-mode (kun personen, der trykker, må svare)
-      </label>
-      {b.winner && st.teams[b.winner].players.length > 0 && (
-        <div className="row wrap">
-          <small>Hvem trykkede?</small>
-          {st.teams[b.winner].players.map((p) => (
-            <button key={p} className={`btn sm ${b.player === p ? 'gold' : ''}`} onClick={() => send('buzzer:player', { player: p })}>{p}</button>
+    <div className="panel buzzer-panel">
+      <h3>Buzzer <small className="muted">{individual ? 'individuel – kun personen må svare' : 'hold'}</small></h3>
+      <p className="muted small">Den fysiske buzzer er ikke koblet til computeren. Se og hør, hvem der trykker først, og registrér det her (eller tast R / B).</p>
+      {b.winner ? (
+        <div className={`buzz-status ${b.winner}`}>
+          🔔 {b.player ? `${b.player} (${st.teams[b.winner].name})` : st.teams[b.winner].name}
+          <small>{b.steal ? 'har fået chancen' : 'har buzzeren – låst'}</small>
+        </div>
+      ) : (
+        <div className="buzz-buttons">
+          {TEAM_IDS.map((t) => (
+            <button key={t} className={`buzz-big ${t}`} disabled={b.lockedOut.includes(t)} onClick={() => press(t)}>
+              HOLD {t === 'red' ? 'RØD' : 'BLÅ'} BUZZER
+              <small>{st.teams[t].name}{b.lockedOut.includes(t) ? ' – låst ude' : ''}</small>
+            </button>
           ))}
         </div>
+      )}
+      {individual && !b.winner && (
+        <div className="col">
+          {TEAM_IDS.filter((t) => st.teams[t].players.length).map((t) => (
+            <div key={t} className="row wrap">
+              <small style={{ color: `var(--${t})` }}>{st.teams[t].name}:</small>
+              {st.teams[t].players.map((p) => <button key={p} className={`btn sm player-btn ${t}`} onClick={() => press(t, p)}>{p}</button>)}
+            </div>
+          ))}
+          <input placeholder="…eller skriv navnet på den, der trykkede, og vælg holdet ovenfor" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+      )}
+      {individual && b.winner && !b.player && (
+        <div className="row wrap">
+          <small>Hvem trykkede?</small>
+          {st.teams[b.winner].players.map((p) => <button key={p} className="btn sm" onClick={() => send('buzzer:player', { player: p })}>{p}</button>)}
+          <input placeholder="Navn + Enter" onKeyDown={(e) => e.key === 'Enter' && send('buzzer:player', { player: (e.target as HTMLInputElement).value })} />
+        </div>
+      )}
+      <div className="row wrap">
+        <button className="btn big reset-btn" onClick={() => { setName(''); send('buzzer:reset'); }}>↺ Nulstil buzzer (ESC)</button>
+        {b.winner && canSteal && (
+          <button className="btn wrong" onClick={() => send('q:wrong')}>✘ Forkert – giv {st.teams[other!].name} chancen</button>
+        )}
+      </div>
+      {b.lockedOut.length > 0 && <p className="muted small">Må ikke svare: {b.lockedOut.map((t) => st.teams[t].name).join(', ')}</p>}
+      <label className="check">
+        <input type="checkbox" checked={individual} onChange={(e) => send('buzzer:mode', { mode: e.target.checked ? 'individual' : 'team' })} />
+        Individuel buzzer-mode (registrér personen – kun vedkommende må svare)
+      </label>
+    </div>
+  );
+}
+
+function IntroScript({ view, defaultOpen }: { view: ClientView; defaultOpen: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [copied, setCopied] = useState(false);
+  const st = view.state;
+  const round = st.rounds[st.roundIndex];
+  const cat = catOf(view, round.categoryId);
+  const intro = roundIntro(round.categoryId, view.settings, round.questionIds.length);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(intro.script);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = intro.script;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <div className="panel intro-script">
+      <div className="row wrap">
+        <h3>📜 Introduktion – {cat?.icon} {cat?.name}</h3>
+        <div className="spacer" />
+        <button className={`btn ${open ? '' : 'gold'}`} onClick={() => setOpen(!open)}>{open ? 'Skjul introduktion' : 'Vis introduktion'}</button>
+        <button className="btn ghost" onClick={copy}>{copied ? '✔ Kopieret' : '📋 Kopiér tekst'}</button>
+      </div>
+      {open && (
+        <>
+          <div className="script-text">{intro.script.split('\n\n').map((para, i) => <p key={i}>{para}</p>)}</div>
+          <div className="small muted">Vises på TV'et: {[...intro.rules, ...intro.points].join(' · ')}</div>
+        </>
       )}
     </div>
   );
@@ -442,7 +509,8 @@ function ChallengePanel({ view, send }: { view: ClientView; send: Send }) {
       <h3>🔴 Individuelle udfordringer</h3>
       {!st.challenge.questionId ? (
         <>
-          <p className="muted small">Viser en drilleudfordring på TV'et (Tænk hurtigt, Ingen må grine, Tabu, Kategori-kaos, Hurtige tal). Kun personen, der buzzer, må svare.</p>
+          <p className="muted small">Viser en drilleudfordring på TV'et (Tænk hurtigt, Ingen må grine, Tabu, Kategori-kaos, Hurtige tal). Buzzeren skifter til individuel mode – registrér personen, der trykker først.</p>
+          <details className="small"><summary>Manuskript til udfordringer</summary><p className="script-mini">{roundIntro('udfordring', view.settings, 1).script}</p></details>
           <button className="btn gold" onClick={() => send('challenge:open')}>Start tilfældig udfordring</button>
         </>
       ) : (

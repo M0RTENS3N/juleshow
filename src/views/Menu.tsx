@@ -18,7 +18,7 @@ export default function Menu() {
     ['⏯', 'Fortsæt tidligere spil', canResume ? `${st!.teams.red.name} ${st!.teams.red.score} – ${st!.teams.blue.score} ${st!.teams.blue.name}` : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
     ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
-    ['🔴', 'Buzzerindstillinger', 'Forbind og test den fysiske buzzer.', () => navigate('/settings?tab=buzzer')],
+    ['🔴', 'Buzzer', 'Sådan registrerer quizmaster buzzertryk og genveje.', () => navigate('/settings?tab=buzzer')],
     ['🔊', 'Lydindstillinger', 'Lydeffekter, lydstyrke og hvor lyden afspilles.', () => navigate('/settings?tab=lyd')],
     ['👥', 'Hold- og spilindstillinger', 'Holdnavne, point, tid, sværhedsgrad og rækkefølge.', () => navigate('/settings?tab=spil')],
   ];
