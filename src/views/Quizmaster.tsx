@@ -431,7 +431,8 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
   // Når svaret afsløres (eller der gives point), spilles sangen videre for alle
   const wasRevealed = useRef(c.revealed);
   useEffect(() => {
-    if (c.revealed && !wasRevealed.current && s.playOnReveal) music.play(song, 0);
+    // Højst 20 sek. efter afsløring – hele sangen spilles med knappen "Spil hele sangen"
+    if (c.revealed && !wasRevealed.current && s.playOnReveal) music.play(song, 20);
     wasRevealed.current = c.revealed;
   }, [c.revealed, q.id]);
   const nudge = (deltaSec: number) => api(`/api/songs/${song.id}`, 'PUT', { ...song, startMs: Math.max(0, (song.startMs ?? 0) + deltaSec * 1000) });

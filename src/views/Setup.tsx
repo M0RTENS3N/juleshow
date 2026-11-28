@@ -14,6 +14,8 @@ interface PlanItem {
   custom: boolean;
   /** Musikquiz / jeopardy: valgte sangkategorier (tom = alle) */
   songCats: string[];
+  /** Visningsnavn, når samme kategori bruges flere gange (musikquiz-spil) */
+  label?: string;
 }
 
 interface TeamDraft {
@@ -26,6 +28,14 @@ export default function Setup() {
   const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
   const musicPreset = new URLSearchParams(location.search).get('preset') === 'musik';
   const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'musikjeopardy'];
+  const MUSIC_ROUNDS: { label: string; songCats: string[] }[] = [
+    { label: 'Gæt sangen – alle sange', songCats: ['alle'] },
+    { label: 'Gæt sangen – dansk', songCats: ['dansk'] },
+    { label: 'Gæt sangen – MGP-bangers', songCats: ['mgp'] },
+    { label: 'Gæt sangen – før 2000', songCats: ['foer2000'] },
+    { label: 'Gæt sangen – 00\'erne', songCats: ['00erne'] },
+    { label: 'Gæt sangen – 10\'erne og frem', songCats: ['10erne'] },
+  ];
   const { view, send } = useGame('qm');
   const [teams, setTeams] = useState<TeamDraft[]>([]);
   const [plan, setPlan] = useState<PlanItem[]>([]);
@@ -44,6 +54,10 @@ export default function Setup() {
     const prev = view.state.teamIds?.length ? view.state.teamIds : ALL_TEAM_IDS.slice(0, 2);
     setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
+    if (musicPreset) {
+      setPlan(MUSIC_ROUNDS.map((r) => ({ categoryId: 'musik' as CategoryId, count: 8, on: true, custom: true, songCats: r.songCats, label: r.label })));
+      return;
+    }
     const base = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
     const order = musicPreset ? [...MUSIC_PRESET, ...base.filter((c) => !MUSIC_PRESET.includes(c))] : base;
     setPlan(order.map((id) => ({
@@ -137,10 +151,10 @@ export default function Setup() {
             const c = view.categories.find((x) => x.id === p.categoryId)!;
             const m = MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
             return (
-              <li key={p.categoryId} className={p.on ? 'on' : ''}>
+              <li key={i} className={p.on ? 'on' : ''}>
                 <input type="checkbox" checked={p.on} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} />
                 <span className="plan-icon">{c.icon}</span>
-                <b>{c.name}</b>
+                <b>{p.label ?? c.name}</b>
                 <small className="muted">{m.icon} {m.short} · {stats[c.id] ?? '…'} i databasen</small>
                 <div className="spacer" />
                 {c.id === 'musikjeopardy' ? (
