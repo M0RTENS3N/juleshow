@@ -211,6 +211,8 @@ export interface BoardState {
   pos: Partial<Record<TeamId, number>>;
   card: (CardDef & { kind: CardKind; seq: number; team: TeamId }) | null;
   finished: TeamId | null;
+  /** Sidste terningeslag – bruges til animationen */
+  roll: { seq: number; team: TeamId; steps: number } | null;
 }
 
 export interface GameState {

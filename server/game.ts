@@ -37,7 +37,7 @@ export function initialState(settings?: Settings): GameState {
     usedQuestionIds: [],
     log: [],
     winner: null,
-    board: { enabled: false, size: 40, pos: {}, card: null, finished: null },
+    board: { enabled: false, size: 40, pos: {}, card: null, finished: null, roll: null },
     fx: { seq: 0, type: null, team: null },
     updatedAt: Date.now(),
   };
@@ -619,6 +619,7 @@ export class GameEngine {
         if (!st.teams[team]) return false;
         const pts = p.points ?? this.pointsFor(q);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
+        if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
         this.boardMove(team, pts * this.settings.boardStepsPerPoint);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
         if (!st.current.revealed) this.playClipOnReveal(q);

@@ -8,7 +8,7 @@ import { roundIntro } from '../../shared/scripts';
 import { songCatNames } from '../../shared/music';
 import { ClipPlayer, isClip } from '../components/Clip';
 import { SoloBadge } from '../components/SoloBadge';
-import { BoardCardPop, BoardFull, BoardStrip } from '../components/Board';
+import { BoardCardPop, BoardFull, BoardStrip, BoardSweep, DiceRoll } from '../components/Board';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -78,6 +78,8 @@ export default function TV() {
       {st.phase === 'question' && st.current.solo && s.soloEnabled !== false && view.question && !view.question.concealed && (
         <SoloBadge key={`${st.current.questionId}-${st.current.solo.x}-${st.current.solo.y}`} seed={st.current.solo} />
       )}
+      {st.board?.enabled && <DiceRoll roll={st.board.roll} teamName={(t) => view.state.teams[t].name} />}
+      {st.board?.enabled && st.phase === 'roundIntro' && <BoardSweep key={st.roundIndex} label={'🎲 BRÆTSPILLET · RUNDE ' + (st.roundIndex + 1)} />}
       {st.board?.enabled && <BoardCardPop card={st.board.card} teamName={(t) => view.state.teams[t].name} />}
       <BuzzOverlay view={view} />
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}

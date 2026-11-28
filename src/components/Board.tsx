@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { BoardState, ClientView, TeamId } from '../../shared/types';
-import { boardCell, boardCols, CARD_KIND, cardEffectLabel, squareType, TEAM_HEX } from '../../shared/board';
+import { boardCell, boardCols, CARD_KIND, cardEffectLabel, RING_COLS, ringCells, ringRows, squareType, TEAM_HEX, type SquareType } from '../../shared/board';
+
+/** Ventetid (ms) før brikkerne går – så terningen når at lande først */
+const MOVE_DELAY = 1300;
 
 /** Brikkerne glider felt for felt til den nye position, så det ser ud som om de går selv */
-export function useAnimatedPos(target: Partial<Record<TeamId, number>>, stepMs = 230) {
+export function useAnimatedPos(target: Partial<Record<TeamId, number>>, stepMs = 230, delayMs = 0) {
   const [shown, setShown] = useState<Partial<Record<TeamId, number>>>(target);
-  const ref = useRef(shown);
+  const [ref] = useState(() => ({ current: shown }));
   ref.current = shown;
   const key = JSON.stringify(target);
   useEffect(() => {
@@ -15,7 +18,7 @@ export function useAnimatedPos(target: Partial<Record<TeamId, number>>, stepMs =
       const from = ref.current[t] ?? to;
       const dir = to >= from ? 1 : -1;
       for (let i = 1; i <= Math.abs(to - from); i++) {
-        timers.push(setTimeout(() => setShown((p) => ({ ...p, [t]: from + dir * i })), i * stepMs));
+        timers.push(setTimeout(() => setShown((p) => ({ ...p, [t]: from + dir * i })), delayMs + i * stepMs));
       }
     });
     return () => timers.forEach(clearTimeout);
@@ -24,33 +27,75 @@ export function useAnimatedPos(target: Partial<Record<TeamId, number>>, stepMs =
   return shown;
 }
 
-/** Selve brættet. full = stor tavle, ellers en smal bane nederst. */
+type Pawn = { team: TeamId; name: string };
+
+function Tile({ i, t, style, pawns }: { i: number; t: SquareType; style: CSSProperties; pawns: Pawn[] }) {
+  const icon = t === 'start' ? '🏠' : t === 'maal' ? '🏁' : t === 'gave' ? CARD_KIND.gave.icon : t === 'snestorm' ? CARD_KIND.snestorm.icon : '';
+  return (
+    <div className={`rsq ${t}`} style={style}>
+      {icon ? <span className="rsq-icon">{icon}</span> : <span className="rsq-n">{i}</span>}
+      <div className="rpawns">
+        {pawns.map((p) => (
+          <span key={`${p.team}-${i}`} className="rpawn" style={{ ['--tc' as string]: TEAM_HEX[p.team] } as CSSProperties}>
+            {p.name.charAt(0).toUpperCase()}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Midten af ringen: førende hold, sidste terningeslag og kort */
+function CenterInfo({ view }: { view: ClientView }) {
+  const b = view.state.board;
+  const teams = view.state.teamIds;
+  const max = Math.max(...teams.map((t) => b.pos[t] ?? 0));
+  const leaders = teams.filter((t) => (b.pos[t] ?? 0) === max);
+  const last = b.card;
+  const roll = b.roll;
+  return (
+    <div className="ring-center-in">
+      <div className="rc-title">🎲 BRÆTSPILLET</div>
+      <div className="rc-leader">Forrest: {leaders.map((t) => view.state.teams[t].name).join(' & ')} ({max})</div>
+      {roll && <div className="rc-roll" style={{ color: TEAM_HEX[roll.team] }}>{view.state.teams[roll.team].name} slog {roll.steps}</div>}
+      {last && <div className="rc-card">{CARD_KIND[last.kind].icon} {last.title}</div>}
+    </div>
+  );
+}
+
+/** Selve brættet. full = 3D-ring med midte, ellers en smal bane nederst. */
 export function BoardView({ view, full = false }: { view: ClientView; full?: boolean }) {
   const b = view.state.board;
-  const shown = useAnimatedPos(b.pos);
-  const cols = boardCols(b.size, full);
-  const rows = Math.ceil(b.size / cols);
+  const shown = useAnimatedPos(b.pos, 230, MOVE_DELAY);
   const teams = view.state.teamIds;
+  const pawnsAt = (i: number): Pawn[] =>
+    teams.filter((tm) => (shown[tm] ?? 0) === i).map((tm) => ({ team: tm, name: view.state.teams[tm].name }));
+
+  if (full) {
+    const C = RING_COLS;
+    const R = ringRows(b.size);
+    const cells = ringCells(b.size);
+    return (
+      <div className="ring-wrap">
+        <div className="ring-board" style={{ gridTemplateColumns: `repeat(${C}, 1fr)`, gridTemplateRows: `repeat(${R}, 1fr)` }}>
+          {cells.map((c, i) => (
+            <Tile key={i} i={i} t={squareType(i, b.size)} style={{ gridRow: c.row + 1, gridColumn: c.col + 1 }} pawns={pawnsAt(i)} />
+          ))}
+          <div className="ring-center" style={{ gridRow: `2 / span ${R - 2}`, gridColumn: `2 / span ${C - 2}` }}>
+            <CenterInfo view={view} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const cols = boardCols(b.size, false);
+  const rows = Math.ceil(b.size / cols);
   return (
-    <div className={`board ${full ? 'full' : 'strip'}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
+    <div className="ring-strip" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
       {Array.from({ length: b.size }, (_, i) => {
         const { row, col } = boardCell(i, cols);
-        const t = squareType(i, b.size);
-        const here = teams.filter((tm) => (shown[tm] ?? 0) === i);
-        const icon = t === 'start' ? '🏠' : t === 'maal' ? '🏁' : t === 'gave' ? CARD_KIND.gave.icon : t === 'snestorm' ? CARD_KIND.snestorm.icon : '';
-        return (
-          <div key={i} className={`bsq ${t}`} style={{ gridRow: row + 1, gridColumn: col + 1 }}>
-            {icon && <span className="bsq-icon">{icon}</span>}
-            {t === 'normal' && <small className="bsq-n">{i}</small>}
-            <div className="pawns">
-              {here.map((tm) => (
-                <span key={`${tm}-${i}`} className="pawn" style={{ background: TEAM_HEX[tm] }} title={view.state.teams[tm].name}>
-                  {view.state.teams[tm].name.charAt(0).toUpperCase()}
-                </span>
-              ))}
-            </div>
-          </div>
-        );
+        return <Tile key={i} i={i} t={squareType(i, b.size)} style={{ gridRow: row + 1, gridColumn: col + 1 }} pawns={pawnsAt(i)} />;
       })}
     </div>
   );
@@ -79,6 +124,55 @@ export function BoardFull({ view }: { view: ClientView }) {
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Terningen triller og lander på det slåede antal felter */
+export function DiceRoll({ roll, teamName }: { roll: BoardState['roll']; teamName: (t: TeamId) => string }) {
+  const [shown, setShown] = useState(false);
+  const [num, setNum] = useState(1);
+  const [landed, setLanded] = useState(false);
+  const seq = roll?.seq;
+  useEffect(() => {
+    if (!roll) return;
+    setShown(true);
+    setLanded(false);
+    const iv = setInterval(() => setNum(1 + Math.floor(Math.random() * 12)), 80);
+    const stop = setTimeout(() => {
+      clearInterval(iv);
+      setNum(roll.steps);
+      setLanded(true);
+    }, 1000);
+    const hide = setTimeout(() => setShown(false), 2600);
+    return () => {
+      clearInterval(iv);
+      clearTimeout(stop);
+      clearTimeout(hide);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seq]);
+  if (!roll || !shown) return null;
+  return (
+    <div className="dice-pop">
+      <div className="dice-team" style={{ color: TEAM_HEX[roll.team] }}>{teamName(roll.team)} slår</div>
+      <div className={`dice ${landed ? 'landed' : 'rolling'}`}>{num}</div>
+      <div className="dice-sub">{landed ? `${roll.steps} felter!` : ''}</div>
+    </div>
+  );
+}
+
+/** Overgangsskilt når brætrunden starter */
+export function BoardSweep({ label }: { label: string }) {
+  const [show, setShow] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setShow(false), 2000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="board-sweep">
+      <span>{label}</span>
     </div>
   );
 }

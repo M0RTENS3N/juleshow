@@ -56,3 +56,19 @@ export const boardCell = (i: number, cols: number) => {
   const c = i % cols;
   return { row, col: row % 2 === 0 ? c : cols - 1 - c };
 };
+
+/** Ringen: 12 felter bred. Højden vokser med antal felter. */
+export const RING_COLS = 12;
+export const ringRows = (size: number) => Math.max(3, Math.ceil(size / 2) - RING_COLS + 2);
+
+/** Felterne rundt langs ydersiden med uret, startende øverst til venstre */
+export function ringCells(size: number): { row: number; col: number }[] {
+  const C = RING_COLS;
+  const R = ringRows(size);
+  const cells: { row: number; col: number }[] = [];
+  for (let c = 0; c < C; c++) cells.push({ row: 0, col: c });
+  for (let r = 1; r < R; r++) cells.push({ row: r, col: C - 1 });
+  for (let c = C - 2; c >= 0; c--) cells.push({ row: R - 1, col: c });
+  for (let r = R - 2; r >= 1; r--) cells.push({ row: r, col: 0 });
+  return cells.slice(0, size);
+}
