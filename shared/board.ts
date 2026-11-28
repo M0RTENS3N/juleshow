@@ -26,17 +26,19 @@ export const CARD_KIND: Record<CardKind, { icon: string; name: string }> = {
 export const CARD_DECK: Record<CardKind, CardDef[]> = {
   gave: [
     { title: 'Gavesæk', text: 'Nissen har glemt en pakke i din slæde. Ryk 5 felter frem!', effectType: 'move', amount: 5 },
+    { title: 'Julegløgg', text: 'En varm kop gløgg til holdet! Tag en tår – eller en vandtår, helt valgfrit. Ryk 3 felter frem.', effectType: 'move', amount: 3 },
     { title: 'Ekstra pakke', text: 'Julemanden er generøs i dag. Få 2 bonuspoint!', effectType: 'points', amount: 2 },
-    { title: 'Gløgg på hu', text: 'En varm kop gløgg giver energi. Ryk 3 felter frem!', effectType: 'move', amount: 3 },
-    { title: 'Julepynt', text: 'Du hænger flotte kugler op. Få 1 bonuspoint!', effectType: 'points', amount: 1 },
+    { title: 'Pynte-pris', text: 'Du har hængt flest julekugler op på træet. Få 1 bonuspoint!', effectType: 'points', amount: 1 },
     { title: 'Rensdyrlift', text: 'Rudolf giver dig et lift hele vejen. Ryk 7 felter frem!', effectType: 'move', amount: 7 },
+    { title: 'Sokken med penge', text: 'Din bedste ven har lagt en sok med penge i din pakke. Ryk 4 felter frem. Skål for julen – med det, du har i glasset!', effectType: 'move', amount: 4 },
   ],
   snestorm: [
-    { title: 'Snebold', text: 'Du bliver ramt af en snebold midt på vejen. Ryk 3 felter tilbage.', effectType: 'move', amount: -3 },
+    { title: 'Snebold', text: 'En snebold rammer dig lige i næsen! Ryk 3 felter tilbage.', effectType: 'move', amount: -3 },
     { title: 'Sne i skoen', text: 'Kolde fødder giver minuspoint. Mist 2 point.', effectType: 'points', amount: -2 },
-    { title: 'Glemt gaverne', text: 'Gaverne er blevet glemt hjemme. Tilbage til start!', effectType: 'reset', amount: 0 },
-    { title: 'Snestorm', text: 'Hele slæden blæser væk. Ryk 5 felter tilbage.', effectType: 'move', amount: -5 },
-    { title: 'Glat is', text: 'Du glider på isen og må tilbage. Ryk 2 felter tilbage.', effectType: 'move', amount: -2 },
+    { title: 'Glemt gaverne', text: 'Gaverne er glemt hjemme i bilen. Tilbage til start!', effectType: 'reset', amount: 0 },
+    { title: 'Snemanden vælter', text: 'Snemanden vælter over din slæde. Ryk 5 felter tilbage – og tag en tår vand som trøst.', effectType: 'move', amount: -5 },
+    { title: 'Glat is', text: 'Du glider rundt på isen og må tilbage. Ryk 2 felter tilbage.', effectType: 'move', amount: -2 },
+    { title: 'Snapsen er væk', text: 'Snapsen er løbet tør. Tag en tår vand i stedet – eller mist 1 point.', effectType: 'points', amount: -1 },
   ],
 };
 

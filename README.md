@@ -193,3 +193,5 @@ Vælg **🎲 Brætspil-mode** i menuen, eller tilføj "🎲 Spil som brætspil" 
 - **Snestorm-felter ❄️:** Lander et hold her, trækkes et uheldskort. Kortet kan sende holdet tilbage, koste point eller sende det helt tilbage til start.
 - **Vinderen:** Den første i mål bliver vinder, når finalen kåres. Er ingen i mål, vinder det hold med flest point.
 - Kortenes navne og tekster ligger i `shared/board.ts`, så de let kan ændres.
+
+**Drik er altid valgfrit:** Kortene med "tag en tår" nævner også vand som et lige så godt valg. Kortenes tekster ligger i `shared/board.ts`.

@@ -385,3 +385,9 @@ describe('brætspil', () => {
     expect(g.state.board.pos.red ?? 0).toBe(0);
   });
 });
+
+describe('sangtekster', () => {
+  it('der er mindst 8 fortsæt-sangen-spørgsmål', () => {
+    expect(store.listQuestions('nostalgi').filter((q) => q.subtype === 'Sangtekst').length).toBeGreaterThanOrEqual(8);
+  });
+});

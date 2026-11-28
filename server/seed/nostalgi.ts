@@ -83,4 +83,13 @@ export const NOSTALGI = keep([
   q('mc', H, 'Hvad hed SEB\'s vindersang fra MGP 2006?', 'Tro på os to', { subtype: 'MGP', options: ['Tro på os to', 'Tro på dig selv', 'En for alle, alle for en', 'Til solen står op'] }),
   q('mc', H, 'Hvem vandt MGP 2015 med "Du du du"?', 'Flora Ofelia', { subtype: 'MGP', options: ['Flora Ofelia', 'Emma Pi', 'Amalie', 'Mille'] }),
   q('music', E, 'Hvad hedder MGP-sangen? (Musikspørgsmål)', 'Shake Shake Shake – Nicolai Kielstrup', { subtype: 'MGP', songId: 'shakeshake' }),
+  // Sangtekster (fortsæt linjen)
+  q('open', E, 'Fortsæt sangen: "Last Christmas, I gave you my ___"', 'heart (hjerte)', { subtype: 'Sangtekst' }),
+  q('open', E, 'Fortsæt sangen: "Dashing through the snow, in a one-horse open sleigh, o’er the ___"', 'fields we go', { subtype: 'Sangtekst' }),
+  q('open', M, 'Fortsæt sangen: "I don’t want a lot for Christmas, there is just one thing ___"', 'I need', { subtype: 'Sangtekst' }),
+  q('open', E, 'Fortsæt sangen: "Never gonna give you up, never gonna let you ___"', 'down', { subtype: 'Sangtekst' }),
+  q('open', E, 'Fortsæt sangen: "You can dance, you can jive, having the time of your ___"', 'life', { subtype: 'Sangtekst' }),
+  q('open', M, 'Fortsæt sangen: "Caught in a landslide, no escape from ___"', 'reality', { subtype: 'Sangtekst' }),
+  q('open', M, 'Fortsæt sangen: "Wake me up before you go-go, don’t leave me hanging on like a ___"', 'yo-yo', { subtype: 'Sangtekst' }),
+  q('open', M, 'Fortsæt sangen: "Today is gonna be the day that they’re gonna throw it back to ___"', 'you', { subtype: 'Sangtekst' }),
 ]);
