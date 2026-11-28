@@ -391,3 +391,14 @@ describe('sangtekster', () => {
     expect(store.listQuestions('nostalgi').filter((q) => q.subtype === 'Sangtekst').length).toBeGreaterThanOrEqual(8);
   });
 });
+
+describe('flere sange', () => {
+  it('nye ikke-julesange er i sangbiblioteket og ikke tagget jul', () => {
+    for (const id of ['allstar', 'billiejean', 'macarena']) {
+      const song = store.getSong(id)!;
+      expect(song, id).toBeTruthy();
+      expect(song.tags ?? []).not.toContain('jul');
+      expect(song.inMusicQuiz).toBe(true);
+    }
+  });
+});
