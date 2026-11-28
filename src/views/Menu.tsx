@@ -17,6 +17,7 @@ export default function Menu() {
     ['🎄', 'Start fuldt spil', 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', () => navigate('/setup?mode=full')],
     ['🎯', 'Vælg enkelte runder', 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', () => navigate('/setup?mode=free')],
     ['🎲', 'Brætspil-mode', 'Hver point giver skridt på brættet – chance- og uheldskort undervejs.', () => navigate('/setup?mode=free&board=1')],
+    ['🎧', 'Musik-quiz-spil', 'Et helt spil med musik: musikquiz, Før eller efter og musik-jeopardy.', () => navigate('/setup?mode=full&preset=musik')],
     ['🎹', 'Musik-jeopardy', 'Vælg kategori og antal sekunder – så spiller sangen.', () => navigate('/setup?mode=free&round=musikjeopardy')],
     ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],

@@ -24,6 +24,8 @@ interface TeamDraft {
 export default function Setup() {
   const mode = new URLSearchParams(location.search).get('mode') === 'free' ? 'free' : 'full';
   const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
+  const musicPreset = new URLSearchParams(location.search).get('preset') === 'musik';
+  const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'musikjeopardy'];
   const { view, send } = useGame('qm');
   const [teams, setTeams] = useState<TeamDraft[]>([]);
   const [plan, setPlan] = useState<PlanItem[]>([]);
@@ -42,11 +44,12 @@ export default function Setup() {
     const prev = view.state.teamIds?.length ? view.state.teamIds : ALL_TEAM_IDS.slice(0, 2);
     setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
-    const order = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
+    const base = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
+    const order = musicPreset ? [...MUSIC_PRESET, ...base.filter((c) => !MUSIC_PRESET.includes(c))] : base;
     setPlan(order.map((id) => ({
       categoryId: id,
       count: scaledCount(s.categories[id]?.count ?? 8, prev.length),
-      on: mode === 'full' || id === preset,
+      on: musicPreset ? MUSIC_PRESET.includes(id) : mode === 'full' || id === preset,
       custom: false,
       songCats: id === 'musik' ? ['alle'] : [],
     })));
@@ -90,7 +93,7 @@ export default function Setup() {
     <div className="page">
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
-        <h1>{mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
+        <h1>{musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
         <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 
