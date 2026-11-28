@@ -183,3 +183,13 @@ npm run build
 ```
 
 Konfiguration: kopiér `.env.example` til `.env` (PORT, SPOTIFY_CLIENT_ID, DB_PATH).
+
+## Brætspil-mode
+
+Vælg **🎲 Brætspil-mode** i menuen, eller tilføj "🎲 Spil som brætspil" i opsætningen. Så er point ikke længere det eneste, der tæller: **hver point giver skridt på brættet** (standard 3 skridt pr. point, kan ændres under Indstillinger). Alle spørgsmål, kategorier og svarformer virker som før.
+
+- **Brættet:** 40 felter (kan ændres). 🏠 er start, 🏁 er mål. Brikkerne går felt for felt på TV'et.
+- **Gavefelter 🎁 (julegave):** Lander et hold her, trækkes et tilfældigt kort. Kortet kan give ekstra felter eller bonuspoint.
+- **Snestorm-felter ❄️:** Lander et hold her, trækkes et uheldskort. Kortet kan sende holdet tilbage, koste point eller sende det helt tilbage til start.
+- **Vinderen:** Den første i mål bliver vinder, når finalen kåres. Er ingen i mål, vinder det hold med flest point.
+- Kortenes navne og tekster ligger i `shared/board.ts`, så de let kan ændres.

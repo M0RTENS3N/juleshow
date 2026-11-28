@@ -5,6 +5,8 @@ import { ALL_TEAM_IDS, TEAM_IDS } from '../shared/types';
 import { CATEGORIES, categoryById, FULL_GAME_ORDER } from '../shared/categories';
 import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
+import { squareType, CARD_DECK } from '../shared/board';
+import type { CardKind } from '../shared/types';
 import { loadSettings, saveSettings } from './settings';
 
 const DIFF_ORDER: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
@@ -35,6 +37,7 @@ export function initialState(settings?: Settings): GameState {
     usedQuestionIds: [],
     log: [],
     winner: null,
+    board: { enabled: false, size: 40, pos: {}, card: null, finished: null },
     fx: { seq: 0, type: null, team: null },
     updatedAt: Date.now(),
   };
@@ -56,6 +59,8 @@ export interface NewGameOptions {
   /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
   teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
   plan?: { categoryId: CategoryId; count?: number; songCats?: string[] }[];
+  /** Spil som brætspil: point omsættes til skridt */
+  board?: boolean;
   difficulty?: Settings['difficulty'];
 }
 
@@ -75,6 +80,7 @@ export class GameEngine {
     // Ældre gemte spil havde kun rød/blå og intet teamIds-felt
     if (!this.state.teamIds?.length) this.state.teamIds = ALL_TEAM_IDS.filter((t) => this.state.teams[t]);
     if (this.state.jeopardy === undefined) this.state.jeopardy = null;
+    if (!this.state.board) this.state.board = initialState(this.settings).board;
     if (this.state.timer.running) this.scheduleTimer();
   }
 
@@ -234,6 +240,30 @@ export class GameEngine {
     this.stopTimer();
   }
 
+  // ---------- Brætspil ----------
+
+  /** Flyt et hold på brættet. Lander holdet på et kortfelt, trækkes der et kort. */
+  private boardMove(team: TeamId, steps: number, allowCard = true) {
+    const b = this.state.board;
+    if (!b.enabled || !steps) return;
+    const from = b.pos[team] ?? 0;
+    const to = Math.max(0, Math.min(b.size - 1, from + steps));
+    b.pos[team] = to;
+    if (to === b.size - 1 && !b.finished) b.finished = team;
+    const t = squareType(to, b.size);
+    if (allowCard && steps > 0 && (t === 'gave' || t === 'snestorm')) this.drawCard(team, t);
+  }
+
+  private drawCard(team: TeamId, kind: CardKind) {
+    const deck = CARD_DECK[kind];
+    const card = deck[Math.floor(Math.random() * deck.length)];
+    const b = this.state.board;
+    b.card = { ...card, kind, seq: (b.card?.seq ?? 0) + 1, team };
+    if (card.effectType === 'move') this.boardMove(team, card.amount, false);
+    else if (card.effectType === 'points') this.addScore(team, card.amount, 'Kort: ' + card.title);
+    else this.boardMove(team, -(this.state.board.pos[team] ?? 0), false);
+  }
+
   // ---------- Hjælpere ----------
 
   /** Når svaret afsløres, afspilles spørgsmålets klip på TV'et (sange afspilles af quizmaster-klienten) */
@@ -352,7 +382,8 @@ export class GameEngine {
   }
 
   private finish() {
-    const top = this.leaders();
+    // Brætspil: den første i mål vinder
+    const top = this.state.board.finished ? [this.state.board.finished] : this.leaders();
     this.state.winner = top.length === 1 ? top[0] : 'tie';
     this.state.phase = 'final';
     this.fx('roundend');
@@ -403,6 +434,11 @@ export class GameEngine {
       : opts.mode === 'full'
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
         : [];
+    this.state.board.enabled = !!opts.board;
+    this.state.board.size = s.boardSize ?? 40;
+    this.state.board.pos = Object.fromEntries(this.state.teamIds.map((t) => [t, 0]));
+    this.state.board.card = null;
+    this.state.board.finished = null;
     for (const p of plan) this.state.rounds.push(this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats));
     if (opts.mode === 'full') this.state.phase = 'intro';
     else if (this.state.rounds.length) this.gotoRound(0);
@@ -583,6 +619,7 @@ export class GameEngine {
         if (!st.teams[team]) return false;
         const pts = p.points ?? this.pointsFor(q);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
+        this.boardMove(team, pts * this.settings.boardStepsPerPoint);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
         if (!st.current.revealed) this.playClipOnReveal(q);
         st.current.revealed = true;

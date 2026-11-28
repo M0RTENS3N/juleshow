@@ -8,6 +8,7 @@ import { roundIntro } from '../../shared/scripts';
 import { songCatNames } from '../../shared/music';
 import { ClipPlayer, isClip } from '../components/Clip';
 import { SoloBadge } from '../components/SoloBadge';
+import { BoardCardPop, BoardFull, BoardStrip } from '../components/Board';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -72,10 +73,12 @@ export default function TV() {
         <Stage view={view} offset={clockOffset} />
       </main>
 
+      {st.board?.enabled && ['roundIntro', 'question', 'suddenDeath'].includes(st.phase) && <BoardStrip view={view} />}
       {showScores && <Scoreboard view={view} />}
       {st.phase === 'question' && st.current.solo && s.soloEnabled !== false && view.question && !view.question.concealed && (
         <SoloBadge key={`${st.current.questionId}-${st.current.solo.x}-${st.current.solo.y}`} seed={st.current.solo} />
       )}
+      {st.board?.enabled && <BoardCardPop card={st.board.card} teamName={(t) => view.state.teams[t].name} />}
       <BuzzOverlay view={view} />
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}
       {st.paused && <div className="overlay pause"><h1>PAUSE</h1><p>Vi er straks tilbage ☕</p></div>}
@@ -148,7 +151,7 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
       );
     case 'roundSummary':
     case 'lobby':
-      return <Summary view={view} />;
+      return st.board?.enabled ? <BoardFull view={view} /> : <Summary view={view} />;
     case 'final':
       return <Final view={view} />;
     case 'winner':

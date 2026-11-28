@@ -359,3 +359,29 @@ describe('musikspørgsmål på TV', () => {
     expect(tv.song).toBeUndefined();
   });
 });
+
+describe('brætspil', () => {
+  it('point giver skridt og trækker kort på et gavefelt', () => {
+    g.dispatch('game:new', { mode: 'free', board: true, teams: [{}, {}], plan: [{ categoryId: 'jul', count: 2 }] });
+    g.dispatch('flow:next');
+    g.state.board.pos.red = 1;
+    g.dispatch('q:correct', { team: 'red', points: 1 });
+    expect(g.state.board.card?.kind).toBe('gave');
+  });
+  it('først i mål vinder finalen', () => {
+    g.dispatch('game:new', { mode: 'free', board: true, teams: [{}, {}], plan: [{ categoryId: 'jul', count: 2 }] });
+    g.dispatch('flow:next');
+    g.state.board.pos.blue = 36;
+    g.dispatch('q:correct', { team: 'blue', points: 1 });
+    expect(g.state.board.finished).toBe('blue');
+    g.dispatch('flow:final');
+    expect(g.state.winner).toBe('blue');
+  });
+  it('uden brætspil flyttes ingen brikker', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jul', count: 2 }] });
+    g.dispatch('flow:next');
+    g.dispatch('q:correct', { team: 'red', points: 2 });
+    expect(g.state.board.enabled).toBe(false);
+    expect(g.state.board.pos.red ?? 0).toBe(0);
+  });
+});

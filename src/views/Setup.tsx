@@ -30,6 +30,7 @@ export default function Setup() {
   const [difficulty, setDifficulty] = useState<Settings['difficulty']>('mixed');
   const [stats, setStats] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [board, setBoard] = useState(new URLSearchParams(location.search).get('board') === '1');
 
   useEffect(() => {
     api('/api/categories/stats').then(setStats);
@@ -75,6 +76,7 @@ export default function Setup() {
     setBusy(true);
     const ok = await send('game:new', {
       mode,
+      board,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       plan: chosen.map(({ categoryId, count, songCats }) => ({ categoryId, count, songCats })),
@@ -89,6 +91,7 @@ export default function Setup() {
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
         <h1>{mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
+        <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 
       <section className="panel">

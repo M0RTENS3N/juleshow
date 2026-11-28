@@ -197,6 +197,22 @@ export interface JeopardyState {
   active: { col: number; row: number } | null;
 }
 
+export type CardKind = 'gave' | 'snestorm';
+export interface CardDef {
+  title: string;
+  text: string;
+  effectType: 'move' | 'points' | 'reset';
+  amount: number;
+}
+/** Brætspil: holdenes felter og det sidst trukne kort */
+export interface BoardState {
+  enabled: boolean;
+  size: number;
+  pos: Partial<Record<TeamId, number>>;
+  card: (CardDef & { kind: CardKind; seq: number; team: TeamId }) | null;
+  finished: TeamId | null;
+}
+
 export interface GameState {
   gameId: string | null;
   phase: Phase;
@@ -215,6 +231,7 @@ export interface GameState {
   clip: ClipState;
   challenge: ChallengeState;
   jeopardy: JeopardyState | null;
+  board: BoardState;
   usedQuestionIds: string[];
   log: ScoreEvent[];
   winner: TeamId | 'tie' | null;
@@ -251,6 +268,9 @@ export interface Settings {
   autoShowQuestion: boolean;
   /** Afspil sangen/klippet, når svaret afsløres */
   playOnReveal: boolean;
+  /** Brætspil: antal felter og skridt pr. point */
+  boardSize: number;
+  boardStepsPerPoint: number;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
   playedHistory: string[];

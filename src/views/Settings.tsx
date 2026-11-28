@@ -89,6 +89,8 @@ function GameSettings({ s, save }: P) {
           <label className="check"><input type="checkbox" checked={s.playOnReveal ?? true} onChange={(e) => save({ playOnReveal: e.target.checked })} /> Afspil sangen / klippet, når svaret afsløres</label>
           <label className="check"><input type="checkbox" checked={s.autoShowQuestion} onChange={(e) => save({ autoShowQuestion: e.target.checked })} /> Vis spørgsmål på TV med det samme (ellers læser quizmaster op og trykker "Vis spørgsmål")</label>
           <label className="check"><input type="checkbox" checked={s.soloEnabled !== false} onChange={(e) => save({ soloEnabled: e.target.checked })} /> SOLO-spørgsmål i Reaktionskampen</label>
+          <label>Brætspil: felter på brættet<input type="number" min={10} max={100} defaultValue={s.boardSize ?? 40} onBlur={(e) => save({ boardSize: Math.max(10, +e.target.value) })} /></label>
+          <label>Brætspil: skridt pr. point<input type="number" min={1} max={10} defaultValue={s.boardStepsPerPoint ?? 3} onBlur={(e) => save({ boardStepsPerPoint: Math.max(1, +e.target.value) })} /></label>
           <label>Reaktionskamp: chance for SOLO-spørgsmål (%)<input type="number" min={0} max={100} defaultValue={Math.round((s.soloChance ?? 0.35) * 100)} onBlur={(e) => save({ soloChance: Math.max(0, Math.min(100, +e.target.value)) / 100 })} /></label>
           <label>Bonuspoint (knappen ⭐)<input type="number" defaultValue={s.bonusPoints} onBlur={(e) => save({ bonusPoints: +e.target.value })} /></label>
           <label>Musikquiz: klip-længder (sek)<input defaultValue={nums(s.musicSnippets)} onBlur={(e) => save({ musicSnippets: parseNums(e.target.value) })} /></label>

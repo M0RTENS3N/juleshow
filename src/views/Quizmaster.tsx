@@ -7,6 +7,7 @@ import { useSfx } from '../lib/sfx';
 import { useMusic } from '../lib/music';
 import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
+import { BoardPanel } from '../components/Board';
 import { songCatNames } from '../../shared/music';
 import { SongCatPicker } from '../components/SongCatPicker';
 import { clipLabel, isClip, youtubeId } from '../components/Clip';
@@ -92,6 +93,7 @@ export default function Quizmaster() {
 
         <aside className="qm-right">
           <BuzzerPanel view={view} send={send} />
+          {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
           <ChallengePanel view={view} send={send} />

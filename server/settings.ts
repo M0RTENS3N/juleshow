@@ -22,6 +22,8 @@ export function defaultSettings(): Settings {
     soloEnabled: true,
     autoShowQuestion: false,
     playOnReveal: true,
+    boardSize: 40,
+    boardStepsPerPoint: 3,
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
     playedHistory: [],

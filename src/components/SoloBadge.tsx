@@ -20,7 +20,7 @@ export function SoloBadge({ seed }: { seed: { x: number; y: number } }) {
       const gap = H * 0.015;
       const rect = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
       // Alt med tekst, skiltet ikke må dække
-      const blockers = ['.tv-top', '.qcard', '.scoreboard', '.turn-banner', '.jeo-active', '.buzz-banner', '.sound-hint']
+      const blockers = ['.tv-top', '.qcard', '.scoreboard', '.turn-banner', '.jeo-active', '.buzz-banner', '.sound-hint', '.board-strip']
         .flatMap((sel) => Array.from(document.querySelectorAll(sel)).map((n) => n.getBoundingClientRect()))
         .filter((r) => r.width > 0 && r.height > 0);
       const header = rect('.tv-top');
