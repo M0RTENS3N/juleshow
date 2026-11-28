@@ -21,6 +21,7 @@ export type CategoryId =
   | 'umulige'
   | 'julekalender'
   | 'musikjeopardy'
+  | 'aar2026'
   | 'udfordring';
 
 export type QType = 'open' | 'mc' | 'truefalse' | 'music' | 'beforeafter' | 'clues' | 'buzzer' | 'challenge';
@@ -189,6 +190,10 @@ export interface JeopardyCell {
   seconds: number;
   points: number;
   songId: string | null;
+  /** Spørgsmålsfelter (2026-jeopardy) */
+  questionId?: string | null;
+  /** Teksten på feltet, fx "?" */
+  label?: string;
   used: boolean;
 }
 

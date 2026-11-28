@@ -402,3 +402,17 @@ describe('flere sange', () => {
     }
   });
 });
+
+describe('2026-jeopardy', () => {
+  it('bygger kolonner med spørgsmål og giver feltets point', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'aar2026' }] });
+    g.dispatch('flow:next');
+    const jeo = g.state.jeopardy!;
+    expect(jeo.columns.length).toBe(5);
+    const cell = jeo.columns[0].cells[0];
+    expect(cell.questionId).toBeTruthy();
+    expect(g.dispatch('jeo:pick', { col: 0, row: 0 })).toBe(true);
+    expect(g.currentQuestion!.id).toBe(cell.questionId);
+    expect(g.pointsFor(g.currentQuestion)).toBe(cell.points);
+  });
+});

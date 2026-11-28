@@ -143,6 +143,10 @@ Der kommer spørgsmål om titler, kanaler og årstal – og måske lidt musik og
 
 ${how} ${pts} Lad os se, hvem der har fulgt bedst med!`;
       break;
+    case 'aar2026': {
+      script = 'Velkommen til 2026-jeopardy! Vi kigger tilbage på året, der lige er gået, og det handler om alt fra dansk politik og Eurovision til sport, film og gaming.' + '\n\n' + how + ' ' + pts + ' Vælg et felt på tavlen – jo højere point, jo sværere spørgsmål. Holdene skiftes til at vælge felt.';
+      break;
+    }
     case 'musikjeopardy': {
       const pairs = s.musicSnippets.map((sec, i) => `${sec === 1 ? 'ét sekund' : `${sec} sekunder`} giver ${pl(s.musicPoints[i] ?? 1)}`);
       script = `Velkommen til musik-jeopardy!

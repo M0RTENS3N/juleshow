@@ -114,7 +114,7 @@ function FlowButton({ view, send }: { view: ClientView; send: Send }) {
     case 'intro': label = 'Start runde 1 ▶'; break;
     case 'roundIntro': label = 'Start runden – første spørgsmål ▶'; break;
     case 'question':
-      if (round?.categoryId === 'musikjeopardy') label = st.jeopardy?.active ? '↩ Tilbage til tavlen' : 'Afslut jeopardy-runden ▶';
+      if (round?.categoryId === 'musikjeopardy' || round?.categoryId === 'aar2026') label = st.jeopardy?.active ? '↩ Tilbage til tavlen' : 'Afslut jeopardy-runden ▶';
       else label = last ? 'Afslut runden ▶' : 'Næste spørgsmål ▶';
       break;
     case 'roundSummary': label = lastRound ? (st.mode === 'full' ? 'Til finalen ▶' : 'Tilbage til lobby ▶') : `Runde ${st.roundIndex + 2} ▶`; break;
@@ -138,7 +138,7 @@ function RoundList({ view, send }: { view: ClientView; send: Send }) {
           return (
             <li key={i} className={`${active ? 'active' : ''} ${i < st.roundIndex ? 'done' : ''}`}>
               <button onClick={() => confirm(`Gå til runde ${i + 1}: ${c?.name}?`) && send('round:goto', { index: i })}>
-                <span>{c?.icon}</span> {c?.name} <small>{r.categoryId === 'musikjeopardy' ? 'tavle' : `${r.questionIds.length} sp.`}</small>
+                <span>{c?.icon}</span> {c?.name} <small>{['musikjeopardy', 'aar2026'].includes(r.categoryId) ? 'tavle' : `${r.questionIds.length} sp.`}</small>
                 {r.songCats?.length ? <div className="round-songcats">{songCatNames(r.songCats)}</div> : null}
               </button>
               {active && st.phase === 'question' && (
@@ -180,7 +180,7 @@ function AddRound({ view, send }: { view: ClientView; send: Send }) {
       <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}>
         {view.categories.filter((c) => c.id !== 'udfordring').map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
       </select>
-      {cat !== 'musikjeopardy' && <input type="number" min={1} max={60} value={count} onChange={(e) => setCount(+e.target.value)} />}
+      {!['musikjeopardy', 'aar2026'].includes(cat) && <input type="number" min={1} max={60} value={count} onChange={(e) => setCount(+e.target.value)} />}
       {isMusic && <SongCatPicker jeopardy={cat === 'musikjeopardy'} value={songCats} onChange={setSongCats} />}
       <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined })}>+ Tilføj</button>
       <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined, start: true })}>Start nu</button>
@@ -193,7 +193,7 @@ type MusicApi = ReturnType<typeof useMusic>;
 function CenterPanel({ view, send, music }: { view: ClientView; send: Send; music: MusicApi }) {
   const st = view.state;
   const q = view.question;
-  if (st.phase === 'question' && st.rounds[st.roundIndex]?.categoryId === 'musikjeopardy') return <JeopardyControl view={view} send={send} music={music} />;
+  if (st.phase === 'question' && ['musikjeopardy', 'aar2026'].includes(st.rounds[st.roundIndex]?.categoryId ?? '')) return <JeopardyControl view={view} send={send} music={music} />;
   if (st.phase === 'question' || st.phase === 'suddenDeath') {
     if (!q) return <div className="panel"><p>Ingen spørgsmål i denne runde. <button className="btn sm" onClick={() => send('q:skip')}>Hent et spørgsmål</button></p></div>;
     return <QuestionControl view={view} send={send} q={q} music={music} />;
@@ -238,8 +238,8 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
   return (
     <>
       <div className="panel">
-        <h3>🎹 Musik-jeopardy {active ? '' : '– vælg et felt'}</h3>
-        <p className="muted small">Holdet vælger kategori og antal sekunder. Klik på feltet – sangen spilles automatisk i så mange sekunder.</p>
+        <h3>🎹 Jeopardy {active ? '' : '– vælg et felt'}</h3>
+        <p className="muted small">Klik på et felt. Sangfelter spiller sangen i det valgte antal sekunder; spørgsmålsfelter viser spørgsmålet.</p>
         <div className="jeo-qm" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
           {jeo.columns.map((c) => <div key={c.name} className="jeo-qm-head">{c.name}</div>)}
           {Array.from({ length: rows }, (_, r) =>
@@ -247,8 +247,8 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
               const x = c.cells[r];
               const isActive = active?.col === ci && active?.row === r;
               return (
-                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''}`} disabled={x.used || !x.songId} onClick={() => send('jeo:pick', { col: ci, row: r })}>
-                  {x.used ? '✓' : <>{x.seconds} sek<small>{x.points}p</small></>}
+                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''}`} disabled={x.used || (!x.songId && !x.questionId)} onClick={() => send('jeo:pick', { col: ci, row: r })}>
+                  {x.used ? '✓' : <>{x.label ?? (x.seconds + ' sek')}<small>{x.points}p</small></>}
                 </button>
               );
             }),

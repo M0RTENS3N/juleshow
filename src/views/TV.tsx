@@ -64,7 +64,7 @@ export default function TV() {
             <b>{cat.icon} {cat.name}</b>
           </div>
         )}
-        {st.phase === 'question' && round && round.categoryId !== 'musikjeopardy' && (
+        {st.phase === 'question' && round && !['musikjeopardy', 'aar2026'].includes(round.categoryId) && (
           <div className="tv-qcount">Spørgsmål {st.questionIndex + 1} / {round.questionIds.length}</div>
         )}
       </header>
@@ -142,7 +142,7 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
       return (
         <>
           {st.phase === 'suddenDeath' && <div className="sd-banner">⚡ SUDDEN DEATH ⚡ Første rigtige svar vinder!</div>}
-          {round?.categoryId === 'musikjeopardy' && st.phase === 'question' && !st.jeopardy?.active ? (
+          {['musikjeopardy', 'aar2026'].includes(round?.categoryId ?? '') && st.phase === 'question' && !st.jeopardy?.active ? (
             <JeopardyBoard view={view} />
           ) : view.question ? (
             <QuestionCard view={view} q={view.question} offset={offset} />
@@ -216,7 +216,7 @@ function JeopardyBoard({ view }: { view: ClientView }) {
             <div key={ci + '-' + r} className={`jeo-cell ${cell.used ? 'used' : ''}`} style={{ animationDelay: 0.3 + (r * jeo.columns.length + ci) * 0.03 + 's' }}>
               {!cell.used && (
                 <>
-                  <b>{cell.seconds} sek</b>
+                  <b>{cell.label ?? (cell.seconds + ' sek')}</b>
                   <small>{cell.points} point</small>
                 </>
               )}
@@ -259,7 +259,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
 
   return (
     <div className={`qcard type-${q.type} ${revealed ? 'revealed' : ''}`}>
-      {jeo && jeoCell && <div className="jeo-active">🎹 {jeo.name} · {jeoCell.seconds} sek · {jeoCell.points} point</div>}
+      {jeo && jeoCell && <div className="jeo-active">🎹 {jeo.name} · {jeoCell.label ?? (jeoCell.seconds + ' sek')} · {jeoCell.points} point</div>}
       <div className="qmeta">
         <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {q.subtype ?? cat?.short}</span>
         <span className={`diff ${q.difficulty}`}>{q.difficulty === 'easy' ? '●○○' : q.difficulty === 'medium' ? '●●○' : '●●●'}</span>

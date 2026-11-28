@@ -141,6 +141,7 @@ export class GameEngine {
 
   private buildRound(categoryId: CategoryId, count?: number, difficulty?: Settings['difficulty'], songCats?: string[]): RoundPlan {
     const cats = categoryId === 'musik' || categoryId === 'musikjeopardy' ? songCats?.filter(Boolean) : undefined;
+    if (categoryId === 'aar2026') return { categoryId, questionIds: [] }; // tavlen bygges, når runden starter
     if (categoryId === 'musikjeopardy') return { categoryId, questionIds: [], songCats: cats }; // tavlen bygges, når runden starter
     const s = this.settings;
     const n = count ?? s.categories[categoryId]?.count ?? categoryById(categoryId)?.count ?? 8;
@@ -156,7 +157,8 @@ export class GameEngine {
   }
 
   get isJeopardyRound() {
-    return this.currentRound?.categoryId === 'musikjeopardy' && this.state.phase === 'question';
+    const jc = this.currentRound?.categoryId;
+    return (jc === 'musikjeopardy' || jc === 'aar2026') && this.state.phase === 'question';
   }
 
   categorySeconds(cat?: CategoryId): number {
@@ -224,6 +226,26 @@ export class GameEngine {
         }),
       });
     }
+    return { columns, active: null };
+  }
+
+  /** 2026-jeopardy: spørgsmål grupperet på underkategori – point er felterne */
+  private buildQuestionJeopardy(): JeopardyState {
+    const used = new Set(this.state.usedQuestionIds);
+    const groups = new Map<string, Question[]>();
+    for (const q of this.store.listQuestions('aar2026')) {
+      if (used.has(q.id)) continue;
+      const key = q.subtype ?? 'Andet';
+      groups.set(key, [...(groups.get(key) ?? []), q]);
+    }
+    const columns: JeopardyState['columns'] = [...groups.entries()].slice(0, 5).map(([name, qs]) => ({
+      name,
+      cells: qs.sort((a, b) => (a.points ?? 0) - (b.points ?? 0)).slice(0, 5)
+        .map((q) => ({ seconds: 0, points: q.points ?? 100, songId: null, questionId: q.id, label: '?', used: false })),
+    }));
+    // Alle kolonner får lige mange felter (tomme felter er markeret som brugt)
+    const rows = Math.max(0, ...columns.map((c) => c.cells.length));
+    for (const c of columns) while (c.cells.length < rows) c.cells.push({ seconds: 0, points: 0, songId: null, questionId: null, label: '', used: true });
     return { columns, active: null };
   }
 
@@ -352,7 +374,8 @@ export class GameEngine {
     st.questionIndex = 0;
     st.phase = 'roundIntro';
     st.current = emptyCurrent();
-    st.jeopardy = this.currentRound?.categoryId === 'musikjeopardy' ? this.buildJeopardy() : null;
+    const jc = this.currentRound?.categoryId;
+    st.jeopardy = jc === 'musikjeopardy' ? this.buildJeopardy() : jc === 'aar2026' ? this.buildQuestionJeopardy() : null;
     this.resetBuzzer();
     this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
     this.fx('start');
@@ -362,7 +385,7 @@ export class GameEngine {
     const round = this.currentRound;
     if (!round) return;
     this.state.phase = 'question';
-    if (round.categoryId === 'musikjeopardy') {
+    if (round.categoryId === 'musikjeopardy' || round.categoryId === 'aar2026') {
       // Jeopardy: tavlen vises – quizmaster vælger felt
       this.state.questionIndex = 0;
       this.jeopardyBack();
@@ -468,7 +491,7 @@ export class GameEngine {
         else if (st.phase === 'roundIntro') this.gotoQuestion(0);
         else if (st.phase === 'question') {
           const round = this.currentRound;
-          if (round?.categoryId === 'musikjeopardy') {
+          if (round?.categoryId === 'musikjeopardy' || round?.categoryId === 'aar2026') {
             if (st.jeopardy?.active) this.jeopardyBack();
             else this.endRound();
           } else if (round && st.questionIndex < round.questionIds.length - 1) this.gotoQuestion(st.questionIndex + 1);
@@ -526,10 +549,10 @@ export class GameEngine {
       case 'jeo:pick': {
         const jeo = st.jeopardy;
         const cell = jeo?.columns[p.col]?.cells[p.row];
-        if (!jeo || !cell || cell.used || !cell.songId || !this.isJeopardyRound) return false;
+        if (!jeo || !cell || cell.used || (!cell.songId && !cell.questionId) || !this.isJeopardyRound) return false;
         if (jeo.active) this.jeopardyBack();
         jeo.active = { col: p.col, row: p.row };
-        this.loadQuestion('song:' + cell.songId);
+        this.loadQuestion(cell.questionId ?? 'song:' + (cell.songId ?? ''));
         st.current.shown = true;
         break;
       }
@@ -549,6 +572,7 @@ export class GameEngine {
         break;
       case 'q:skip': {
         const jeo = st.jeopardy;
+        if (jeo?.active && this.isJeopardyRound && this.currentRound?.categoryId === 'aar2026') return false;
         if (jeo?.active && this.isJeopardyRound) {
           // Jeopardy: find en anden sang til samme felt
           const colName = jeo.columns[jeo.active.col].name;
@@ -808,7 +832,7 @@ export class GameEngine {
     const settings = this.settings;
     // TV må ikke kende sangene bag jeopardy-felterne
     const state = role === 'tv' && st.jeopardy
-      ? { ...st, jeopardy: { ...st.jeopardy, columns: st.jeopardy.columns.map((c) => ({ ...c, cells: c.cells.map((x) => ({ ...x, songId: x.songId ? 'skjult' : null })) })) } }
+      ? { ...st, jeopardy: { ...st.jeopardy, columns: st.jeopardy.columns.map((c) => ({ ...c, cells: c.cells.map((x) => ({ ...x, songId: x.songId ? 'skjult' : null, questionId: x.questionId ? 'skjult' : null })) })) } }
       : st;
     return {
       role,
