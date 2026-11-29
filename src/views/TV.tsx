@@ -263,7 +263,8 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
 
   return (
     <div className={`qcard type-${q.type} ${revealed ? 'revealed' : ''}`}>
-      {jeo && jeoCell && <div className="jeo-active">🎹 {jeo.name} · {jeoCell.label ?? (jeoCell.seconds + ' sek')} · {jeoCell.points} point</div>}
+      {st.current.wrong.length > 0 && <div className="wrong-banner">❌ Forkert: {st.current.wrong.map((t) => st.teams[t].name).join(', ')}</div>}
+      {jeo && jeoCell && <div className="jeo-active">🎹 {jeo.name} · {jeoCell.label ?? (jeoCell.seconds + ' sek')} · {jeoCell.points} point · 🎯 Tur: {view.state.teams[jeoTurnTeam(view.state)].name}</div>}
       <div className="qmeta">
         <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {q.subtype ?? cat?.short}</span>
         <span className={`diff ${q.difficulty}`}>{q.difficulty === 'easy' ? '●○○' : q.difficulty === 'medium' ? '●●○' : '●●●'}</span>

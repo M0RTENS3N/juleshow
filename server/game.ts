@@ -7,6 +7,7 @@ import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
 import type { CardKind } from '../shared/types';
+import { jeoTurnTeam } from '../shared/types';
 import { loadSettings, saveSettings } from './settings';
 
 const DIFF_ORDER: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
@@ -643,6 +644,8 @@ export class GameEngine {
       case 'q:correct': {
         const team = p.team as TeamId;
         if (!st.teams[team]) return false;
+        // Jeopardy: kun holdet med tur kan få point
+        if (st.jeopardy?.active && this.isJeopardyRound && team !== jeoTurnTeam(st)) return false;
         const pts = p.points ?? this.pointsFor(q);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
@@ -657,11 +660,19 @@ export class GameEngine {
         break;
       }
       case 'q:wrong': {
-        const team = (p.team ?? st.buzzer.winner) as TeamId | null;
+        const jeoOn = !!st.jeopardy?.active && this.isJeopardyRound;
+        // Jeopardy: forkert svar gælder holdet med tur
+        const team = (jeoOn ? jeoTurnTeam(st) : (p.team ?? st.buzzer.winner)) as TeamId | null;
         if (team && !st.current.wrong.includes(team)) st.current.wrong.push(team);
         if (team && p.penalty) this.addScore(team, -Math.abs(p.penalty), 'Forkert svar (minuspoint)');
         // Jeopardy: forkert svar trækker feltets point fra
         if (team && st.jeopardy?.active && this.isJeopardyRound) this.addScore(team, -this.pointsFor(q), 'Jeopardy: forkert svar');
+        // Svaret vises på TV'et med det samme
+        if (jeoOn) {
+          st.current.revealed = true;
+          st.current.shown = true;
+          this.pauseTimer();
+        }
         if (team && st.buzzer.winner === team) {
           st.buzzer.lockedOut = [...new Set([...st.buzzer.lockedOut, team])];
           const remaining = this.teamIds.filter((t) => !st.buzzer.lockedOut.includes(t));

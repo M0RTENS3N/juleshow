@@ -304,8 +304,9 @@ describe('musik-jeopardy', () => {
     expect(g.currentQuestion!.type).toBe('music');
     // TV må ikke kende sangen bag felterne
     expect(g.view('tv').state.jeopardy!.columns[0].cells[1].songId).toBe('skjult');
-    g.dispatch('q:correct', { team: 'blue' });
-    expect(g.state.teams.blue.score).toBe(4);
+    const turn = g.state.teamIds[0];
+    g.dispatch('q:correct', { team: turn });
+    expect(g.state.teams[turn].score).toBe(4);
     g.dispatch('jeo:back');
     expect(g.state.jeopardy!.columns[0].cells[row].used).toBe(true);
     expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(false);
@@ -434,5 +435,18 @@ describe('jeopardy med tur og minuspoint', () => {
     expect(g.state.teams.red.score).toBe(-pts);
     g.dispatch('jeo:back');
     expect(g.state.jeopardy!.turn).toBe(1);
+  });
+});
+
+describe('jeopardy: tur og forkert svar', () => {
+  it('kun holdet med tur kan få point, og forkert svar vises', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
+    g.dispatch('flow:next');
+    g.dispatch('jeo:pick', { col: 0, row: 0 });
+    const turn = g.state.teamIds[0];
+    const other = g.state.teamIds[1];
+    expect(g.dispatch('q:correct', { team: other })).toBe(false);
+    g.dispatch('q:wrong', { team: turn });
+    expect(g.state.current.revealed).toBe(true);
   });
 });

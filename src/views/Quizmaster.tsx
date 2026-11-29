@@ -280,6 +280,9 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
   const mode = st.phase === 'suddenDeath' ? 'buzz' : s.categories[roundCat]?.mode ?? 'buzz';
   const isBuzzer = mode === 'buzz' || cat?.scoring === 'buzzer' || st.phase === 'suddenDeath';
   const turn = mode === 'alternate' ? turnTeam(st) : null;
+  // Jeopardy: kun holdet med tur kan få point
+  const jeoOn = !!st.jeopardy?.active && isJeopardyCat(st.rounds[st.roundIndex]?.categoryId);
+  const awardTeams = jeoOn ? [jeoTurnTeam(st)] : st.teamIds;
   const jeoCell = st.jeopardy?.active ? st.jeopardy.columns[st.jeopardy.active.col]?.cells[st.jeopardy.active.row] : null;
   const pts = (() => {
     if (jeoCell) return jeoCell.points;
@@ -393,14 +396,14 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
               : `Venter på buzzer… (tast ${st.teamIds.map((t) => TEAM_KEYS[t]).join(' / ')})`}
           </p>
         )}
-        {isBuzzer && st.buzzer.winner && (
+        {isBuzzer && st.buzzer.winner && !jeoOn && (
           <div className="row">
             <button className="btn correct big" onClick={() => send('q:correct', { team: st.buzzer.winner })}>✔ Rigtigt (+{pts})</button>
             <button className="btn wrong big" onClick={() => send('q:wrong')}>✘ Forkert → {st.teamIds.length - st.buzzer.lockedOut.length <= 1 ? 'ingen flere hold' : st.teamIds.length === 2 ? 'andet hold får chancen' : 'buzzeren åbnes for de andre'}</button>
           </div>
         )}
-        <div className={`award-grid ${st.teamIds.length > 2 ? 'many' : ''}`}>
-          {st.teamIds.map((t) => (
+        <div className={`award-grid ${awardTeams.length > 2 ? 'many' : ''}`}>
+          {awardTeams.map((t) => (
             <div key={t} className={`award-col ${t} ${turn === t ? 'turn' : ''}`}>
               <b>{st.teams[t].name}{c.awarded[t] ? ` (+${c.awarded[t]})` : ''}{c.wrong.includes(t) ? ' ✘' : ''}</b>
               <button className="btn correct" onClick={() => send('q:correct', { team: t })}>✔ Rigtigt +{pts}</button>
