@@ -3,7 +3,7 @@ import type { Song } from '../../shared/types';
 
 // Spotify Web API + Web Playback SDK (kræver Spotify Premium).
 // OAuth: Authorization Code med PKCE. Tokens gemmes af den lokale server.
-const SCOPES = ['streaming', 'user-read-email', 'user-read-private', 'user-read-playback-state', 'user-modify-playback-state'];
+const SCOPES = ['streaming', 'user-read-email', 'user-read-private', 'user-read-playback-state', 'user-modify-playback-state', 'playlist-read-private', 'playlist-read-collaborative'];
 
 export const redirectUri = () => `${window.location.origin}/callback`;
 
