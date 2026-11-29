@@ -183,6 +183,40 @@ const raw: [string, string, string, number, boolean][] = [
   ["naartidengaar", "Når tiden går baglæns", "Clara Sofie & Rune RK", 2010, true],
   ["smukstjerneskud", "Smuk som et stjerneskud", "Olsen Brødrene", 2000, true],
   ["veddu", "Ved du hvad hun sagde?", "Rollo & King", 2000, true],
+  ["basketcase", "Basket Case", "Green Day", 1994, true],
+  ["americanidiot", "American Idiot", "Green Day", 2004, true],
+  ["hwhell", "Highway to Hell", "AC/DC", 1979, true],
+  ["backinblack", "Back in Black", "AC/DC", 1980, true],
+  ["thunderstruck", "Thunderstruck", "AC/DC", 1990, true],
+  ["youshook", "You Shook Me All Night Long", "AC/DC", 1980, true],
+  ["enter", "Enter Sandman", "Metallica", 1991, true],
+  ["nothingelse", "Nothing Else Matters", "Metallica", 1991, true],
+  ["one", "One", "Metallica", 1988, true],
+  ["comeasyouare", "Come as You Are", "Nirvana", 1991, true],
+  ["pretender", "The Pretender", "Foo Fighters", 2007, true],
+  ["underbridge", "Under the Bridge", "Red Hot Chili Peppers", 1992, true],
+  ["californication", "Californication", "Red Hot Chili Peppers", 1999, true],
+  ["alive", "Alive", "Pearl Jam", 1991, true],
+  ["killinginname", "Killing in the Name", "Rage Against the Machine", 1992, true],
+  ["prettyfly", "Pretty Fly (for a White Guy)", "The Offspring", 1998, true],
+  ["allsmall", "All the Small Things", "blink-182", 1999, true],
+  ["itsmylife", "It's My Life", "Bon Jovi", 2000, true],
+  ["trooper", "The Trooper", "Iron Maiden", 1983, true],
+  ["welcomejungle", "Welcome to the Jungle", "Guns N' Roses", 1987, true],
+  ["novemberrain", "November Rain", "Guns N' Roses", 1992, true],
+  ["weedrock", "We Will Rock You", "Queen", 1977, true],
+  ["dontstop", "Don’t Stop Me Now", "Queen", 1978, true],
+  ["jump", "Jump", "Van Halen", 1984, true],
+  ["hitmewith", "Hit Me with Your Best Shot", "Pat Benatar", 1980, true],
+  ["thriller", "Thriller", "Michael Jackson", 1983, true],
+  ["iwanna", "I Wanna Dance with Somebody (Who Loves Me)", "Whitney Houston", 1987, true],
+  ["stan", "Stan", "Eminem", 2000, true],
+  ["halo", "Halo", "Beyoncé", 2008, true],
+  ["lovestory", "Love Story", "Taylor Swift", 2008, true],
+  ["golddigger", "Gold Digger", "Kanye West", 2005, true],
+  ["dropit", "Drop It Like It’s Hot", "Snoop Dogg", 2004, true],
+  ["juicy", "Juicy", "The Notorious B.I.G.", 1994, true],
+  ["californialove", "California Love", "2Pac", 1995, true],
 ];
 
 const TAGS: Record<string, string[]> = {
@@ -207,4 +241,9 @@ const DANSKSPROGET_IDS = ['natteravn', 'engel', 'kunmin', 'kickflipper', 'tropos
   'foersteautograf', 'duserdenanden', 'dududu', 'arabiensdroem', 'pigenermin', 'dansevise', 'kunformig', 'raabeundervand',
   'hundredagedage', 'taettere', 'naartidengaar', 'smukstjerneskud', 'veddu'];
 for (const id of DANSKSPROGET_IDS) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk', 'dansksproget'])];
+// Rock: alle med 'rock'-tag. Danske rockbands får også 'dansk'.
+const ROCK_IDS = ["basketcase","americanidiot","hwhell","backinblack","thunderstruck","youshook","enter","nothingelse","one","comeasyouare","pretender","underbridge","californication","alive","killinginname","prettyfly","allsmall","itsmylife","trooper","welcomejungle","novemberrain","weedrock","dontstop","jump","boulevard","everlong","numb","intheend","teenspirit","prayer","sweetchild","sleepingday","stillcounting","lolamontez"];
+for (const id of ROCK_IDS) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'rock'])];
+for (const id of ["stillcounting","lolamontez"]) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk'])];
+TAGS['hitmewith'] = ['rock'];
 export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));
