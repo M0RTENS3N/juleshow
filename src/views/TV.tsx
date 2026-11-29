@@ -211,7 +211,7 @@ function JeopardyBoard({ view }: { view: ClientView }) {
     <div className="jeo-wrap">
     <div className="jeo-turn">🎯 Tur: {view.state.teams[jeoTurnTeam(view.state)].name}</div>
     <div className="jeo-board" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
-      {jeo.columns.map((c, ci) => <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's' }}>{c.name}</div>)}
+      {jeo.columns.map((c, ci) => <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's', fontSize: Math.max(1.1, Math.min(2.2, 14 / jeo.columns.length)) + 'vw' }}>{c.name}</div>)}
       {Array.from({ length: rows }, (_, r) =>
         jeo.columns.map((c, ci) => {
           const cell = c.cells[r];
@@ -219,7 +219,7 @@ function JeopardyBoard({ view }: { view: ClientView }) {
             <div key={ci + '-' + r} className={`jeo-cell ${cell.used ? 'used' : ''}`} style={{ animationDelay: 0.3 + (r * jeo.columns.length + ci) * 0.03 + 's' }}>
               {!cell.used && (
                 <>
-                  <b>{cell.label ?? (cell.seconds + ' sek')}</b>
+                  <b style={{ fontSize: Math.max(1.6, Math.min(3.4, 22 / jeo.columns.length)) + 'vw' }}>{cell.label ?? (cell.seconds + ' sek')}</b>
                   <small>{cell.points} point</small>
                 </>
               )}

@@ -215,9 +215,10 @@ export class GameEngine {
     const columns: JeopardyState['columns'] = [];
     const chosen = this.currentRound?.songCats?.filter((c) => c !== 'alle');
     for (const col of SONG_CATEGORIES.filter((c) => !chosen?.length || chosen.includes(c.id))) {
-      const candidates = songs.filter((x) => col.match(x) && !taken.has(x.id));
-      if (!candidates.length) continue;
-      const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id)))];
+      const all = songs.filter((x) => col.match(x));
+      if (!all.length) continue;
+      const candidates = all.filter((x) => !taken.has(x.id));
+      const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id))), ...shuffle(all.filter((x) => taken.has(x.id)))];
       columns.push({
         name: col.name,
         cells: rows.map((r, i) => {

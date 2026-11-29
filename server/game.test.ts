@@ -450,3 +450,14 @@ describe('jeopardy: tur og forkert svar', () => {
     expect(g.state.current.revealed).toBe(true);
   });
 });
+
+describe('musik-jeopardy med alle kategorier', () => {
+  it('hver kolonne har mindst ét spilbart felt', () => {
+    const all = ['jul', 'dansk', 'dansksproget', 'mgp', 'foer2000', '90erne', '00erne', '10erne', '2020erne'];
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: all }] });
+    g.dispatch('flow:next');
+    const cols = g.state.jeopardy!.columns;
+    expect(cols.length).toBe(all.length);
+    expect(cols.every((c) => c.cells.some((x) => !x.used))).toBe(true);
+  });
+});

@@ -722,3 +722,4 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .jeo-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; width: min(86vw, 1700px); }
 .jeo-turn { font: 2.4vw var(--display); letter-spacing: .15vw; color: #fff; padding: .6vh 2vw; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #3e63dd); box-shadow: 0 0 2vw #7c3aed88; }
 .wrong-banner { position: absolute; top: -6.5vh; right: 2vw; padding: .8vh 2vw; border-radius: 999px; background: #e5484d; font: 2vw var(--display); letter-spacing: .1vw; box-shadow: 0 0 2vw #e5484d; animation: popIn .5s both; }
+.jeo-head { overflow-wrap: anywhere; }
