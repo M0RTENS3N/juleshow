@@ -298,7 +298,7 @@ describe('musik-jeopardy', () => {
     g.dispatch('flow:next');
     const jeo = g.state.jeopardy!;
     expect(jeo.columns.length).toBeGreaterThanOrEqual(4);
-    expect(jeo.columns.map((c) => c.name)).toContain('Julesange');
+    expect(jeo.columns.map((c) => c.name)).toContain('Jul');
     const row = jeo.columns[0].cells.findIndex((c) => c.seconds === 1);
     expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(true);
     expect(g.currentQuestion!.type).toBe('music');
@@ -330,7 +330,7 @@ describe('sangkategorier', () => {
   });
   it('musik-jeopardy med valgte kolonner', () => {
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: ['jul', 'dansk'] }] });
-    expect(g.state.jeopardy!.columns.map((c) => c.name)).toEqual(['Julesange', 'Dansk']);
+    expect(g.state.jeopardy!.columns.map((c) => c.name)).toEqual(['Jul', 'Dansk']);
   });
 });
 

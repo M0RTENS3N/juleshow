@@ -217,6 +217,11 @@ const raw: [string, string, string, number, boolean][] = [
   ["dropit", "Drop It Like It’s Hot", "Snoop Dogg", 2004, true],
   ["juicy", "Juicy", "The Notorious B.I.G.", 1994, true],
   ["californialove", "California Love", "2Pac", 1995, true],
+  ["drivers", "drivers license", "Olivia Rodrigo", 2021, true],
+  ["antihero", "Anti-Hero", "Taylor Swift", 2022, true],
+  ["breakmysoul", "Break My Soul", "Beyoncé", 2022, true],
+  ["espresso", "Espresso", "Sabrina Carpenter", 2024, true],
+  ["goodluckbabe", "Good Luck, Babe!", "Chappell Roan", 2024, true],
 ];
 
 const TAGS: Record<string, string[]> = {

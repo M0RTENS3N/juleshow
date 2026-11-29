@@ -220,7 +220,7 @@ export class GameEngine {
       const candidates = all.filter((x) => !taken.has(x.id));
       const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id))), ...shuffle(all.filter((x) => taken.has(x.id)))];
       columns.push({
-        name: col.name,
+        name: col.short ?? col.name,
         cells: rows.map((r, i) => {
           const song = ordered[i];
           if (song) taken.add(song.id);
@@ -580,7 +580,7 @@ export class GameEngine {
         if (jeo?.active && this.isJeopardyRound) {
           // Jeopardy: find en anden sang til samme felt
           const colName = jeo.columns[jeo.active.col].name;
-          const col = SONG_CATEGORIES.find((c) => c.name === colName);
+          const col = SONG_CATEGORIES.find((c) => (c.short ?? c.name) === colName);
           const onBoard = new Set(jeo.columns.flatMap((c) => c.cells.map((x) => x.songId)));
           const used = new Set(st.usedQuestionIds);
           const next = shuffle(this.store.listSongs().filter((x) => col?.match(x) && !onBoard.has(x.id) && !used.has('song:' + x.id)))[0];

@@ -50,6 +50,6 @@ export const GAK = [
   q('open', E, 'Hvilket land har flest indbyggere?', 'Indien', { subtype: 'Verden', points: 100 }),
   q('open', E, 'Hvad er hovedstaden i Australien?', 'Canberra', { subtype: 'Verden', points: 200 }),
   q('open', M, 'Hvilket år faldt Berlinmuren?', '1989', { subtype: 'Verden', points: 300 }),
-  q('open', H, 'Hvad er hovedstaden i Canada?', 'Ottawa', { subtype: 'Verden', points: 400 }),
+  q('open', H, 'Hvilket land har verdens længste kystlinje?', 'Canada', { subtype: 'Verden', points: 400 }),
   q('open', H, 'Hvilken by lå VM-finalen i fodbold 2026 i?', 'New York / New Jersey (MetLife Stadium)', { subtype: 'Verden', points: 500 }),
 ];

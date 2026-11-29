@@ -30,7 +30,7 @@ export const FILMJEOPARDY = [
   q('open', E, 'Hvem spillede Neo i The Matrix?', 'Keanu Reeves', { subtype: 'Skuespillere', points: 200 }),
   q('open', M, 'Hvem spillede Buddy i Elf?', 'Will Ferrell', { subtype: 'Skuespillere', points: 300 }),
   q('open', M, 'Hvem spillede Kevin i Alene hjemme?', 'Macaulay Culkin', { subtype: 'Skuespillere', points: 400 }),
-  q('open', H, 'Hvem spillede Rocky Balboa?', 'Sylvester Stallone', { subtype: 'Skuespillere', points: 500 }),
+  q('open', H, 'Hvilken skuespiller spillede Alex i A Clockwork Orange (1971)?', 'Malcolm McDowell', { subtype: 'Skuespillere', points: 500 }),
 
   // Filmklip (klip tilføjes i editoren)
   q('open', E, 'Hvilken film er klippet fra?', 'Titanic', { subtype: 'Filmklip', points: 100, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Kiz8svSUs10', start: 0, end: 25 } }),
@@ -44,4 +44,6 @@ export const FILMJEOPARDY = [
   q('open', M, 'Hvilken dansk film vandt Oscar for bedste udenlandske film i 1988?', 'Babettes gæstebud', { subtype: 'Dansk film', points: 300 }),
   q('open', H, 'Hvem instruerede Festen (1998)?', 'Thomas Vinterberg', { subtype: 'Dansk film', points: 400 }),
   q('open', H, 'Hvem instruerede Italiensk for begyndere (2000)?', 'Lone Scherfig', { subtype: 'Dansk film', points: 500 }),
+  q('open', E, 'Hvilken film handler om en lille robot, der samler affald på en øde planet?', 'WALL·E', { subtype: 'Beskrivelse', points: 100 }),
+  q('open', M, 'Hvilken animationsfilm handler om en rotte, der drømmer om at blive kok i Paris?', 'Ratatouille', { subtype: 'Beskrivelse', points: 200 }),
 ];
