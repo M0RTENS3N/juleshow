@@ -405,10 +405,10 @@ describe('flere sange', () => {
 
 describe('2026-jeopardy', () => {
   it('bygger kolonner med spørgsmål og giver feltets point', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'aar2026' }] });
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
     g.dispatch('flow:next');
     const jeo = g.state.jeopardy!;
-    expect(jeo.columns.length).toBe(5);
+    expect(jeo.columns.length).toBe(7);
     const cell = jeo.columns[0].cells[0];
     expect(cell.questionId).toBeTruthy();
     expect(g.dispatch('jeo:pick', { col: 0, row: 0 })).toBe(true);
@@ -426,7 +426,7 @@ describe('dansksprogede sange og omkvæd', () => {
 
 describe('jeopardy med tur og minuspoint', () => {
   it('forkert svar trækker feltets point fra, og turen går videre', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'aar2026' }] });
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
     g.dispatch('flow:next');
     g.dispatch('jeo:pick', { col: 0, row: 0 });
     const pts = g.pointsFor(g.currentQuestion);

@@ -10,15 +10,15 @@ import { UMULIGE } from './umulige.ts';
 import { FOEREFTER } from './foerefter.ts';
 import { UDFORDRING } from './udfordring.ts';
 import { JULEKALENDER } from './julekalender.ts';
-import { AAR2026 } from './aar2026.ts';
+import { GAK } from './gak.ts';
 import { FILMJEOPARDY } from './filmjeopardy.ts';
 
 export { SEED_SONGS } from './songs.ts';
 export { REMOVED_SEED_IDS } from './util.ts';
 
 /** Hæves når standardspørgsmålene ændres – så opdateres eksisterende databaser */
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 
 export const SEED_QUESTIONS: Question[] = [
-  ...CSGO, ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...AAR2026, ...FILMJEOPARDY,
+  ...CSGO, ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY,
 ];

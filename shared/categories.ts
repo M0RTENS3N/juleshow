@@ -13,7 +13,7 @@ export const CATEGORIES: CategoryDef[] = [
   { id: 'umulige', name: 'Umulige spørgsmål', short: 'Umulige', icon: '🤯', description: 'Bizarre, overraskende og nærmest umulige spørgsmål.', scoring: 'standard', mode: 'alternate', points: 2, count: 6, seconds: 40, color: '#e54666' },
   { id: 'julekalender', name: 'Julekalender-quiz 2008–2016', short: 'Julekalender', icon: '📺', description: 'Kan I huske julekalenderne fra jeres barndom?', scoring: 'standard', mode: 'buzz', points: 1, count: 8, seconds: 30, color: '#c2410c' },
   { id: 'musikjeopardy', name: 'Musik-jeopardy', short: 'Jeopardy', icon: '🎹', description: 'Vælg en kategori og et antal sekunder – så spiller sangen!', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 20, seconds: 30, color: '#7c3aed' },
-  { id: 'aar2026', name: 'År 2026-jeopardy', short: '2026', icon: '📅', description: 'Hvad skete der i 2026? Dansk politik, musik, sport og film.', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 25, seconds: 30, color: '#0ea5e9' },
+  { id: 'gak', name: 'Året der Gak', short: 'Gak', icon: '🤪', description: 'Politik, skandaler, sport, film, kultur, kendte og verden – med både sjove ting og de kedelige, vi burde kunne.', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 25, seconds: 30, color: '#0ea5e9' },
   { id: 'filmjeopardy', name: 'Film-jeopardy', short: 'Film-JP', icon: '🎞️', description: 'Gæt filmen – citater, emojis, skuespillere og klip.', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 25, seconds: 30, color: '#8e4ec6' },
   { id: 'udfordring', name: 'Individuelle udfordringer', short: 'Udfordring', icon: '🔴', description: 'Kun den der trykker på buzzeren, må svare.', scoring: 'buzzer', mode: 'buzz', points: 1, count: 6, seconds: 10, color: '#ff6b35' },
 ];
@@ -29,6 +29,6 @@ export const MODE_INFO: Record<AnswerMode, { icon: string; title: string; sub: s
 };
 
 /** Jeopardy-runder: tavle med felter og tur-skift */
-export const isJeopardyCat = (c?: string) => c === 'musikjeopardy' || c === 'aar2026' || c === 'filmjeopardy';
+export const isJeopardyCat = (c?: string) => c === 'musikjeopardy' || c === 'gak' || c === 'filmjeopardy';
 /** Jeopardy med spørgsmål (ikke sange) på felterne */
-export const isQuestionJeopardy = (c?: string) => c === 'aar2026' || c === 'filmjeopardy';
+export const isQuestionJeopardy = (c?: string) => c === 'gak' || c === 'filmjeopardy';

@@ -30,6 +30,8 @@ export class Store {
   migrateSeed() {
     const current = this.getKV<number>('seedVersion') ?? 1;
     if (current >= SEED_VERSION) return;
+    // Filmklip-felterne har fået rigtige klip – de gamle rækker slettes, så de indsættes igen med klip
+    if (current < 11) this.db.prepare("DELETE FROM questions WHERE category = 'filmjeopardy' AND json_extract(data, '$.subtype') = 'Filmklip'").run();
     this.restoreDefaults();
     const del = this.db.prepare('DELETE FROM questions WHERE id = ?');
     this.tx(() => {

@@ -33,9 +33,9 @@ export const FILMJEOPARDY = [
   q('open', H, 'Hvem spillede Rocky Balboa?', 'Sylvester Stallone', { subtype: 'Skuespillere', points: 500 }),
 
   // Filmklip (klip tilføjes i editoren)
-  q('open', E, 'Hvilken film er klippet fra? (tilføj klip i editoren)', 'Angiv filmen', { subtype: 'Filmklip', points: 100 }),
-  q('open', M, 'Hvilken film er klippet fra? (tilføj klip i editoren)', 'Angiv filmen', { subtype: 'Filmklip', points: 200 }),
-  q('open', M, 'Hvilken film er klippet fra? (tilføj klip i editoren)', 'Angiv filmen', { subtype: 'Filmklip', points: 300 }),
-  q('open', H, 'Hvilken film er klippet fra? (tilføj klip i editoren)', 'Angiv filmen', { subtype: 'Filmklip', points: 400 }),
-  q('open', H, 'Hvilken film er klippet fra? (tilføj klip i editoren)', 'Angiv filmen', { subtype: 'Filmklip', points: 500 }),
+  q('open', E, 'Hvilken film er klippet fra?', 'Titanic', { subtype: 'Filmklip', points: 100, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Kiz8svSUs10', start: 0, end: 25 } }),
+  q('open', M, 'Hvilken film er klippet fra?', 'Terminator', { subtype: 'Filmklip', points: 200, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Lj5bciUc1G0', start: 0, end: 25 } }),
+  q('open', M, 'Hvilken film er klippet fra?', 'Forrest Gump', { subtype: 'Filmklip', points: 300, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=4pfFRYH4UPk', start: 0, end: 25 } }),
+  q('open', H, 'Hvilken film er klippet fra?', 'Apollo 13', { subtype: 'Filmklip', points: 400, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=YwG4F-16Tno', start: 0, end: 25 } }),
+  q('open', H, 'Hvilken film er klippet fra?', 'Star Wars', { subtype: 'Filmklip', points: 500, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=pOVnogzqkXw', start: 0, end: 25 } }),
 ];

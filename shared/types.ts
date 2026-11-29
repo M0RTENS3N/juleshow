@@ -21,7 +21,7 @@ export type CategoryId =
   | 'umulige'
   | 'julekalender'
   | 'musikjeopardy'
-  | 'aar2026'
+  | 'gak'
   | 'filmjeopardy'
   | 'udfordring';
 

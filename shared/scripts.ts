@@ -147,8 +147,8 @@ ${how} ${pts} Lad os se, hvem der har fulgt bedst med!`;
       script = 'Velkommen til film-jeopardy! Citater, emojis, skuespillere og klip – og ingen må sige titlen højt, før det er jeres tur.' + '\n\n' + how + ' ' + pts + ' Holdene skiftes til at vælge felt. Svarer I forkert, trækkes feltets point fra.';
       break;
     }
-    case 'aar2026': {
-      script = 'Velkommen til 2026-jeopardy! Vi kigger tilbage på året, der lige er gået, og det handler om alt fra dansk politik og Eurovision til sport, film og gaming.' + '\n\n' + how + ' ' + pts + ' Vælg et felt på tavlen – jo højere point, jo sværere spørgsmål. Holdene skiftes til at vælge felt.';
+    case 'gak': {
+      script = 'Velkommen til Året der Gak! Dansk politik, skandaler, sport, film, kultur, kendte og verden – med både de sjove ting og de kedelige, vi alle burde kunne.' + '\n\n' + how + ' ' + pts + ' Vælg et felt på tavlen – jo højere point, jo sværere spørgsmål. Holdene skiftes til at vælge felt.';
       break;
     }
     case 'musikjeopardy': {

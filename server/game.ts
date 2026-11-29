@@ -238,7 +238,7 @@ export class GameEngine {
       const key = q.subtype ?? 'Andet';
       groups.set(key, [...(groups.get(key) ?? []), q]);
     }
-    const columns: JeopardyState['columns'] = [...groups.entries()].slice(0, 5).map(([name, qs]) => ({
+    const columns: JeopardyState['columns'] = [...groups.entries()].slice(0, 7).map(([name, qs]) => ({
       name,
       cells: qs.sort((a, b) => (a.points ?? 0) - (b.points ?? 0)).slice(0, 5)
         .map((q) => ({ seconds: 0, points: q.points ?? 100, songId: null, questionId: q.id, label: '?', used: false })),
