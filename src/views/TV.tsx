@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ClientView, PublicQuestion, TeamId } from '../../shared/types';
-import { turnTeam } from '../../shared/types';
+import { turnTeam, jeoTurnTeam } from '../../shared/types';
+import { isJeopardyCat } from '../../shared/categories';
 import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { AnimatedNumber, catOf, CountdownRing, Lights, Snow, useNow } from '../components/common';
@@ -64,7 +65,7 @@ export default function TV() {
             <b>{cat.icon} {cat.name}</b>
           </div>
         )}
-        {st.phase === 'question' && round && !['musikjeopardy', 'aar2026'].includes(round.categoryId) && (
+        {st.phase === 'question' && round && !isJeopardyCat(round.categoryId) && (
           <div className="tv-qcount">Spørgsmål {st.questionIndex + 1} / {round.questionIds.length}</div>
         )}
       </header>
@@ -142,7 +143,7 @@ function Stage({ view, offset }: { view: ClientView; offset: number }) {
       return (
         <>
           {st.phase === 'suddenDeath' && <div className="sd-banner">⚡ SUDDEN DEATH ⚡ Første rigtige svar vinder!</div>}
-          {['musikjeopardy', 'aar2026'].includes(round?.categoryId ?? '') && st.phase === 'question' && !st.jeopardy?.active ? (
+          {isJeopardyCat(round?.categoryId) && st.phase === 'question' && !st.jeopardy?.active ? (
             <JeopardyBoard view={view} />
           ) : view.question ? (
             <QuestionCard view={view} q={view.question} offset={offset} />
@@ -207,6 +208,8 @@ function JeopardyBoard({ view }: { view: ClientView }) {
   if (!jeo) return null;
   const rows = jeo.columns[0]?.cells.length ?? 0;
   return (
+    <div className="jeo-wrap">
+    <div className="jeo-turn">🎯 Tur: {view.state.teams[jeoTurnTeam(view.state)].name}</div>
     <div className="jeo-board" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
       {jeo.columns.map((c, ci) => <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's' }}>{c.name}</div>)}
       {Array.from({ length: rows }, (_, r) =>
@@ -224,6 +227,7 @@ function JeopardyBoard({ view }: { view: ClientView }) {
           );
         }),
       )}
+    </div>
     </div>
   );
 }

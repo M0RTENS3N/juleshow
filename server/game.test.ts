@@ -423,3 +423,16 @@ describe('dansksprogede sange og omkvæd', () => {
     expect(store.getSong('kunformig')!.tags).toContain('dansksproget');
   });
 });
+
+describe('jeopardy med tur og minuspoint', () => {
+  it('forkert svar trækker feltets point fra, og turen går videre', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'aar2026' }] });
+    g.dispatch('flow:next');
+    g.dispatch('jeo:pick', { col: 0, row: 0 });
+    const pts = g.pointsFor(g.currentQuestion);
+    g.dispatch('q:wrong', { team: 'red' });
+    expect(g.state.teams.red.score).toBe(-pts);
+    g.dispatch('jeo:back');
+    expect(g.state.jeopardy!.turn).toBe(1);
+  });
+});

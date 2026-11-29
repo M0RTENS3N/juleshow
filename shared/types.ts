@@ -22,6 +22,7 @@ export type CategoryId =
   | 'julekalender'
   | 'musikjeopardy'
   | 'aar2026'
+  | 'filmjeopardy'
   | 'udfordring';
 
 export type QType = 'open' | 'mc' | 'truefalse' | 'music' | 'beforeafter' | 'clues' | 'buzzer' | 'challenge';
@@ -202,6 +203,8 @@ export interface JeopardyCell {
 export interface JeopardyState {
   columns: { name: string; cells: JeopardyCell[] }[];
   active: { col: number; row: number } | null;
+  /** Hvilken tur det er at vælge felt (holdene skiftes) */
+  turn?: number;
 }
 
 export type CardKind = 'gave' | 'snestorm';
@@ -316,3 +319,7 @@ export function turnTeam(state: Pick<GameState, 'teamIds' | 'questionIndex' | 'r
 
 /** Antal spørgsmål skaleret efter antal hold (basis er 2 hold) */
 export const scaledCount = (base: number, teams: number) => Math.max(1, Math.round((base * Math.max(2, teams)) / 2));
+
+/** Det hold, der har turen til at vælge felt på jeopardy-tavlen */
+export const jeoTurnTeam = (st: { teamIds: TeamId[]; jeopardy: JeopardyState | null }): TeamId =>
+  st.teamIds[(st.jeopardy?.turn ?? 0) % st.teamIds.length];

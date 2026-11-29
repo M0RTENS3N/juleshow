@@ -19,6 +19,7 @@ export default function Menu() {
     ['🎲', 'Brætspil-mode', 'Hver point giver skridt på brættet – chance- og uheldskort undervejs.', () => navigate('/setup?mode=free&board=1')],
     ['🎧', 'Musik-quiz-spil', 'Et helt spil kun med musikquiz – gæt sangen i flere runder: alle sange, dansk, MGP og årtier.', () => navigate('/setup?mode=full&preset=musik')],
     ['📅', 'År 2026-jeopardy', 'Hvad skete der i 2026? Dansk politik, musik, sport og film.', () => navigate('/setup?mode=free&round=aar2026')],
+    ['🎞️', 'Film-jeopardy', 'Gæt filmen på tavlen – citater, emojis, skuespillere og klip.', () => navigate('/setup?mode=free&round=filmjeopardy')],
     ['🎹', 'Musik-jeopardy', 'Vælg kategori og antal sekunder – så spiller sangen.', () => navigate('/setup?mode=free&round=musikjeopardy')],
     ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],

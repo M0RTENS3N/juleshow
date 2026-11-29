@@ -14,6 +14,7 @@ export const CATEGORIES: CategoryDef[] = [
   { id: 'julekalender', name: 'Julekalender-quiz 2008–2016', short: 'Julekalender', icon: '📺', description: 'Kan I huske julekalenderne fra jeres barndom?', scoring: 'standard', mode: 'buzz', points: 1, count: 8, seconds: 30, color: '#c2410c' },
   { id: 'musikjeopardy', name: 'Musik-jeopardy', short: 'Jeopardy', icon: '🎹', description: 'Vælg en kategori og et antal sekunder – så spiller sangen!', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 20, seconds: 30, color: '#7c3aed' },
   { id: 'aar2026', name: 'År 2026-jeopardy', short: '2026', icon: '📅', description: 'Hvad skete der i 2026? Dansk politik, musik, sport og film.', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 25, seconds: 30, color: '#0ea5e9' },
+  { id: 'filmjeopardy', name: 'Film-jeopardy', short: 'Film-JP', icon: '🎞️', description: 'Gæt filmen – citater, emojis, skuespillere og klip.', scoring: 'jeopardy', mode: 'buzz', points: 1, count: 25, seconds: 30, color: '#8e4ec6' },
   { id: 'udfordring', name: 'Individuelle udfordringer', short: 'Udfordring', icon: '🔴', description: 'Kun den der trykker på buzzeren, må svare.', scoring: 'buzzer', mode: 'buzz', points: 1, count: 6, seconds: 10, color: '#ff6b35' },
 ];
 
@@ -26,3 +27,8 @@ export const MODE_INFO: Record<AnswerMode, { icon: string; title: string; sub: s
   write: { icon: '✍️', title: 'Alle hold skriver svaret ned', sub: 'Svaret afsløres bagefter – alle hold med det rigtige svar får point', short: 'Alle skriver ned' },
   alternate: { icon: '🔁', title: 'Holdene skiftes til at svare', sub: 'Skærmen viser hvert spørgsmål, hvilket hold der er på', short: 'Skiftes til at svare' },
 };
+
+/** Jeopardy-runder: tavle med felter og tur-skift */
+export const isJeopardyCat = (c?: string) => c === 'musikjeopardy' || c === 'aar2026' || c === 'filmjeopardy';
+/** Jeopardy med spørgsmål (ikke sange) på felterne */
+export const isQuestionJeopardy = (c?: string) => c === 'aar2026' || c === 'filmjeopardy';

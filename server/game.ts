@@ -2,7 +2,7 @@ import type {
   CategoryId, ClientView, Difficulty, FxType, GameState, JeopardyState, PublicQuestion, Question, RoundPlan, Settings, TeamId,
 } from '../shared/types';
 import { ALL_TEAM_IDS, TEAM_IDS } from '../shared/types';
-import { CATEGORIES, categoryById, FULL_GAME_ORDER } from '../shared/categories';
+import { CATEGORIES, categoryById, FULL_GAME_ORDER, isJeopardyCat, isQuestionJeopardy } from '../shared/categories';
 import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
@@ -141,7 +141,7 @@ export class GameEngine {
 
   private buildRound(categoryId: CategoryId, count?: number, difficulty?: Settings['difficulty'], songCats?: string[]): RoundPlan {
     const cats = categoryId === 'musik' || categoryId === 'musikjeopardy' ? songCats?.filter(Boolean) : undefined;
-    if (categoryId === 'aar2026') return { categoryId, questionIds: [] }; // tavlen bygges, når runden starter
+    if (isQuestionJeopardy(categoryId)) return { categoryId, questionIds: [] }; // tavlen bygges, når runden starter
     if (categoryId === 'musikjeopardy') return { categoryId, questionIds: [], songCats: cats }; // tavlen bygges, når runden starter
     const s = this.settings;
     const n = count ?? s.categories[categoryId]?.count ?? categoryById(categoryId)?.count ?? 8;
@@ -158,7 +158,7 @@ export class GameEngine {
 
   get isJeopardyRound() {
     const jc = this.currentRound?.categoryId;
-    return (jc === 'musikjeopardy' || jc === 'aar2026') && this.state.phase === 'question';
+    return isJeopardyCat(jc) && this.state.phase === 'question';
   }
 
   categorySeconds(cat?: CategoryId): number {
@@ -230,10 +230,10 @@ export class GameEngine {
   }
 
   /** 2026-jeopardy: spørgsmål grupperet på underkategori – point er felterne */
-  private buildQuestionJeopardy(): JeopardyState {
+  private buildQuestionJeopardy(cat: string): JeopardyState {
     const used = new Set(this.state.usedQuestionIds);
     const groups = new Map<string, Question[]>();
-    for (const q of this.store.listQuestions('aar2026')) {
+    for (const q of this.store.listQuestions(cat)) {
       if (used.has(q.id)) continue;
       const key = q.subtype ?? 'Andet';
       groups.set(key, [...(groups.get(key) ?? []), q]);
@@ -254,6 +254,8 @@ export class GameEngine {
     if (jeo?.active) {
       const cell = jeo.columns[jeo.active.col]?.cells[jeo.active.row];
       if (cell) cell.used = true;
+      // Næste hold vælger felt
+      jeo.turn = (jeo.turn ?? 0) + 1;
       jeo.active = null;
     }
     this.state.current = emptyCurrent();
@@ -375,7 +377,7 @@ export class GameEngine {
     st.phase = 'roundIntro';
     st.current = emptyCurrent();
     const jc = this.currentRound?.categoryId;
-    st.jeopardy = jc === 'musikjeopardy' ? this.buildJeopardy() : jc === 'aar2026' ? this.buildQuestionJeopardy() : null;
+    st.jeopardy = jc === 'musikjeopardy' ? this.buildJeopardy() : isQuestionJeopardy(jc) ? this.buildQuestionJeopardy(jc as string) : null;
     this.resetBuzzer();
     this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
     this.fx('start');
@@ -385,7 +387,7 @@ export class GameEngine {
     const round = this.currentRound;
     if (!round) return;
     this.state.phase = 'question';
-    if (round.categoryId === 'musikjeopardy' || round.categoryId === 'aar2026') {
+    if (isJeopardyCat(round.categoryId)) {
       // Jeopardy: tavlen vises – quizmaster vælger felt
       this.state.questionIndex = 0;
       this.jeopardyBack();
@@ -491,7 +493,7 @@ export class GameEngine {
         else if (st.phase === 'roundIntro') this.gotoQuestion(0);
         else if (st.phase === 'question') {
           const round = this.currentRound;
-          if (round?.categoryId === 'musikjeopardy' || round?.categoryId === 'aar2026') {
+          if (isJeopardyCat(round?.categoryId)) {
             if (st.jeopardy?.active) this.jeopardyBack();
             else this.endRound();
           } else if (round && st.questionIndex < round.questionIds.length - 1) this.gotoQuestion(st.questionIndex + 1);
@@ -572,7 +574,7 @@ export class GameEngine {
         break;
       case 'q:skip': {
         const jeo = st.jeopardy;
-        if (jeo?.active && this.isJeopardyRound && this.currentRound?.categoryId === 'aar2026') return false;
+        if (jeo?.active && this.isJeopardyRound && isQuestionJeopardy(this.currentRound?.categoryId)) return false;
         if (jeo?.active && this.isJeopardyRound) {
           // Jeopardy: find en anden sang til samme felt
           const colName = jeo.columns[jeo.active.col].name;
@@ -658,6 +660,8 @@ export class GameEngine {
         const team = (p.team ?? st.buzzer.winner) as TeamId | null;
         if (team && !st.current.wrong.includes(team)) st.current.wrong.push(team);
         if (team && p.penalty) this.addScore(team, -Math.abs(p.penalty), 'Forkert svar (minuspoint)');
+        // Jeopardy: forkert svar trækker feltets point fra
+        if (team && st.jeopardy?.active && this.isJeopardyRound) this.addScore(team, -this.pointsFor(q), 'Jeopardy: forkert svar');
         if (team && st.buzzer.winner === team) {
           st.buzzer.lockedOut = [...new Set([...st.buzzer.lockedOut, team])];
           const remaining = this.teamIds.filter((t) => !st.buzzer.lockedOut.includes(t));

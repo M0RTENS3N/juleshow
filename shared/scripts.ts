@@ -143,6 +143,10 @@ Der kommer spørgsmål om titler, kanaler og årstal – og måske lidt musik og
 
 ${how} ${pts} Lad os se, hvem der har fulgt bedst med!`;
       break;
+    case 'filmjeopardy': {
+      script = 'Velkommen til film-jeopardy! Citater, emojis, skuespillere og klip – og ingen må sige titlen højt, før det er jeres tur.' + '\n\n' + how + ' ' + pts + ' Holdene skiftes til at vælge felt. Svarer I forkert, trækkes feltets point fra.';
+      break;
+    }
     case 'aar2026': {
       script = 'Velkommen til 2026-jeopardy! Vi kigger tilbage på året, der lige er gået, og det handler om alt fra dansk politik og Eurovision til sport, film og gaming.' + '\n\n' + how + ' ' + pts + ' Vælg et felt på tavlen – jo højere point, jo sværere spørgsmål. Holdene skiftes til at vælge felt.';
       break;
