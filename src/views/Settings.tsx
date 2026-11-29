@@ -7,6 +7,7 @@ import { navigate } from '../components/common';
 import { playSfx } from '../lib/sfx';
 import { redirectUri, resolveSongUri, searchTracks, spotifyLogin, spotifyPlayer, type TrackHit } from '../lib/spotify';
 import { useMusic } from '../lib/music';
+import { SONG_CATEGORIES } from '../../shared/music';
 
 const TABS = [['spil', '👥 Hold & spil'], ['musik', '🎵 Musik'], ['buzzer', '🔴 Buzzer'], ['lyd', '🔊 Lyd']] as const;
 
@@ -147,6 +148,17 @@ function MusicSettings({ s, save }: P) {
   const [songs, setSongs] = useState<Song[]>([]);
   const [files, setFiles] = useState<string[]>([]);
   const [q, setQ] = useState('');
+  const [filt, setFilt] = useState({ text: '', cat: '', quiz: 'alle', noChorus: false });
+  const shown = songs.filter((x) => {
+    const t = filt.text.trim().toLowerCase();
+    if (t && !(x.title + ' ' + x.artist).toLowerCase().includes(t)) return false;
+    const c = SONG_CATEGORIES.find((k) => k.id === filt.cat);
+    if (c && !c.match(x)) return false;
+    if (filt.quiz === 'ja' && !x.inMusicQuiz) return false;
+    if (filt.quiz === 'nej' && x.inMusicQuiz) return false;
+    if (filt.noChorus && x.chorusMs) return false;
+    return true;
+  });
   const [hits, setHits] = useState<TrackHit[]>([]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
@@ -268,10 +280,25 @@ function MusicSettings({ s, save }: P) {
           {music.status.playing && <button className="btn sm" onClick={music.stop}>■ Stop afspilning</button>}
           {music.status.error && <span className="error">{music.status.error}</span>}
         </div>
+        <div className="row wrap song-filter">
+          <input className="search" placeholder="Søg titel eller kunstner…" value={filt.text} onChange={(e) => setFilt({ ...filt, text: e.target.value })} />
+          <select value={filt.cat} onChange={(e) => setFilt({ ...filt, cat: e.target.value })}>
+            <option value="">Alle kategorier</option>
+            {SONG_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+          </select>
+          <select value={filt.quiz} onChange={(e) => setFilt({ ...filt, quiz: e.target.value })}>
+            <option value="alle">Med og uden musikquiz</option>
+            <option value="ja">Kun i musikquizzen</option>
+            <option value="nej">Kun uden for musikquizzen</option>
+          </select>
+          <label className="check"><input type="checkbox" checked={filt.noChorus} onChange={(e) => setFilt({ ...filt, noChorus: e.target.checked })} /> Mangler omkvæd</label>
+          <small className="muted">Viser {shown.length} af {songs.length}</small>
+          <button className="btn sm ghost" onClick={() => setFilt({ text: '', cat: '', quiz: 'alle', noChorus: false })}>Nulstil</button>
+        </div>
         <table className="qtable">
           <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th>Omkvæd (sek)</th><th /></tr></thead>
           <tbody>
-            {songs.map((song) => (
+            {shown.map((song) => (
               <tr key={song.id}>
                 <td><input type="checkbox" checked={song.inMusicQuiz} onChange={(e) => updateSong({ ...song, inMusicQuiz: e.target.checked })} title="Med i musikquizzen" /></td>
                 <td><input defaultValue={song.title} onBlur={(e) => e.target.value !== song.title && updateSong({ ...song, title: e.target.value })} /></td>
