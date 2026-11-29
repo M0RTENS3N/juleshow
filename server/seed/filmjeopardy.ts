@@ -38,4 +38,10 @@ export const FILMJEOPARDY = [
   q('open', M, 'Hvilken film er klippet fra?', 'Forrest Gump', { subtype: 'Filmklip', points: 300, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=4pfFRYH4UPk', start: 0, end: 25 } }),
   q('open', H, 'Hvilken film er klippet fra?', 'Apollo 13', { subtype: 'Filmklip', points: 400, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=YwG4F-16Tno', start: 0, end: 25 } }),
   q('open', H, 'Hvilken film er klippet fra?', 'Star Wars', { subtype: 'Filmklip', points: 500, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=pOVnogzqkXw', start: 0, end: 25 } }),
+  // Dansk film
+  q('open', E, 'Hvilken dansk film fra 2005 har Mads Mikkelsen som præsten Ivan?', 'Adams æbler', { subtype: 'Dansk film', points: 100 }),
+  q('open', E, 'Hvem spillede Egon Olsen i Olsen-banden?', 'Ove Sprogøe', { subtype: 'Dansk film', points: 200 }),
+  q('open', M, 'Hvilken dansk film vandt Oscar for bedste udenlandske film i 1988?', 'Babettes gæstebud', { subtype: 'Dansk film', points: 300 }),
+  q('open', H, 'Hvem instruerede Festen (1998)?', 'Thomas Vinterberg', { subtype: 'Dansk film', points: 400 }),
+  q('open', H, 'Hvem instruerede Italiensk for begyndere (2000)?', 'Lone Scherfig', { subtype: 'Dansk film', points: 500 }),
 ];
