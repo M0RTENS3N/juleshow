@@ -269,7 +269,7 @@ function MusicSettings({ s, save }: P) {
           {music.status.error && <span className="error">{music.status.error}</span>}
         </div>
         <table className="qtable">
-          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th /></tr></thead>
+          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th>Omkvæd (sek)</th><th /></tr></thead>
           <tbody>
             {songs.map((song) => (
               <tr key={song.id}>
@@ -286,6 +286,7 @@ function MusicSettings({ s, save }: P) {
                   </select>
                 </td>
                 <td><input type="number" style={{ width: 60 }} defaultValue={(song.startMs ?? 0) / 1000} onBlur={(e) => updateSong({ ...song, startMs: Math.round(+e.target.value * 1000) })} /></td>
+                <td><input type="number" style={{ width: 60 }} defaultValue={(song.chorusMs ?? 0) / 1000} title="Hvor omkvædet starter – afsløring af svaret spiller herfra" onBlur={(e) => updateSong({ ...song, chorusMs: Math.round(+e.target.value * 1000) })} /></td>
                 <td className="nowrap">
                   <button className="btn sm" title="Test 5 sekunders klip" onClick={() => music.play(song, 5)}>▶ 5s</button>
                   <button className="btn sm ghost" onClick={async () => { if (confirm(`Slet ${song.title}?`)) { await api(`/api/songs/${song.id}`, 'DELETE'); load(); } }}>Slet</button>

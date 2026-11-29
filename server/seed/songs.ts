@@ -176,6 +176,13 @@ const raw: [string, string, string, number, boolean][] = [
   ["macarena", "Macarena (Bayside Boys Mix)", "Los del Río", 1995, true],
   ["thesign", "The Sign", "Ace of Base", 1993, true],
   ["livinlavida", "Livin’ la Vida Loca", "Ricky Martin", 1999, true],
+  ["kunformig", "Kun for mig", "Medina", 2008, true],
+  ["raabeundervand", "Råbe under vand", "Selvmord", 2009, true],
+  ["hundredagedage", "100 dage", "Thomas Helmig feat. Medina", 2009, true],
+  ["taettere", "Tættere på himlen", "Burhan G feat. Nik & Jay", 2010, true],
+  ["naartidengaar", "Når tiden går baglæns", "Clara Sofie & Rune RK", 2010, true],
+  ["smukstjerneskud", "Smuk som et stjerneskud", "Olsen Brødrene", 2000, true],
+  ["veddu", "Ved du hvad hun sagde?", "Rollo & King", 2000, true],
 ];
 
 const TAGS: Record<string, string[]> = {
@@ -195,4 +202,9 @@ for (const id of MGP_SONG_IDS) TAGS[id] = ['dansk', 'mgp'];
 for (const id of ['shameonyou', 'talkingtoyou', 'twistoflove', 'dramaqueen', 'allnightlong', 'believeagain', 'inamoment', 'newtomorrow',
   'shouldveknown', 'clichelove', 'thewayyouare', 'soldiersoflove', 'higherground']) TAGS[id] = ['dansk'];
 
+// Sange sunget på dansk (alle med 'dansksproget'-tag)
+const DANSKSPROGET_IDS = ['natteravn', 'engel', 'kunmin', 'kickflipper', 'troposto', 'tilsolen', 'enforalle', 'troparpadigselv', 'jegbliver',
+  'foersteautograf', 'duserdenanden', 'dududu', 'arabiensdroem', 'pigenermin', 'dansevise', 'kunformig', 'raabeundervand',
+  'hundredagedage', 'taettere', 'naartidengaar', 'smukstjerneskud', 'veddu'];
+for (const id of DANSKSPROGET_IDS) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk', 'dansksproget'])];
 export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));

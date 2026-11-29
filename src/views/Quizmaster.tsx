@@ -432,7 +432,7 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
   const wasRevealed = useRef(c.revealed);
   useEffect(() => {
     // Højst 20 sek. efter afsløring – hele sangen spilles med knappen "Spil hele sangen"
-    if (c.revealed && !wasRevealed.current && s.playOnReveal) music.play(song, 20);
+    if (c.revealed && !wasRevealed.current && s.playOnReveal) music.play(song, 20, song.chorusMs);
     wasRevealed.current = c.revealed;
   }, [c.revealed, q.id]);
   const nudge = (deltaSec: number) => api(`/api/songs/${song.id}`, 'PUT', { ...song, startMs: Math.max(0, (song.startMs ?? 0) + deltaSec * 1000) });

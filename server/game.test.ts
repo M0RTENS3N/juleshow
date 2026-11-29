@@ -416,3 +416,10 @@ describe('2026-jeopardy', () => {
     expect(g.pointsFor(g.currentQuestion)).toBe(cell.points);
   });
 });
+
+describe('dansksprogede sange og omkvæd', () => {
+  it('der er mindst 8 dansksprogede sange, og Kun for mig er med', () => {
+    expect(store.listSongs().filter((x) => x.tags?.includes('dansksproget')).length).toBeGreaterThanOrEqual(8);
+    expect(store.getSong('kunformig')!.tags).toContain('dansksproget');
+  });
+});

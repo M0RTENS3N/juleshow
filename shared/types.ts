@@ -76,6 +76,8 @@ export interface Song {
   inMusicQuiz: boolean;
   /** Fx "jul" eller "dansk" – bruges til kategorier i musik-jeopardy */
   tags?: string[];
+  /** Hvor omkvædet starter (ms). Afsløring af svaret spiller herfra. */
+  chorusMs?: number;
 }
 
 export interface CategoryDef {

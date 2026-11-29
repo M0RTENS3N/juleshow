@@ -4,10 +4,13 @@ import type { Song } from './types';
 export const SONG_CATEGORIES: { id: string; name: string; icon: string; match: (s: Song) => boolean }[] = [
   { id: 'jul', name: 'Julesange', icon: '🎄', match: (s) => !!s.tags?.includes('jul') },
   { id: 'dansk', name: 'Dansk', icon: '🇩🇰', match: (s) => !!s.tags?.includes('dansk') },
+  { id: 'dansksproget', name: 'Dansksproget', icon: '🗣️', match: (s) => !!s.tags?.includes('dansksproget') },
   { id: 'mgp', name: 'MGP-bangers (børne-MGP)', icon: '🎤', match: (s) => !!s.tags?.includes('mgp') },
   { id: 'foer2000', name: 'Før 2000', icon: '📻', match: (s) => s.year < 2000 && !s.tags?.includes('jul') },
   { id: '00erne', name: "00'erne", icon: '💿', match: (s) => s.year >= 2000 && s.year < 2010 && !s.tags?.includes('jul') },
   { id: '10erne', name: "10'erne og frem", icon: '📱', match: (s) => s.year >= 2010 && !s.tags?.includes('jul') },
+  { id: '90erne', name: "90'erne", icon: '📼', match: (s) => s.year >= 1990 && s.year < 2000 && !s.tags?.includes('jul') },
+  { id: '2020erne', name: "2020'erne og frem", icon: '🆕', match: (s) => s.year >= 2020 && !s.tags?.includes('jul') },
 ];
 
 /** Passer sangen til mindst én af de valgte kategorier? (ingen valgt = alle) */
