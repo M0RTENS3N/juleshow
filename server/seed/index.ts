@@ -16,7 +16,7 @@ export { SEED_SONGS } from './songs.ts';
 export { REMOVED_SEED_IDS } from './util.ts';
 
 /** Hæves når standardspørgsmålene ændres – så opdateres eksisterende databaser */
-export const SEED_VERSION = 15;
+export const SEED_VERSION = 16;
 
 export const SEED_QUESTIONS: Question[] = [
   ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY,
