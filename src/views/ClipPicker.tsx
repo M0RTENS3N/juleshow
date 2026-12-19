@@ -177,6 +177,12 @@ export default function ClipPicker() {
             <ClipTrimmer key={src} src={src} start={draft ? undefined : start} end={draft ? undefined : end} onChange={(s, e) => void save(s, e)} />
           )}
 
+          {src && (
+            <div className="row wrap">
+              <label>Start (sek.)<input key={`s${start}`} type="number" min={0} step={0.1} defaultValue={start ?? 0} onBlur={(ev) => void save(+ev.target.value, end ?? +ev.target.value + 5)} /></label>
+              <label>Slut (sek.)<input key={`e${end}`} type="number" min={0} step={0.1} defaultValue={end ?? (start ?? 0) + 5} onBlur={(ev) => void save(start ?? 0, +ev.target.value)} /></label>
+            </div>
+          )}
           {draft && src && (
             <div className="row">
               <small className="muted">Valgt, men ikke gemt endnu. Vælg start og slut, så gemmes klippet.</small>
