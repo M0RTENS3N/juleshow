@@ -69,6 +69,8 @@ export interface Song {
   title: string;
   artist: string;
   year: number;
+  /** Manuelt valgte sangkategorier (ud over dem der følger af tags og år) */
+  categories?: string[];
   spotifyUri?: string;
   /** Filnavn i ./music til lokal afspilning */
   localFile?: string;

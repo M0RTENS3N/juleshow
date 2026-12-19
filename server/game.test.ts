@@ -3,6 +3,7 @@ import { Store } from './db';
 import { GameEngine } from './game';
 import { SEED_QUESTIONS, SEED_SONGS } from './seed/index';
 import { FULL_GAME_ORDER } from '../shared/categories';
+import { SONG_CATEGORIES } from '../shared/music';
 
 let t = 1_000_000;
 const now = () => t;
@@ -541,5 +542,14 @@ describe('jeopardy (samlet tavle)', () => {
     const g2 = new GameEngine(store, () => {}, now);
     expect(g2.state.rounds[0].categoryId).toBe('jeopardy');
     expect(g2.state.rounds[0].jeoColumns!.every((k) => k.startsWith('gak:'))).toBe(true);
+  });
+});
+
+describe('manuelle sangkategorier', () => {
+  it('en sang kan tilføjes til en kategori manuelt', () => {
+    const song = { id: 'x', title: 'x', artist: 'x', year: 1950, inMusicQuiz: true, startMs: 0, tags: [] } as any;
+    const rock = SONG_CATEGORIES.find((c) => c.id === 'rock')!;
+    expect(rock.match(song)).toBe(false);
+    expect(rock.match({ ...song, categories: ['rock'] })).toBe(true);
   });
 });

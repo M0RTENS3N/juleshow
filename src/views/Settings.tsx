@@ -301,7 +301,7 @@ function MusicSettings({ s, save }: P) {
           <button className="btn sm ghost" onClick={() => setFilt({ text: '', cat: '', quiz: 'alle', noChorus: false })}>Nulstil</button>
         </div>
         <table className="qtable">
-          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th>Omkvæd (sek)</th><th /></tr></thead>
+          <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Kategorier</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th>Omkvæd (sek)</th><th /></tr></thead>
           <tbody>
             {shown.map((song) => (
               <tr key={song.id}>
@@ -310,6 +310,22 @@ function MusicSettings({ s, save }: P) {
                 <td><input defaultValue={song.artist} onBlur={(e) => e.target.value !== song.artist && updateSong({ ...song, artist: e.target.value })} /></td>
                 <td><input type="number" style={{ width: 70 }} defaultValue={song.year} onBlur={(e) => updateSong({ ...song, year: +e.target.value })} /></td>
                 <td><input style={{ width: 90 }} placeholder="jul, dansk" defaultValue={(song.tags ?? []).join(', ')} onBlur={(e) => updateSong({ ...song, tags: e.target.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) })} /></td>
+                <td className="nowrap">
+                  {SONG_CATEGORIES.map((c) => {
+                    const on = !!song.categories?.includes(c.id);
+                    const auto = c.match({ ...song, categories: [] });
+                    return (
+                      <button
+                        key={c.id}
+                        className={`songcat ${on ? 'on' : ''}`}
+                        title={`${c.name}${auto && !on ? ' (automatisk ud fra tags/år)' : ''}`}
+                        onClick={() => updateSong({ ...song, categories: on ? (song.categories ?? []).filter((x) => x !== c.id) : [...(song.categories ?? []), c.id] })}
+                      >
+                        {c.icon}{auto && !on ? '·' : ''}
+                      </button>
+                    );
+                  })}
+                </td>
                 <td><input placeholder="spotify:track:…" defaultValue={song.spotifyUri ?? ''} onBlur={(e) => updateSong({ ...song, spotifyUri: e.target.value.trim() || undefined })} /></td>
                 <td>
                   <select value={song.localFile ?? ''} onChange={(e) => updateSong({ ...song, localFile: e.target.value || undefined })}>
