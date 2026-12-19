@@ -9,7 +9,6 @@ const round = (n: number) => Math.round(n * 10) / 10;
 export function clamp(s: number, e: number, dur: number) {
   let ns = Math.max(0, Math.min(s, dur > 0 ? dur - 0.1 : s));
   let ne = Math.max(ns + 0.1, dur > 0 ? Math.min(e, dur) : e);
-  if (ne - ns > CLIP_MAX) ne = ns + CLIP_MAX;
   return { s: round(ns), e: round(ne) };
 }
 
@@ -84,7 +83,7 @@ export function ClipTrimmer({ src, start, end, onChange }: { src: string; start?
         <button className="btn sm gold" onClick={play} disabled={!dur}>▶ Afspil klip</button>
       </div>
       <p className="muted small">
-        Klip: {round(s)} s → {round(e)} s ({round(Math.max(0, e - s))} s). Maks. {CLIP_MAX} sekunder.
+        Klip: {round(s)} s → {round(e)} s ({round(Math.max(0, e - s))} s).
       </p>
     </div>
   );

@@ -87,7 +87,7 @@ function YouTubeTrimmer({ videoId, start, end, onChange }: { videoId: string; st
         <button className="btn sm gold" onClick={play}>▶ Afspil klip</button>
       </div>
       <p className="muted small">
-        Klip: {round(s)} s → {round(e)} s ({round(Math.max(0, e - s))} s). Maks. {CLIP_MAX} sekunder.
+        Klip: {round(s)} s → {round(e)} s ({round(Math.max(0, e - s))} s).
       </p>
     </div>
   );
