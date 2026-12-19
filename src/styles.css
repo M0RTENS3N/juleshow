@@ -723,3 +723,34 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .jeo-turn { font: 2.4vw var(--display); letter-spacing: .15vw; color: #fff; padding: .6vh 2vw; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #3e63dd); box-shadow: 0 0 2vw #7c3aed88; }
 .wrong-banner { position: absolute; top: -6.5vh; right: 2vw; padding: .8vh 2vw; border-radius: 999px; background: #e5484d; font: 2vw var(--display); letter-spacing: .1vw; box-shadow: 0 0 2vw #e5484d; animation: popIn .5s both; }
 .jeo-head { overflow-wrap: anywhere; }
+
+/* Telefoner: QR-koder, afstemning og telefonens side */
+.join-qr { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.join-qr.sm img { width: 120px; height: 120px; }
+.join-qr.md img { width: 220px; height: 220px; }
+.join-item { display: flex; gap: 10px; align-items: center; background: #fff; color: #111; border-radius: 10px; padding: 8px; }
+.join-item div { display: flex; flex-direction: column; max-width: 200px; word-break: break-all; }
+.join-item small { font-size: 11px; }
+.tv-join { position: fixed; right: 24px; bottom: 24px; z-index: 5; }
+.poll-bars { display: grid; gap: 8px; margin-top: 12px; }
+.poll-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr auto; gap: 10px; align-items: center; }
+.poll-track { height: 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.poll-fill { height: 100%; background: #f5a524; transition: width 0.4s; }
+.poll-row.correct .poll-fill { background: #30a46c; }
+.phone-players { display: grid; gap: 6px; margin: 8px 0; font-size: 13px; }
+.chip { display: inline-block; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 2px 8px; margin: 2px; }
+.chip .x { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 0 0 4px; }
+.phone-page { min-height: 100vh; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+.phone-title { font-size: 28px; text-align: center; margin: 12px 0; }
+.phone-join { display: grid; gap: 14px; }
+.phone-join input { font-size: 20px; padding: 12px; }
+.phone-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; }
+.phone-team { font-weight: 800; }
+.phone-team-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.phone-status { font-size: 20px; text-align: center; }
+.phone-score { font-size: 14px; text-align: center; opacity: 0.8; }
+.buzz-btn { flex: 1; min-height: 55vh; border-radius: 24px; font-size: 56px; font-weight: 800; color: #fff; border: 0; cursor: pointer; }
+.phone-vote { display: grid; gap: 12px; }
+.vote-btn { width: 100%; padding: 20px; font-size: 20px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.3); background: #1f2937; color: #fff; text-align: left; }
+.vote-btn.picked { background: #30a46c; border-color: #30a46c; }
+.vote-btn .letter { font-weight: 800; margin-right: 8px; }

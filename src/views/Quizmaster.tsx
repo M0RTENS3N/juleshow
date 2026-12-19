@@ -1,3 +1,5 @@
+import { TEAM_HEX } from '../../shared/board';
+import { JoinQr, PollBars } from '../components/JoinQr';
 import { useEffect, useRef, useState } from 'react';
 import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/types';
@@ -93,6 +95,7 @@ export default function Quizmaster() {
 
         <aside className="qm-right">
           <BuzzerPanel view={view} send={send} />
+          <PhonePanel view={view} send={send} />
           {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
@@ -487,6 +490,43 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
       {(st.error || (s.musicSource === 'spotify' && music.spotifyError)) && (
         <p className="error">⚠ {st.error || music.spotifyError} <button className="btn sm ghost" onClick={music.retrySpotify}>Prøv igen</button></p>
       )}
+    </div>
+  );
+}
+
+/** Telefoner: QR-kode, deltagere pr. hold og afstemning */
+function PhonePanel({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const q = view.question;
+  const canVote = !!q?.options?.length;
+  const open = st.poll.open && st.poll.qid === q?.id;
+  const onThis = canVote && st.poll.qid === q?.id;
+  return (
+    <div className="panel phone-panel">
+      <h3>📱 Telefoner <small className="muted">{st.players.length} tilsluttet</small></h3>
+      <JoinQr size="sm" />
+      <div className="phone-players">
+        {st.teamIds.map((t) => {
+          const members = st.players.filter((p) => p.team === t);
+          return (
+            <div key={t}>
+              <b style={{ color: TEAM_HEX[t] }}>{st.teams[t].name}</b> ({members.length}):{' '}
+              {members.map((p) => (
+                <span key={p.id} className="chip">
+                  {p.name} <button className="x" title="Fjern" onClick={() => send('players:remove', { id: p.id })}>✕</button>
+                </span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <div className="row wrap">
+        {canVote && !open && <button className="btn sm gold" onClick={() => send('poll:open')}>📊 Åbn afstemning</button>}
+        {open && <button className="btn sm" onClick={() => send('poll:close')}>Luk afstemning</button>}
+        {onThis && <button className="btn sm ghost" onClick={() => send('poll:clear')}>Nulstil stemmer</button>}
+      </div>
+      {!canVote && <p className="muted small">Afstemning findes kun på spørgsmål med svarmuligheder.</p>}
+      {onThis && <PollBars options={q!.options!} answers={st.poll.answers} correct={st.current.revealed ? q!.answer : undefined} />}
     </div>
   );
 }

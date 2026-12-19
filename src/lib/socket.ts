@@ -4,7 +4,7 @@ import type { ClientView } from '../../shared/types';
 
 export type Send = (type: string, payload?: Record<string, any>) => Promise<boolean>;
 
-export function useGame(role: 'qm' | 'tv') {
+export function useGame(role: 'qm' | 'tv' | 'phone') {
   const [view, setView] = useState<ClientView | null>(null);
   const [connected, setConnected] = useState(false);
   const [presence, setPresence] = useState({ qm: 0, tv: 0 });

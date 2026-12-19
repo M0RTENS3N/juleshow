@@ -224,6 +224,20 @@ export interface BoardState {
   roll: { seq: number; team: TeamId; steps: number } | null;
 }
 
+/** Deltager med telefon. team er null, indtil de er placeret på et hold. */
+export interface PhonePlayer {
+  id: string;
+  name: string;
+  team: TeamId | null;
+}
+
+/** Afstemning på det aktuelle multiple choice-spørgsmål. Stemmer gælder kun for qid. */
+export interface PollState {
+  qid: string | null;
+  open: boolean;
+  answers: Record<string, number>;
+}
+
 export interface GameState {
   gameId: string | null;
   phase: Phase;
@@ -237,6 +251,8 @@ export interface GameState {
   questionIndex: number;
   current: CurrentQuestionState;
   buzzer: BuzzerState;
+  players: PhonePlayer[];
+  poll: PollState;
   timer: TimerState;
   music: MusicState;
   clip: ClipState;
@@ -284,6 +300,11 @@ export interface Settings {
   boardStepsPerPoint: number;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
+  /** Wi-Fi-QR-kode til telefonerne (tomt = ingen Wi-Fi-kode) */
+  wifiSsid: string;
+  wifiPassword: string;
+  /** Valgfri adresse telefonerne skal bruge, fx 192.168.1.20 (tomt = find automatisk) */
+  joinHost: string;
   playedHistory: string[];
 }
 

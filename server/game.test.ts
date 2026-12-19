@@ -457,3 +457,83 @@ describe('musik-jeopardy med alle kategorier', () => {
     expect(cols.every((c) => c.cells.some((x) => !x.used))).toBe(true);
   });
 });
+
+describe('telefoner', () => {
+  const startRound = (cat: any) => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: cat, count: 3 }] });
+    g.dispatch('flow:next');
+  };
+  // Går til første spørgsmål i runden, der har valgmuligheder (multiple choice)
+  const mcQuestion = () => {
+    for (let i = 0; i < 60 && !g.currentQuestion?.options?.length; i++) g.dispatch('flow:next');
+    return g.currentQuestion;
+  };
+
+  it('nye deltagere placeres i det hold med færrest', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo' });
+    expect(g.state.players.find((x) => x.id === 'b')!.team).toBe('blue');
+  });
+
+  it('afviser tomt navn, ukendt hold og ukendt deltager', () => {
+    expect(g.dispatch('phone:join', { id: 'c', name: '   ' })).toBe(false);
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    expect(g.dispatch('phone:team', { id: 'a', team: 'xx' })).toBe(false);
+    expect(g.dispatch('phone:team', { id: 'nogen', team: 'blue' })).toBe(false);
+  });
+
+  it('genindmelding beholder holdet', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna' });
+    expect(g.state.players).toHaveLength(1);
+    expect(g.state.players[0]).toMatchObject({ name: 'Anna', team: 'red' });
+  });
+
+  it('første telefon-buzz vinder, og det andet hold kan ikke buzze', () => {
+    startRound('film');
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    expect(g.dispatch('phone:buzz', { id: 'a' })).toBe(true);
+    expect(g.dispatch('phone:buzz', { id: 'b' })).toBe(false);
+    expect(g.state.buzzer.winner).toBe('red');
+    expect(g.state.buzzer.player).toBe('Ann');
+  });
+
+  it('afstemning tæller kun med åben afstemning og for det aktuelle spørgsmål', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'nostalgi', count: 10 }] });
+    g.dispatch('flow:next');
+    const first = mcQuestion();
+    expect(first?.options?.length).toBeGreaterThan(1);
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    expect(g.dispatch('phone:vote', { id: 'a', option: 0 })).toBe(false);
+    expect(g.dispatch('poll:open')).toBe(true);
+    expect(g.dispatch('phone:vote', { id: 'a', option: 1 })).toBe(true);
+    expect(g.dispatch('phone:vote', { id: 'a', option: 99 })).toBe(false);
+    expect(g.state.poll.answers).toEqual({ a: 1 });
+    g.dispatch('poll:close');
+    expect(g.dispatch('phone:vote', { id: 'a', option: 0 })).toBe(false);
+
+    // Næste spørgsmål med valgmuligheder: stemmerne fra det første må ikke følge med
+    let next = null as typeof first;
+    for (let i = 0; i < 60 && !next; i++) {
+      g.dispatch('flow:next');
+      const cur = g.currentQuestion;
+      if (cur && cur.id !== first!.id && cur.options?.length) next = cur;
+    }
+    expect(next).toBeTruthy();
+    expect(g.dispatch('poll:open')).toBe(true);
+    expect(g.state.poll.qid).toBe(next!.id);
+    expect(g.state.poll.answers).toEqual({});
+  });
+  it('afstemning kan ikke åbnes på spørgsmål uden valgmuligheder', () => {
+    startRound('film');
+    if (g.currentQuestion?.options?.length) return;
+    expect(g.dispatch('poll:open')).toBe(false);
+  });
+
+  it('telefon-deltagere kan fjernes', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('players:remove', { id: 'a' });
+    expect(g.state.players).toHaveLength(0);
+  });
+});

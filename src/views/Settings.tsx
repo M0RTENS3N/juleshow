@@ -41,7 +41,12 @@ export default function Settings() {
           <button key={id} className={tab === id ? 'active' : ''} onClick={() => { setTab(id); history.replaceState({}, '', `/settings?tab=${id}`); }}>{label}</button>
         ))}
       </nav>
-      {tab === 'spil' && <GameSettings s={s} save={save} />}
+      {tab === 'spil' && (
+        <>
+          <GameSettings s={s} save={save} />
+          <PhoneSettings s={s} save={save} />
+        </>
+      )}
       {tab === 'musik' && <MusicSettings s={s} save={save} />}
       {tab === 'buzzer' && <BuzzerHelp />}
       {tab === 'lyd' && <SoundSettings s={s} save={save} />}
@@ -324,6 +329,24 @@ function MusicSettings({ s, save }: P) {
         </table>
       </section>
     </>
+  );
+}
+
+/** Wi-Fi og adresse til QR-koden, som deltagerne scanner på TV'et */
+function PhoneSettings({ s, save }: P) {
+  return (
+    <section className="panel">
+      <h3>📱 Telefoner og Wi-Fi</h3>
+      <p className="muted small">
+        Gæster scanner QR-koden på TV'et og deltager fra deres telefon. Udfyld Wi-Fi, så telefonerne også kan forbinde til netværket direkte fra QR-koden.
+        Telefonerne skal være på samme Wi-Fi som computeren.
+      </p>
+      <div className="row wrap">
+        <label>Wi-Fi navn<input defaultValue={s.wifiSsid} onBlur={(e) => save({ wifiSsid: e.target.value.trim() })} /></label>
+        <label>Wi-Fi kodeord<input defaultValue={s.wifiPassword} onBlur={(e) => save({ wifiPassword: e.target.value })} /></label>
+        <label>Adresse (valgfri)<input placeholder="fx 192.168.1.20" defaultValue={s.joinHost} onBlur={(e) => save({ joinHost: e.target.value.trim() })} /></label>
+      </div>
+    </section>
   );
 }
 

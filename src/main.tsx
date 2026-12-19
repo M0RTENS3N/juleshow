@@ -7,6 +7,7 @@ import Quizmaster from './views/Quizmaster';
 import TV from './views/TV';
 import Editor from './views/Editor';
 import Settings from './views/Settings';
+import Phone from './views/Phone';
 import { finishLogin } from './lib/spotify';
 import { navigate } from './components/common';
 
@@ -40,6 +41,7 @@ function App() {
     case '/setup': return <Setup key={location.search} />;
     case '/editor': return <Editor />;
     case '/settings': return <Settings />;
+    case '/p': return <Phone />;
     case '/callback': return <Callback />;
     default: return <Menu />;
   }

@@ -30,6 +30,8 @@ export function initialState(settings?: Settings): GameState {
     questionIndex: 0,
     current: emptyCurrent(),
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
+    players: [],
+    poll: { qid: null, open: false, answers: {} },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
     clip: { playing: false, seq: 0 },
@@ -474,6 +476,12 @@ export class GameEngine {
 
   // ---------- Handlinger ----------
 
+  /** Holdet med færrest telefon-deltagere – bruges, når en ny deltager ikke har valgt hold */
+  private smallestTeam(): TeamId {
+    const count = (t: TeamId) => this.state.players.filter((x) => x.team === t).length;
+    return [...this.teamIds].sort((a, b) => count(a) - count(b))[0];
+  }
+
   dispatch(type: string, p: Payload = {}): boolean {
     const st = this.state;
     const q = this.currentQuestion;
@@ -719,6 +727,57 @@ export class GameEngine {
         }
         break;
 
+      case 'phone:join': {
+        const id = String(p.id ?? '').slice(0, 64);
+        const name = String(p.name ?? '').trim().slice(0, 20);
+        if (!id || !name) return false;
+        const team = this.teamIds.includes(p.team) ? (p.team as TeamId) : null;
+        const existing = st.players.find((x) => x.id === id);
+        if (existing) {
+          existing.name = name;
+          if (team) existing.team = team;
+          if (!existing.team) existing.team = this.smallestTeam();
+        } else {
+          st.players.push({ id, name, team: team ?? this.smallestTeam() });
+        }
+        break;
+      }
+      case 'phone:team': {
+        const pl = st.players.find((x) => x.id === p.id);
+        if (!pl || !this.teamIds.includes(p.team)) return false;
+        pl.team = p.team;
+        break;
+      }
+      case 'phone:buzz': {
+        // Telefon-buzz er en almindelig buzz for deltagerens hold – samme regler, første tryk vinder
+        const pl = st.players.find((x) => x.id === p.id);
+        if (!pl?.team) return false;
+        return this.dispatch('buzz', { team: pl.team, player: pl.name });
+      }
+      case 'phone:vote': {
+        const pl = st.players.find((x) => x.id === p.id);
+        const opt = Number(p.option);
+        const n = q?.options?.length ?? 0;
+        if (!pl || !q || !st.poll.open || st.poll.qid !== q.id) return false;
+        if (!Number.isInteger(opt) || opt < 0 || opt >= n) return false;
+        st.poll.answers[pl.id] = opt;
+        break;
+      }
+      case 'poll:open': {
+        if (!q?.options?.length) return false;
+        st.poll = { qid: q.id, open: true, answers: st.poll.qid === q.id ? st.poll.answers : {} };
+        break;
+      }
+      case 'poll:close':
+        st.poll.open = false;
+        break;
+      case 'poll:clear':
+        st.poll = { qid: null, open: false, answers: {} };
+        break;
+      case 'players:remove':
+        st.players = st.players.filter((x) => x.id !== p.id);
+        break;
+
       case 'buzz': {
         const team = p.team as TeamId;
         if (!this.teamIds.includes(team)) return false;
@@ -856,7 +915,7 @@ export class GameEngine {
       question: this.publicQuestion(this.currentQuestion, role, st.current.revealed, st.current.clueIndex, st.current.shown),
       nextQuestion: role === 'qm' ? this.publicQuestion(this.resolveQuestion(nextId), 'qm', true, 0) : null,
       challenge: this.publicQuestion(this.resolveQuestion(st.challenge.questionId), role, st.challenge.revealed, 0, st.challenge.shown),
-      settings: role === 'qm' ? settings : { ...settings, playedHistory: [], spotifyClientId: '' },
+      settings: role === 'qm' ? settings : { ...settings, playedHistory: [], spotifyClientId: '', wifiPassword: '' },
       categories: CATEGORIES,
       serverTime: this.now(),
     };

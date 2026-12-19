@@ -177,3 +177,7 @@ npm start         # kører serveren i produktionstilstand og åbner browseren
 ```
 
 Konfiguration: kopiér `.env.example` til `.env` (PORT, SPOTIFY_CLIENT_ID, DB_PATH).
+
+## Telefoner
+
+Deltagere kan deltage fra deres telefon via QR-kode på TV'et: buzz, svar og afstemning. Wi-Fi-oplysninger sættes under Indstillinger → Hold & spil. Se GUIDE.md for detaljer.
