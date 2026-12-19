@@ -33,11 +33,11 @@ export const FILMJEOPARDY = [
   q('open', H, 'Hvilken skuespiller spillede Alex i A Clockwork Orange (1971)?', 'Malcolm McDowell', { subtype: 'Skuespillere', points: 500 }),
 
   // Filmklip (klip tilføjes i editoren)
-  q('open', E, 'Hvilken film er klippet fra?', 'Titanic', { subtype: 'Filmklip', points: 100, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Kiz8svSUs10', start: 0, end: 25 } }),
-  q('open', M, 'Hvilken film er klippet fra?', 'Terminator', { subtype: 'Filmklip', points: 200, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Lj5bciUc1G0', start: 0, end: 25 } }),
-  q('open', M, 'Hvilken film er klippet fra?', 'Forrest Gump', { subtype: 'Filmklip', points: 300, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=4pfFRYH4UPk', start: 0, end: 25 } }),
-  q('open', H, 'Hvilken film er klippet fra?', 'Apollo 13', { subtype: 'Filmklip', points: 400, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=YwG4F-16Tno', start: 0, end: 25 } }),
-  q('open', H, 'Hvilken film er klippet fra?', 'Star Wars', { subtype: 'Filmklip', points: 500, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=pOVnogzqkXw', start: 0, end: 25 } }),
+  q('open', E, 'Hvilken film er klippet fra?', 'Titanic', { subtype: 'Filmklip', points: 100, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Kiz8svSUs10', start: 0, end: 5 } }),
+  q('open', M, 'Hvilken film er klippet fra?', 'Terminator', { subtype: 'Filmklip', points: 200, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=Lj5bciUc1G0', start: 0, end: 5 } }),
+  q('open', M, 'Hvilken film er klippet fra?', 'Forrest Gump', { subtype: 'Filmklip', points: 300, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=4pfFRYH4UPk', start: 0, end: 5 } }),
+  q('open', H, 'Hvilken film er klippet fra?', 'Apollo 13', { subtype: 'Filmklip', points: 400, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=YwG4F-16Tno', start: 0, end: 5 } }),
+  q('open', H, 'Hvilken film er klippet fra?', 'Star Wars', { subtype: 'Filmklip', points: 500, media: { kind: 'youtube', src: 'https://www.youtube.com/watch?v=pOVnogzqkXw', start: 0, end: 5 } }),
   // Dansk film
   q('open', E, 'Hvilken dansk film fra 2005 har Mads Mikkelsen som præsten Ivan?', 'Adams æbler', { subtype: 'Dansk film', points: 100 }),
   q('open', E, 'Hvem spillede Egon Olsen i Olsen-banden?', 'Ove Sprogøe', { subtype: 'Dansk film', points: 200 }),

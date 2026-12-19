@@ -30,6 +30,11 @@ export class Store {
   migrateSeed() {
     const current = this.getKV<number>('seedVersion') ?? 1;
     if (current >= SEED_VERSION) return;
+    // Film-quizzen: rettet sværhedsgrad, og filmklip i Film-jeopardy er kortet til 5 sekunder
+    if (current < 18) {
+      this.db.prepare("DELETE FROM questions WHERE id IN ('film-008', 'film-022', 'film-023')").run();
+      this.db.prepare("DELETE FROM questions WHERE category = 'filmjeopardy' AND json_extract(data, '$.subtype') = 'Filmklip'").run();
+    }
     // CS:GO-kategorien er fjernet fra den offentlige version
     if (current < 15) this.db.prepare("DELETE FROM questions WHERE category = 'csgo'").run();
     // Rettede spørgsmål: gamle rækker slettes, så de indsættes igen med ny tekst

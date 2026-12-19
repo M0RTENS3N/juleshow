@@ -382,6 +382,15 @@ describe('dansksprogede sange og omkvæd', () => {
   });
 });
 
+describe('klip', () => {
+  it('alle filmklip er højst 5 sekunder', () => {
+    for (const q of SEED_QUESTIONS) {
+      const m = q.media;
+      if (m && m.start !== undefined && m.end !== undefined) expect(m.end - m.start, q.id).toBeLessThanOrEqual(5);
+    }
+  });
+});
+
 describe('telefoner', () => {
   const startRound = (cat: any) => {
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: cat, count: 3 }] });
