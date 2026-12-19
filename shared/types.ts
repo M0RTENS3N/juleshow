@@ -19,7 +19,8 @@ export type CategoryId =
   | 'nostalgi'
   | 'umulige'
   | 'julekalender'
-  | 'musikjeopardy'
+  | 'jeopardy'
+  // Spørgsmålspuljer til jeopardy-tavlen (vises ikke i menuen)
   | 'gak'
   | 'filmjeopardy'
   | 'udfordring';
@@ -106,6 +107,8 @@ export interface RoundPlan {
   questionIds: string[];
   /** Musikquiz / musik-jeopardy: valgte sangkategorier (tom = alle) */
   songCats?: string[];
+  /** Jeopardy: de valgte kolonner (nøgler fra shared/jeopardy.ts) */
+  jeoColumns?: string[];
 }
 
 export interface ScoreEvent {
@@ -200,7 +203,7 @@ export interface JeopardyCell {
 }
 
 export interface JeopardyState {
-  columns: { name: string; cells: JeopardyCell[] }[];
+  columns: { key?: string; name: string; cells: JeopardyCell[] }[];
   active: { col: number; row: number } | null;
   /** Hvilken tur det er at vælge felt (holdene skiftes) */
   turn?: number;

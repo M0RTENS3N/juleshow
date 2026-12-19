@@ -2,7 +2,8 @@ import type {
   CategoryId, ClientView, Difficulty, FxType, GameState, JeopardyState, PublicQuestion, Question, RoundPlan, Settings, TeamId,
 } from '../shared/types';
 import { ALL_TEAM_IDS, TEAM_IDS } from '../shared/types';
-import { CATEGORIES, categoryById, FULL_GAME_ORDER, isJeopardyCat, isQuestionJeopardy } from '../shared/categories';
+import { CATEGORIES, categoryById, FULL_GAME_ORDER, isJeopardyCat } from '../shared/categories';
+import { DEFAULT_JEO_COLUMNS, JEO_COLUMNS, JEO_POINTS, JEO_SECONDS, LEGACY_JEO_CATEGORIES, legacyJeoColumns } from '../shared/jeopardy';
 import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
@@ -61,7 +62,7 @@ export interface NewGameOptions {
   mode: 'full' | 'free';
   /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
   teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
-  plan?: { categoryId: CategoryId; count?: number; songCats?: string[] }[];
+  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[] }[];
   /** Spil som brætspil: point omsættes til skridt */
   board?: boolean;
   difficulty?: Settings['difficulty'];
@@ -83,6 +84,15 @@ export class GameEngine {
     // Ældre gemte spil havde kun rød/blå og intet teamIds-felt
     if (!this.state.teamIds?.length) this.state.teamIds = ALL_TEAM_IDS.filter((t) => this.state.teams[t]);
     if (this.state.jeopardy === undefined) this.state.jeopardy = null;
+    // Gemte spil fra de gamle, separate jeopardy-kategorier samles i den nye
+    for (const r of this.state.rounds) {
+      if (LEGACY_JEO_CATEGORIES.includes(r.categoryId as string)) {
+        r.jeoColumns = legacyJeoColumns(r.categoryId as string);
+        r.categoryId = 'jeopardy';
+        this.state.jeopardy = null;
+        if (r === this.currentRound && ['roundIntro', 'question'].includes(this.state.phase)) this.state.jeopardy = this.buildJeopardy(r.jeoColumns);
+      }
+    }
     if (!this.state.board) this.state.board = initialState(this.settings).board;
     if (this.state.timer.running) this.scheduleTimer();
   }
@@ -142,10 +152,10 @@ export class GameEngine {
     return new Set([...this.state.usedQuestionIds, ...this.state.rounds.flatMap((r) => r.questionIds)]);
   }
 
-  private buildRound(categoryId: CategoryId, count?: number, difficulty?: Settings['difficulty'], songCats?: string[]): RoundPlan {
-    const cats = categoryId === 'musik' || categoryId === 'musikjeopardy' ? songCats?.filter(Boolean) : undefined;
-    if (isQuestionJeopardy(categoryId)) return { categoryId, questionIds: [] }; // tavlen bygges, når runden starter
-    if (categoryId === 'musikjeopardy') return { categoryId, questionIds: [], songCats: cats }; // tavlen bygges, når runden starter
+  private buildRound(categoryId: CategoryId, count?: number, difficulty?: Settings['difficulty'], songCats?: string[], jeoColumns?: string[]): RoundPlan {
+    const cats = categoryId === 'musik' ? songCats?.filter(Boolean) : undefined;
+    // Jeopardy: tavlen bygges, når runden starter
+    if (categoryId === 'jeopardy') return { categoryId, questionIds: [], jeoColumns: jeoColumns?.length ? jeoColumns : DEFAULT_JEO_COLUMNS };
     const s = this.settings;
     const n = count ?? s.categories[categoryId]?.count ?? categoryById(categoryId)?.count ?? 8;
     return { categoryId, songCats: cats, questionIds: this.pickQuestions(categoryId, n, difficulty ?? s.difficulty, this.allPlannedIds(), cats) };
@@ -204,52 +214,36 @@ export class GameEngine {
     }
   }
 
-  // ---------- Musik-jeopardy ----------
+  // ---------- Jeopardy (samlet tavle) ----------
 
-  private buildJeopardy(): JeopardyState {
-    const s = this.settings;
+  /** Tavlen: én kolonne pr. valgt kategori (musik, Året der Gak eller Film) med felterne 100–500 point */
+  private buildJeopardy(keys: string[]): JeopardyState {
     const used = new Set(this.state.usedQuestionIds);
-    const history = new Set(s.playedHistory);
-    // Rækker: flest sekunder (færrest point) øverst
-    const rows = s.musicSnippets.map((sec, i) => ({ seconds: sec, points: s.musicPoints[i] ?? 1 })).sort((a, b) => b.seconds - a.seconds);
+    const history = new Set(this.settings.playedHistory);
     const songs = this.store.listSongs().filter((x) => !used.has('song:' + x.id));
-    const taken = new Set<string>();
+    const takenSongs = new Set<string>();
+    const takenQuestions = new Set<string>();
     const columns: JeopardyState['columns'] = [];
-    const chosen = this.currentRound?.songCats?.filter((c) => c !== 'alle');
-    for (const col of SONG_CATEGORIES.filter((c) => !chosen?.length || chosen.includes(c.id))) {
-      const all = songs.filter((x) => col.match(x));
-      if (!all.length) continue;
-      const candidates = all.filter((x) => !taken.has(x.id));
-      const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id))), ...shuffle(all.filter((x) => taken.has(x.id)))];
-      columns.push({
-        name: col.short ?? col.name,
-        cells: rows.map((r, i) => {
-          const song = ordered[i];
-          if (song) taken.add(song.id);
-          return { seconds: r.seconds, points: r.points, songId: song?.id ?? null, used: !song };
-        }),
+    for (const key of [...new Set(keys)]) {
+      const def = JEO_COLUMNS.find((c) => c.key === key);
+      if (!def) continue;
+      const songCat = key.startsWith('song:') ? SONG_CATEGORIES.find((c) => 'song:' + c.id === key) : undefined;
+      const subtype = key.slice(key.indexOf(':') + 1);
+      const questions = songCat ? [] : this.store.listQuestions(key.startsWith('gak:') ? 'gak' : 'filmjeopardy').filter((q) => q.subtype === subtype && !used.has(q.id));
+      const cells = JEO_POINTS.map((points, row) => {
+        if (songCat) {
+          const candidates = songs.filter((x) => songCat.match(x) && !takenSongs.has(x.id));
+          const ordered = [...shuffle(candidates.filter((x) => !history.has('song:' + x.id))), ...shuffle(candidates.filter((x) => history.has('song:' + x.id)))];
+          const song = ordered[0];
+          if (song) takenSongs.add(song.id);
+          return { seconds: JEO_SECONDS[row], points, songId: song?.id ?? null, used: !song };
+        }
+        const q = shuffle(questions.filter((x) => x.points === points && !takenQuestions.has(x.id)))[0];
+        if (q) takenQuestions.add(q.id);
+        return { seconds: 0, points, songId: null, questionId: q?.id ?? null, label: '?', used: !q };
       });
+      columns.push({ key, name: def.name, cells });
     }
-    return { columns, active: null };
-  }
-
-  /** 2026-jeopardy: spørgsmål grupperet på underkategori – point er felterne */
-  private buildQuestionJeopardy(cat: string): JeopardyState {
-    const used = new Set(this.state.usedQuestionIds);
-    const groups = new Map<string, Question[]>();
-    for (const q of this.store.listQuestions(cat)) {
-      if (used.has(q.id)) continue;
-      const key = q.subtype ?? 'Andet';
-      groups.set(key, [...(groups.get(key) ?? []), q]);
-    }
-    const columns: JeopardyState['columns'] = [...groups.entries()].slice(0, 7).map(([name, qs]) => ({
-      name,
-      cells: qs.sort((a, b) => (a.points ?? 0) - (b.points ?? 0)).slice(0, 5)
-        .map((q) => ({ seconds: 0, points: q.points ?? 100, songId: null, questionId: q.id, label: '?', used: false })),
-    }));
-    // Alle kolonner får lige mange felter (tomme felter er markeret som brugt)
-    const rows = Math.max(0, ...columns.map((c) => c.cells.length));
-    for (const c of columns) while (c.cells.length < rows) c.cells.push({ seconds: 0, points: 0, songId: null, questionId: null, label: '', used: true });
     return { columns, active: null };
   }
 
@@ -381,7 +375,7 @@ export class GameEngine {
     st.phase = 'roundIntro';
     st.current = emptyCurrent();
     const jc = this.currentRound?.categoryId;
-    st.jeopardy = jc === 'musikjeopardy' ? this.buildJeopardy() : isQuestionJeopardy(jc) ? this.buildQuestionJeopardy(jc as string) : null;
+    st.jeopardy = jc === 'jeopardy' ? this.buildJeopardy(this.currentRound?.jeoColumns ?? []) : null;
     this.resetBuzzer();
     this.stopTimer(this.categorySeconds(this.currentRound?.categoryId));
     this.fx('start');
@@ -458,7 +452,7 @@ export class GameEngine {
     });
     st.fx = { seq: this.state.fx.seq + 1, type: 'start', team: null };
     this.state = st;
-    const plan: { categoryId: CategoryId; count?: number; songCats?: string[] }[] = opts.plan?.length
+    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[] }[] = opts.plan?.length
       ? opts.plan
       : opts.mode === 'full'
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
@@ -468,7 +462,7 @@ export class GameEngine {
     this.state.board.pos = Object.fromEntries(this.state.teamIds.map((t) => [t, 0]));
     this.state.board.card = null;
     this.state.board.finished = null;
-    for (const p of plan) this.state.rounds.push(this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats));
+    for (const p of plan) this.state.rounds.push(this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats, p.jeoColumns));
     if (opts.mode === 'full') this.state.phase = 'intro';
     else if (this.state.rounds.length) this.gotoRound(0);
     else this.state.phase = 'lobby';
@@ -542,7 +536,7 @@ export class GameEngine {
         this.endRound();
         break;
       case 'round:add': {
-        st.rounds.push(this.buildRound(p.categoryId, p.count, p.difficulty, p.songCats));
+        st.rounds.push(this.buildRound(p.categoryId, p.count, p.difficulty, p.songCats, p.jeoColumns));
         if (p.start) this.gotoRound(st.rounds.length - 1);
         break;
       }
@@ -584,11 +578,11 @@ export class GameEngine {
         break;
       case 'q:skip': {
         const jeo = st.jeopardy;
-        if (jeo?.active && this.isJeopardyRound && isQuestionJeopardy(this.currentRound?.categoryId)) return false;
+        if (jeo?.active && this.isJeopardyRound && jeo.columns[jeo.active.col]?.cells[jeo.active.row]?.questionId) return false;
         if (jeo?.active && this.isJeopardyRound) {
           // Jeopardy: find en anden sang til samme felt
-          const colName = jeo.columns[jeo.active.col].name;
-          const col = SONG_CATEGORIES.find((c) => (c.short ?? c.name) === colName);
+          const key = jeo.columns[jeo.active.col].key;
+          const col = SONG_CATEGORIES.find((c) => 'song:' + c.id === key);
           const onBoard = new Set(jeo.columns.flatMap((c) => c.cells.map((x) => x.songId)));
           const used = new Set(st.usedQuestionIds);
           const next = shuffle(this.store.listSongs().filter((x) => col?.match(x) && !onBoard.has(x.id) && !used.has('song:' + x.id)))[0];
@@ -773,6 +767,12 @@ export class GameEngine {
         break;
       case 'poll:clear':
         st.poll = { qid: null, open: false, answers: {} };
+        break;
+      case 'players:balance':
+        // Fordel deltagerne jævnt på holdene i den rækkefølge, de meldte sig til
+        st.players.forEach((pl, i) => {
+          pl.team = this.teamIds[i % this.teamIds.length];
+        });
         break;
       case 'players:remove':
         st.players = st.players.filter((x) => x.id !== p.id);
