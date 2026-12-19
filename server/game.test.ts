@@ -476,9 +476,10 @@ describe('jeopardy (samlet tavle)', () => {
     for (const c of jeo.columns) expect(c.cells.map((x) => x.points)).toEqual([100, 200, 300, 400, 500]);
   });
 
-  it('musikfelterne spiller 1, 3, 5, 10 og 15 sekunder', () => {
+  it('musikfelterne spiller 15, 10, 5, 3 og 1 sekunder – det korteste klip giver flest point', () => {
     const jeo = start(['song:jul']);
-    expect(jeo.columns[0].cells.map((x) => x.seconds)).toEqual([1, 3, 5, 10, 15]);
+    expect(jeo.columns[0].cells.map((x) => x.seconds)).toEqual([15, 10, 5, 3, 1]);
+    expect(jeo.columns[0].cells.map((x) => x.points)).toEqual([100, 200, 300, 400, 500]);
     expect(jeo.columns[0].cells.every((x) => !!x.songId)).toBe(true);
   });
 
@@ -503,7 +504,7 @@ describe('jeopardy (samlet tavle)', () => {
 
   it('musikfelt spiller sangen og giver feltets point til holdet med tur', () => {
     const jeo = start(['song:jul']);
-    const cell = jeo.columns[0].cells[4]; // 500 point = 15 sekunder
+    const cell = jeo.columns[0].cells[4]; // 500 point = 1 sekund
     expect(g.dispatch('jeo:pick', { col: 0, row: 4 })).toBe(true);
     expect(g.currentQuestion!.type).toBe('music');
     const turn = g.state.teamIds[0];

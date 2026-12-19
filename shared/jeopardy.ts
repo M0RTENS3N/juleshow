@@ -2,8 +2,8 @@ import { SONG_CATEGORIES } from './music';
 
 /** Hver kategori har fem felter. Point er rækkerne, fra øverst (100) til nederst (500). */
 export const JEO_POINTS = [100, 200, 300, 400, 500];
-/** Musik-felterne: 100 point = 1 sekund … 500 point = 15 sekunder */
-export const JEO_SECONDS = [1, 3, 5, 10, 15];
+/** Musik-felterne: det sværeste (500 point) er det korteste klip. 500 point = 1 sekund … 100 point = 15 sekunder */
+export const JEO_SECONDS = [15, 10, 5, 3, 1];
 
 export const GAK_SUBTYPES = ['Politik', 'Skandaler', 'Sport', 'Film', 'Kultur', 'Kendte', 'Verden'];
 export const FILM_SUBTYPES = ['Citater', 'Emojis', 'Beskrivelse', 'Skuespillere', 'Filmklip', 'Dansk film'];
