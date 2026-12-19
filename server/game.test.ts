@@ -30,10 +30,6 @@ describe('spørgsmålsdatabase', () => {
   it('har nok spørgsmål til mindst to fulde spil i hver kategori', () => {
     for (const cat of FULL_GAME_ORDER) expect(g.pool(cat).length, cat).toBeGreaterThanOrEqual(12);
   });
-  it('CS:GO-runden nævner ikke CS2', () => {
-    for (const q of SEED_QUESTIONS.filter((q) => q.category === 'csgo'))
-      expect(JSON.stringify(q)).not.toMatch(/\bCS2\b|Counter-Strike 2/);
-  });
 });
 
 describe('fuldt spil', () => {
@@ -131,7 +127,7 @@ describe('point', () => {
     expect(g.roundScores(0).red).toBe(3);
   });
   it('TV ser ikke spørgsmålet, før quizmaster viser det', () => {
-    startRound('csgo');
+    startRound('film');
     const hidden = g.view('tv').question!;
     expect(hidden.concealed).toBe(true);
     expect(hidden.question).toBe('');
@@ -142,7 +138,7 @@ describe('point', () => {
     expect(g.view('tv').question!.answer).toBeUndefined();
   });
   it('TV får ikke facit før afsløring', () => {
-    startRound('csgo');
+    startRound('film');
     g.dispatch('q:show');
     expect(g.view('tv').question!.answer).toBeUndefined();
     expect(g.view('qm').question!.answer).toBeTruthy();
@@ -221,7 +217,7 @@ describe('rundeintroduktioner', () => {
     }
     expect(roundIntro('musik', g.settings, 8).script).toContain('fire point');
     expect(roundIntro('reaktion', g.settings, 8).script).toContain('SOLO');
-    expect(roundIntro('csgo', g.settings, 8).mode).toBe('write');
+    expect(roundIntro('sandtfalsk', g.settings, 8).mode).toBe('write');
     expect(roundIntro('umulige', g.settings, 8).mode).toBe('alternate');
   });
 });

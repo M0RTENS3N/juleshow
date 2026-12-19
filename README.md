@@ -1,36 +1,16 @@
 # 🎄 JULESHOW – interaktivt julequiz-gameshow
 
-Et gameshow til juleaftenen med to hold, en quizmaster, et fjernsyn og en computer.
-Quizmaster styrer alt fra sin computer, mens TV'et viser selve showet. Begge skærme er synkroniserede via en lokal server.
+Et gameshow med to (eller flere) hold, en quizmaster, et fjernsyn og en computer.
+Quizmaster styrer alt fra sin computer, mens TV'et viser selve showet. Begge skærme er synkroniserede via en lokal server, der kører på din egen computer.
 
-## Hurtigst: Juleshow.exe
+**Første gang?** Læs den trin-for-trin guide: **[GUIDE.md](GUIDE.md)** (Windows og Mac).
 
-Hent **Juleshow.exe** under *Releases* på GitHub, eller byg den selv med `npm run build:exe` (den lægges i `release/`).
+## Start på et hurtigt blik
 
-- Læg exe-filen i sin egen mappe, fx `Skrivebord\JULESHOW\`, og dobbeltklik. Serveren starter, og browseren åbner automatisk.
-- Database (`data/`), uploads og `music/` gemmes i samme mappe som exe-filen, så point og spørgsmål bliver liggende.
-- Luk det sorte vindue for at stoppe JULESHOW. Dobbeltklikker man igen, mens den kører, åbnes bare browseren.
-- Kræver ikke Node.js. Filen fylder ca. 96 MB, fordi Node.js er bygget ind.
-- Windows SmartScreen kan advare, fordi filen ikke er kodesigneret. Vælg *Flere oplysninger → Kør alligevel*.
-- Egne lydeffekter: læg `sfx_<navn>.wav` i en `sounds/`-mappe ved siden af exe-filen.
+- **Windows:** dobbeltklik på `start.bat`
+- **Mac:** dobbeltklik på `start.command`
 
-## Kom i gang fra kildekoden (Windows)
-
-Kræver **Node.js 22.5 eller nyere** (bruger den indbyggede `node:sqlite`, så intet skal kompileres).
-
-```bash
-npm install
-npm run build
-npm start
-```
-
-Eller dobbeltklik på **`start.bat`**.
-
-Åbn derefter **http://127.0.0.1:3000** i Chrome eller Edge (brug `127.0.0.1` og ikke `localhost` – Spotify-login kræver det).
-
-1. Klik **📺 Åbn TV-visning**. Har du to skærme, åbner Chrome vinduet direkte på den anden skærm (giv adgang til "vinduesplacering" første gang).
-2. Træk TV-vinduet over på fjernsynet, og tryk **F** for fuld skærm.
-3. Vælg **Start fuldt spil** eller **Vælg enkelte runder** i quizmaster-vinduet.
+Første gang installerer launcheren det nødvendige (kræver Node.js, se guiden). Derefter åbner browseren automatisk på **http://127.0.0.1:3000**.
 
 Udvikling med hot reload: `npm run dev` (åbn http://127.0.0.1:5173).
 
@@ -53,17 +33,17 @@ Spørgsmål, der er spillet før, bliver fravalgt i nye spil, til alle er brugt 
 ### Runderne
 
 1. **Musikquiz** – 1/5/10/20 sek. klip = 4/3/2/1 point
-2. **CS:GO Quiz** – kun Counter-Strike: Global Offensive (2012–2023), ingen CS2
-3. **Før eller efter** – udkom sangen før eller efter årstallet?
-4. **Julespørgsmål** – skøre og overraskende
-5. **Gæt filmen** – emojis, citater og beskrivelser
-6. **Hvem er jeg?** – 3/2/1 point efter antal ledetråde
-7. **Sandt eller falsk** – med forklaring efter afsløring
-8. **Reaktionskamp** – buzzerrunde; forkert svar giver modstanderen chancen
-9. **Nostalgirunden 03** – 00'erne og 10'erne
-10. **Umulige spørgsmål** – med bonuspoint for præcision
+2. **Før eller efter** – udkom sangen før eller efter årstallet?
+3. **Julespørgsmål** – skøre og overraskende
+4. **Gæt filmen** – emojis, citater og beskrivelser
+5. **Hvem er jeg?** – 3/2/1 point efter antal ledetråde
+6. **Sandt eller falsk** – med forklaring efter afsløring
+7. **Reaktionskamp** – buzzerrunde; forkert svar giver modstanderen chancen
+8. **Nostalgirunden 03** – 00'erne og 10'erne
+9. **Umulige spørgsmål** – med bonuspoint for præcision
+10. **Julekalender-quiz 2008–2016** – kan I huske julekalenderne?
 
-Databasen har ca. 400 spørgsmål og 85 sange, nok til flere spil.
+Databasen har ca. 400 spørgsmål og over 100 sange, nok til flere spil.
 
 ## Buzzer (fysisk, batteridrevet – manuel registrering)
 
@@ -85,19 +65,21 @@ TV-vinduet er kun en visning. Alle handlinger sendes fra quizmaster-vinduet.
 | Kategori | Svarform |
 |---|---|
 | Musikquiz, Julespørgsmål, Gæt filmen, Hvem er jeg, Reaktionskamp, Nostalgi, Julekalender | ⚡ Først til at buzze |
-| CS:GO, Sandt eller falsk | ✍️ Alle hold skriver svaret ned |
+| Sandt eller falsk | ✍️ Alle hold skriver svaret ned |
 | Før eller efter, Umulige spørgsmål (dobbelt point) | 🔁 Holdene skiftes til at svare. TV'et viser, hvis tur det er |
 
 - TV'ets rundeintro viser kun, hvordan spørgsmålene stilles. Regler og point forklarer quizmaster via manuskriptet.
-- **Reaktionskamp – SOLO:** Ca. hvert tredje spørgsmål får et SOLO-skilt et tilfældigt sted på TV'et. Så må kun personen, der buzzede, svare. SOLO-skiltet placeres altid i et frit område, så det aldrig dækker tekst. SOLO kan slås helt fra med kontakten i quizmaster-panelet eller under Indstillinger. Så forsvinder det også fra manuskriptet. Quizmaster kan også gøre et enkelt spørgsmål til SOLO, flytte skiltet eller fjerne det.
+- **Reaktionskamp – SOLO:** Ca. hvert tredje spørgsmål får et SOLO-skilt et tilfældigt sted på TV'et. Så må kun personen, der buzzede, svare. SOLO kan slås helt fra med kontakten i quizmaster-panelet eller under Indstillinger. Quizmaster kan også gøre et enkelt spørgsmål til SOLO, flytte skiltet eller fjerne det.
 
 ## Musik-jeopardy
 
-Vælg **🎹 Musik-jeopardy** i menuen, eller tilføj runden i fri spiltilstand. Tavlen har kategorierne *Julesange, Dansk, Før 2000, 00'erne og 10'erne og frem*, og hver kategori har felterne 20/10/5/1 sekund til 1/2/3/4 point. Klik på et felt, så spiller sangen automatisk i præcis så mange sekunder. Kategorierne bygger på sangenes år og tags (`jul`, `dansk`), som kan redigeres i sanglisten.
+Vælg **🎹 Musik-jeopardy** i menuen, eller tilføj runden i fri spiltilstand. Tavlen har kategorier fra sangbiblioteket, og hver kategori har felterne 20/10/5/1 sekund til 1/2/3/4 point. Klik på et felt, så spiller sangen automatisk i præcis så mange sekunder. Kategorierne bygger på sangenes år og tags (`jul`, `dansk`, `rock` m.fl.), som kan redigeres i sanglisten.
+
+Der findes også **Året der Gak** (politik, skandaler, sport, film, kultur, kendte og verden) og **Film-jeopardy** (citater, emojis, skuespillere, filmklip og dansk film). Begge spilles som jeopardy: kun holdet med tur må svare, og man får minuspoint ved forkert svar.
 
 ## Vælg sangkategori
 
-Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilføj runde" i lobbyen, kan du vælge en eller flere sangkategorier: **Julesange, Dansk, MGP-bangers (børnenes MGP-vindere 2002–2015), Før 2000, 00'erne og 10'erne og frem**. Antallet af sange står ved hver kategori.
+Når du vælger Musikquiz eller Musik-jeopardy i opsætningen eller under "Tilføj runde" i lobbyen, kan du vælge en eller flere sangkategorier: **Julesange, Dansk, Dansksproget, MGP-bangers (børnenes MGP-vindere), Rock, Før 2000, 90'erne, 00'erne, 10'erne og 2020'erne og frem**. Antallet af sange står ved hver kategori.
 - Musikquiz: Runden bruger kun sange fra de valgte kategorier, også sange der ikke er markeret "med i musikquiz". *Spring over* henter også fra samme kategori.
 - Musik-jeopardy: De valgte kategorier bliver kolonnerne på tavlen.
 - **🔀 Alle sange** (standard i musikquizzen) bruger hele sangbiblioteket i tilfældig rækkefølge. *Udvalgte* bruger kun sange, der er markeret "med i musikquizzen". I sanglisten kan alle vælges eller fravælges med ét klik.
@@ -116,7 +98,6 @@ Når quizmaster trykker **Afslør svar**, eller når der gives point, og svaret 
 
 Spørgsmålet står kun på quizmasterens skærm. TV'et viser "🎙️ Lyt godt efter… Quizmaster læser spørgsmålet op" med kategori, nedtælling og (ved musik) lydvisning.
 Når spørgsmålet er læst op, trykker quizmaster **📺 Vis spørgsmål på TV** (eller tasten `V`), og spørgsmålet, svarmulighederne og billederne kommer frem på TV'et.
-Det samme gælder de individuelle udfordringer. Ved Tabu kan man lade ordet blive på quizmasterens skærm.
 Når svaret afsløres, eller der gives point, vises spørgsmålet automatisk. Under Indstillinger → Hold & spil kan man vælge at vise spørgsmålene med det samme.
 
 ### Hvem er jeg? – én ledetråd ad gangen
@@ -166,24 +147,6 @@ Vælg kilde under **Indstillinger → Musik**:
 
 Lydeffekterne lægges i `public/sounds/sfx_<navn>.wav`: `start, question, correct, wrong, buzzer, points, roundend, winner, timeup`. Mangler en fil, springes lyden over. Lyden kan slås fra og afspilles fra TV-vinduet, quizmaster-vinduet eller begge.
 
-## Teknik
-
-- **Frontend:** React 19 + TypeScript + Vite, egen CSS
-- **Backend:** Node.js + Express + Socket.IO (`server/`)
-- **Database:** SQLite via `node:sqlite` (`data/juleshow.db`)
-- **Delte typer:** `shared/`
-- **Spørgsmålsdata:** `server/seed/*.ts` (lægges i databasen ved første start)
-
-Serveren holder hele spiltilstanden. Klienterne sender handlinger og modtager tilstanden. TV-klienten får en filtreret udgave uden facit, sangtitler eller forklaringer, indtil quizmaster afslører svaret. TV-vinduet må kun sende buzzer- og timerhandlinger.
-
-```bash
-npm test          # spilmotor, point, buzzer, persistens, datavalidering
-npm run typecheck
-npm run build
-```
-
-Konfiguration: kopiér `.env.example` til `.env` (PORT, SPOTIFY_CLIENT_ID, DB_PATH).
-
 ## Brætspil-mode
 
 Vælg **🎲 Brætspil-mode** i menuen, eller tilføj "🎲 Spil som brætspil" i opsætningen. Så er point ikke længere det eneste, der tæller: **hver point giver skridt på brættet** (standard 3 skridt pr. point, kan ændres under Indstillinger). Alle spørgsmål, kategorier og svarformer virker som før.
@@ -195,3 +158,22 @@ Vælg **🎲 Brætspil-mode** i menuen, eller tilføj "🎲 Spil som brætspil" 
 - Kortenes navne og tekster ligger i `shared/board.ts`, så de let kan ændres.
 
 **Drik er altid valgfrit:** Kortene med "tag en tår" nævner også vand som et lige så godt valg. Kortenes tekster ligger i `shared/board.ts`.
+
+## Teknik
+
+- **Frontend:** React 19 + TypeScript + Vite, egen CSS
+- **Backend:** Node.js + Express + Socket.IO (`server/`)
+- **Database:** SQLite via `node:sqlite` (`data/juleshow.db`) – kræver Node.js 22.13 eller nyere, intet skal kompileres
+- **Delte typer:** `shared/`
+- **Spørgsmålsdata:** `server/seed/*.ts` (lægges i databasen ved første start)
+
+Serveren holder hele spiltilstanden. Klienterne sender handlinger og modtager tilstanden. TV-klienten får en filtreret udgave uden facit, sangtitler eller forklaringer, indtil quizmaster afslører svaret. TV-vinduet må kun sende buzzer- og timerhandlinger.
+
+```bash
+npm test          # spilmotor, point, buzzer, persistens, datavalidering
+npm run typecheck
+npm run build
+npm start         # kører serveren i produktionstilstand og åbner browseren
+```
+
+Konfiguration: kopiér `.env.example` til `.env` (PORT, SPOTIFY_CLIENT_ID, DB_PATH).

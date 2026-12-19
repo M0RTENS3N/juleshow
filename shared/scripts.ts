@@ -49,17 +49,6 @@ ${how} I skal gætte både kunstner og sangtitel, og det er quizmaster, der afg�
 Så spids ørerne – nu skal vi se, hvem der egentlig har hørt efter gennem årene!`;
       break;
     }
-    case 'csgo':
-      script = `Nu skal vi tilbage til dengang, man købte AWP på eco-runder og råbte ad hinanden over Teamspeak. Det her er CS:GO-runden!
-
-Og lad mig sige det med det samme: Det handler om Counter-Strike: Global Offensive. Ikke CS2. Nævner nogen CS2, mister de respekt – ikke point, men respekt.
-
-I har alle spillet i årevis, så spørgsmålene er derefter: Majors, finaler, pro-spillere, priser og mekanik helt ned i detaljen.
-
-${how} ${pts}
-
-Rush B, ingen stop!`;
-      break;
     case 'foerefter':
       script = `Nu bliver det lidt snedigt. Det her er "Før eller efter"!
 
