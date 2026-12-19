@@ -43,9 +43,9 @@ export const FILMJEOPARDY = [
   q('open', H, 'Hvilken dansk komedie fra 2011 handler om et klassemøde?', 'Klassefesten', { subtype: 'Dansk film', points: 500 }),
 
   // Filmklip: klippet vælges i menuen Klip-valg (start og slut)
-  q('open', M, 'Hvilken film er klippet fra?', "Scary Movie", { subtype: 'Filmklip', points: 100 }),
-  q('open', M, 'Hvilken film er klippet fra?', "Daddy's Home", { subtype: 'Filmklip', points: 200 }),
-  q('open', M, 'Hvilken film er klippet fra?', "Ærlighed ved Første Hik", { subtype: 'Filmklip', points: 300 }),
-  q('open', M, 'Hvilken film er klippet fra?', "James Bond: No Time to Die", { subtype: 'Filmklip', points: 400 }),
-  q('open', M, 'Hvilken film er klippet fra?', "Adams æbler", { subtype: 'Filmklip', points: 500 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Scary Movie", { subtype: 'Filmklip', points: 400 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Daddy's Home", { subtype: 'Filmklip', points: 500 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Ærlighed ved Første Hik", { subtype: 'Filmklip', points: 200 }),
+  q('open', M, 'Hvilken film er klippet fra?', "James Bond: No Time to Die", { subtype: 'Filmklip', points: 300 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Adams æbler", { subtype: 'Filmklip', points: 100 }),
 ];
