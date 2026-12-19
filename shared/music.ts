@@ -11,6 +11,7 @@ export const SONG_CATEGORIES: { id: string; name: string; short?: string; icon: 
   { id: '90erne', name: "90'erne", short: "90'erne", icon: '📼', match: (s) => s.year >= 1990 && s.year < 2000 && !s.tags?.includes('jul') },
   { id: '00erne', name: "00'erne", short: "00'erne", icon: '💿', match: (s) => s.year >= 2000 && s.year < 2010 && !s.tags?.includes('jul') },
   { id: '10erne', name: "10'erne", short: "10'erne", icon: '📱', match: (s) => s.year >= 2010 && s.year < 2020 && !s.tags?.includes('jul') },
+  { id: '2026', name: '2026', short: '2026', icon: '🎉', match: (s) => s.year === 2026 && !s.tags?.includes('jul') },
   { id: '2020erne', name: "2020'erne og frem", short: '2020+', icon: '🆕', match: (s) => s.year >= 2020 && !s.tags?.includes('jul') },
 ];
 
