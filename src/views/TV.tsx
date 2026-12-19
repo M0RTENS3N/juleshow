@@ -13,6 +13,8 @@ import { BoardCardPop, BoardFull, BoardStrip, BoardSweep, DiceRoll } from '../co
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+import { JoinQr, PollBars } from '../components/JoinQr';
+
 export default function TV() {
   const { view, connected, clockOffset } = useGame('tv');
   useSfx(view);
@@ -307,6 +309,10 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
+      {q.options && q.options.length > 0 && view.state.poll.qid === q.id && Object.keys(view.state.poll.answers).length > 0 && (
+        <PollBars options={q.options} answers={view.state.poll.answers} correct={revealed ? q.answer : undefined} />
+      )}
+
       {revealed && (
         <div className="answer">
           <div className="answer-label">Svar</div>
@@ -316,6 +322,11 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
+      {['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(view.state.phase) && (
+        <div className="tv-join">
+          <JoinQr size="sm" />
+        </div>
+      )}
       <Awarded view={view} />
       <TurnBanner view={view} />
     </div>

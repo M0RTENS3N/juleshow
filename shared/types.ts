@@ -19,7 +19,8 @@ export type CategoryId =
   | 'nostalgi'
   | 'umulige'
   | 'julekalender'
-  | 'musikjeopardy'
+  | 'jeopardy'
+  // Spørgsmålspuljer til jeopardy-tavlen (vises ikke i menuen)
   | 'gak'
   | 'filmjeopardy'
   | 'udfordring';
@@ -68,6 +69,8 @@ export interface Song {
   title: string;
   artist: string;
   year: number;
+  /** Manuelt valgte sangkategorier (ud over dem der følger af tags og år) */
+  categories?: string[];
   spotifyUri?: string;
   /** Filnavn i ./music til lokal afspilning */
   localFile?: string;
@@ -106,6 +109,8 @@ export interface RoundPlan {
   questionIds: string[];
   /** Musikquiz / musik-jeopardy: valgte sangkategorier (tom = alle) */
   songCats?: string[];
+  /** Jeopardy: de valgte kolonner (nøgler fra shared/jeopardy.ts) */
+  jeoColumns?: string[];
 }
 
 export interface ScoreEvent {
@@ -200,7 +205,7 @@ export interface JeopardyCell {
 }
 
 export interface JeopardyState {
-  columns: { name: string; cells: JeopardyCell[] }[];
+  columns: { key?: string; name: string; cells: JeopardyCell[] }[];
   active: { col: number; row: number } | null;
   /** Hvilken tur det er at vælge felt (holdene skiftes) */
   turn?: number;
@@ -224,6 +229,20 @@ export interface BoardState {
   roll: { seq: number; team: TeamId; steps: number } | null;
 }
 
+/** Deltager med telefon. team er null, indtil de er placeret på et hold. */
+export interface PhonePlayer {
+  id: string;
+  name: string;
+  team: TeamId | null;
+}
+
+/** Afstemning på det aktuelle multiple choice-spørgsmål. Stemmer gælder kun for qid. */
+export interface PollState {
+  qid: string | null;
+  open: boolean;
+  answers: Record<string, number>;
+}
+
 export interface GameState {
   gameId: string | null;
   phase: Phase;
@@ -237,6 +256,8 @@ export interface GameState {
   questionIndex: number;
   current: CurrentQuestionState;
   buzzer: BuzzerState;
+  players: PhonePlayer[];
+  poll: PollState;
   timer: TimerState;
   music: MusicState;
   clip: ClipState;
@@ -284,6 +305,11 @@ export interface Settings {
   boardStepsPerPoint: number;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
+  /** Wi-Fi-QR-kode til telefonerne (tomt = ingen Wi-Fi-kode) */
+  wifiSsid: string;
+  wifiPassword: string;
+  /** Valgfri adresse telefonerne skal bruge, fx 192.168.1.20 (tomt = find automatisk) */
+  joinHost: string;
   playedHistory: string[];
 }
 

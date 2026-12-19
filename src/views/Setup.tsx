@@ -1,3 +1,5 @@
+import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
+import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { useEffect, useState } from 'react';
 import type { CategoryId, Settings } from '../../shared/types';
 import { ALL_TEAM_IDS, scaledCount, TEAM_COLOR_NAME } from '../../shared/types';
@@ -14,6 +16,8 @@ interface PlanItem {
   custom: boolean;
   /** Musikquiz / jeopardy: valgte sangkategorier (tom = alle) */
   songCats: string[];
+  /** Jeopardy: valgte kolonner */
+  jeoColumns: string[];
   /** Visningsnavn, når samme kategori bruges flere gange (musikquiz-spil) */
   label?: string;
 }
@@ -27,7 +31,7 @@ export default function Setup() {
   const mode = new URLSearchParams(location.search).get('mode') === 'free' ? 'free' : 'full';
   const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
   const musicPreset = new URLSearchParams(location.search).get('preset') === 'musik';
-  const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'musikjeopardy'];
+  const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'jeopardy'];
   const MUSIC_ROUNDS: { label: string; songCats: string[] }[] = [
     { label: 'Gæt sangen – alle sange', songCats: ['alle'] },
     { label: 'Gæt sangen – dansk', songCats: ['dansk'] },
@@ -55,7 +59,7 @@ export default function Setup() {
     setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
     if (musicPreset) {
-      setPlan(MUSIC_ROUNDS.map((r) => ({ categoryId: 'musik' as CategoryId, count: 8, on: true, custom: true, songCats: r.songCats, label: r.label })));
+      setPlan(MUSIC_ROUNDS.map((r) => ({ categoryId: 'musik' as CategoryId, count: 8, on: true, custom: true, songCats: r.songCats, jeoColumns: [], label: r.label })));
       return;
     }
     const base = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
@@ -66,6 +70,7 @@ export default function Setup() {
       on: musicPreset ? MUSIC_PRESET.includes(id) : mode === 'full' || id === preset,
       custom: false,
       songCats: id === 'musik' ? ['alle'] : [],
+      jeoColumns: id === 'jeopardy' ? DEFAULT_JEO_COLUMNS : [],
     })));
   }, [view]);
 
@@ -86,7 +91,7 @@ export default function Setup() {
     setPlan(p);
   };
   const chosen = plan.filter((p) => p.on);
-  const totalQ = chosen.reduce((a, p) => a + (p.categoryId === 'musikjeopardy' ? 20 : p.count), 0);
+  const totalQ = chosen.reduce((a, p) => a + (p.categoryId === 'jeopardy' ? (p.jeoColumns.length || DEFAULT_JEO_COLUMNS.length) * 5 : p.count), 0);
 
   const start = async () => {
     if (view.state.gameId && view.state.phase !== 'winner' && !confirm('Der er et igangværende spil. Vil du starte et nyt? (Det gamle spil og dets point overskrives)')) return;
@@ -96,7 +101,7 @@ export default function Setup() {
       board,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
-      plan: chosen.map(({ categoryId, count, songCats }) => ({ categoryId, count, songCats })),
+      plan: chosen.map(({ categoryId, count, songCats, jeoColumns }) => ({ categoryId, count, songCats, jeoColumns })),
     });
     setBusy(false);
     if (ok) navigate('/qm');
@@ -157,8 +162,8 @@ export default function Setup() {
                 <b>{p.label ?? c.name}</b>
                 <small className="muted">{m.icon} {m.short} · {stats[c.id] ?? '…'} i databasen</small>
                 <div className="spacer" />
-                {c.id === 'musikjeopardy' ? (
-                  <small className="muted">Tavle med 5 × 4 felter</small>
+                {c.id === 'jeopardy' ? (
+                  <small className="muted">Tavle med 5 felter pr. kolonne</small>
                 ) : (
                   <label className="inline">Antal
                     <input type="number" min={1} max={60} value={p.count} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, count: Math.max(1, +e.target.value), custom: true } : x)))} />
@@ -166,8 +171,11 @@ export default function Setup() {
                 )}
                 <button className="btn sm ghost" onClick={() => move(i, -1)}>▲</button>
                 <button className="btn sm ghost" onClick={() => move(i, 1)}>▼</button>
-                {p.on && (c.id === 'musik' || c.id === 'musikjeopardy') && (
-                  <SongCatPicker jeopardy={c.id === 'musikjeopardy'} value={p.songCats} onChange={(v) => setPlan(plan.map((x, j) => (j === i ? { ...x, songCats: v } : x)))} />
+                {p.on && c.id === 'musik' && (
+                  <SongCatPicker value={p.songCats} onChange={(v) => setPlan(plan.map((x, j) => (j === i ? { ...x, songCats: v } : x)))} />
+                )}
+                {p.on && c.id === 'jeopardy' && (
+                  <JeoColumnPicker value={p.jeoColumns} onChange={(v) => setPlan(plan.map((x, j) => (j === i ? { ...x, jeoColumns: v } : x)))} />
                 )}
               </li>
             );

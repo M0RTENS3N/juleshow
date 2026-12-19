@@ -1,3 +1,7 @@
+import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
+import { JeoColumnPicker } from '../components/JeoColumnPicker';
+import { TEAM_HEX } from '../../shared/board';
+import { JoinQr, PollBars } from '../components/JoinQr';
 import { useEffect, useRef, useState } from 'react';
 import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/types';
@@ -93,6 +97,7 @@ export default function Quizmaster() {
 
         <aside className="qm-right">
           <BuzzerPanel view={view} send={send} />
+          <PhonePanel view={view} send={send} />
           {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
@@ -173,7 +178,9 @@ function AddRound({ view, send }: { view: ClientView; send: Send }) {
   const [cat, setCat] = useState<CategoryId>('jul');
   const [count, setCount] = useState(5);
   const [songCats, setSongCats] = useState<string[]>(['alle']);
-  const isMusic = cat === 'musik' || cat === 'musikjeopardy';
+  const [jeoColumns, setJeoColumns] = useState<string[]>(DEFAULT_JEO_COLUMNS);
+  const isMusic = cat === 'musik';
+  const isJeo = cat === 'jeopardy';
   return (
     <div className="add-round">
       <h4>Tilføj runde</h4>
@@ -181,9 +188,10 @@ function AddRound({ view, send }: { view: ClientView; send: Send }) {
         {view.categories.filter((c) => c.id !== 'udfordring').map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
       </select>
       {!isJeopardyCat(cat) && <input type="number" min={1} max={60} value={count} onChange={(e) => setCount(+e.target.value)} />}
-      {isMusic && <SongCatPicker jeopardy={cat === 'musikjeopardy'} value={songCats} onChange={setSongCats} />}
-      <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined })}>+ Tilføj</button>
-      <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined, start: true })}>Start nu</button>
+      {isMusic && <SongCatPicker value={songCats} onChange={setSongCats} />}
+      {isJeo && <JeoColumnPicker value={jeoColumns} onChange={setJeoColumns} />}
+      <button className="btn sm" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined, jeoColumns: isJeo ? jeoColumns : undefined })}>+ Tilføj</button>
+      <button className="btn sm gold" onClick={() => send('round:add', { categoryId: cat, count, songCats: isMusic ? songCats : undefined, jeoColumns: isJeo ? jeoColumns : undefined, start: true })}>Start nu</button>
     </div>
   );
 }
@@ -487,6 +495,43 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
       {(st.error || (s.musicSource === 'spotify' && music.spotifyError)) && (
         <p className="error">⚠ {st.error || music.spotifyError} <button className="btn sm ghost" onClick={music.retrySpotify}>Prøv igen</button></p>
       )}
+    </div>
+  );
+}
+
+/** Telefoner: QR-kode, hold før start og afstemning */
+function PhonePanel({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const q = view.question;
+  const canVote = !!q?.options?.length;
+  const open = st.poll.open && st.poll.qid === q?.id;
+  const onThis = canVote && st.poll.qid === q?.id;
+  return (
+    <div className="panel phone-panel">
+      <h3>📱 Telefoner <small className="muted">{st.players.length} tilsluttet</small></h3>
+      <JoinQr size="sm" />
+      <div className="row wrap">
+        <button className="btn sm gold" onClick={() => send('players:balance')} disabled={!st.players.length}>⚖️ Fordel jævnt på holdene</button>
+      </div>
+      <div className="phone-players">
+        {st.players.map((p) => (
+          <div key={p.id} className="phone-player">
+            <span>{p.name}</span>
+            <select value={p.team ?? ''} onChange={(e) => send('phone:team', { id: p.id, team: e.target.value })}>
+              {st.teamIds.map((t) => <option key={t} value={t}>{st.teams[t].name}</option>)}
+            </select>
+            <button className="x" title="Fjern" onClick={() => send('players:remove', { id: p.id })}>✕</button>
+          </div>
+        ))}
+        {!st.players.length && <p className="muted small">Ingen har meldt sig endnu. Scan QR-koden på TV'et.</p>}
+      </div>
+      <div className="row wrap">
+        {canVote && !open && <button className="btn sm gold" onClick={() => send('poll:open')}>📊 Åbn afstemning</button>}
+        {open && <button className="btn sm" onClick={() => send('poll:close')}>Luk afstemning</button>}
+        {onThis && <button className="btn sm ghost" onClick={() => send('poll:clear')}>Nulstil stemmer</button>}
+      </div>
+      {!canVote && <p className="muted small">Afstemning findes kun på spørgsmål med svarmuligheder.</p>}
+      {onThis && <PollBars options={q!.options!} answers={st.poll.answers} correct={st.current.revealed ? q!.answer : undefined} />}
     </div>
   );
 }

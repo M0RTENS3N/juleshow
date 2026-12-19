@@ -114,3 +114,20 @@ Vil du starte forfra, så slet `data/`-mappen, mens JULESHOW er lukket. Den opre
 | Noget er gået helt galt | Luk JULESHOW, slet mappen `node_modules` og `dist`, og start igen med start-filen. |
 
 Har du stadig problemer, så tag et billede af fejlbeskeden i det sorte vindue (Windows) eller Terminal-vinduet (Mac), og send det.
+
+## Telefoner (deltagere med mobil)
+
+Deltagerne kan svare og buzze fra deres egen telefon. Ingen app er nødvendig.
+
+**Opsætning (én gang):**
+1. Gå til **Indstillinger → Hold & spil → Telefoner og Wi-Fi**.
+2. Skriv navnet på Wi-Fi-netværket og kodeordet. Så forbinder telefonerne automatisk, når de scanner QR-koden.
+3. Telefonerne skal være på samme Wi-Fi som computeren. Gæste-Wi-Fi, der isolerer enheder fra hinanden, virker ikke.
+
+**Under spillet:**
+- TV'et viser to QR-koder i hjørnet, når der ikke er et spørgsmål oppe: først Wi-Fi, derefter "Scan for at deltage".
+- Deltagerne skriver et navn og bliver placeret i det hold, der har færrest.
+- **Buzz:** Når et spørgsmål vises, kan deltagerne trykke på den store BUZZ-knap. Første tryk vinder, ligesom den fysiske buzzer.
+- **Afstemning:** Quizmaster trykker **Åbn afstemning** på et spørgsmål med svarmuligheder. Deltagerne vælger A, B, C eller D på telefonen, og resultatet vises live på TV'et.
+
+**Firewall:** Første gang spillet starter, kan Windows eller macOS spørge, om Node må modtage forbindelser. Vælg **Tillad**, ellers kan telefonerne ikke nå spillet.

@@ -3,6 +3,7 @@ import { Store } from './db';
 import { GameEngine } from './game';
 import { SEED_QUESTIONS, SEED_SONGS } from './seed/index';
 import { FULL_GAME_ORDER } from '../shared/categories';
+import { SONG_CATEGORIES } from '../shared/music';
 
 let t = 1_000_000;
 const now = () => t;
@@ -288,27 +289,6 @@ describe('reaktionskamp SOLO', () => {
   });
 });
 
-describe('musik-jeopardy', () => {
-  it('bygger en tavle, spiller et felt og giver feltets point', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy' }] });
-    g.dispatch('flow:next');
-    const jeo = g.state.jeopardy!;
-    expect(jeo.columns.length).toBeGreaterThanOrEqual(4);
-    expect(jeo.columns.map((c) => c.name)).toContain('Jul');
-    const row = jeo.columns[0].cells.findIndex((c) => c.seconds === 1);
-    expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(true);
-    expect(g.currentQuestion!.type).toBe('music');
-    // TV må ikke kende sangen bag felterne
-    expect(g.view('tv').state.jeopardy!.columns[0].cells[1].songId).toBe('skjult');
-    const turn = g.state.teamIds[0];
-    g.dispatch('q:correct', { team: turn });
-    expect(g.state.teams[turn].score).toBe(4);
-    g.dispatch('jeo:back');
-    expect(g.state.jeopardy!.columns[0].cells[row].used).toBe(true);
-    expect(g.dispatch('jeo:pick', { col: 0, row })).toBe(false);
-  });
-});
-
 describe('sangkategorier', () => {
   it('musikquiz med kun danske sange', () => {
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musik', count: 6, songCats: ['dansk'] }] });
@@ -323,10 +303,6 @@ describe('sangkategorier', () => {
     const total = store.listSongs().length;
     g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musik', count: total, songCats: ['alle'] }] });
     expect(g.state.rounds[0].questionIds.length).toBe(total);
-  });
-  it('musik-jeopardy med valgte kolonner', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: ['jul', 'dansk'] }] });
-    expect(g.state.jeopardy!.columns.map((c) => c.name)).toEqual(['Jul', 'Dansk']);
   });
 });
 
@@ -400,20 +376,6 @@ describe('flere sange', () => {
   });
 });
 
-describe('2026-jeopardy', () => {
-  it('bygger kolonner med spørgsmål og giver feltets point', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
-    g.dispatch('flow:next');
-    const jeo = g.state.jeopardy!;
-    expect(jeo.columns.length).toBe(7);
-    const cell = jeo.columns[0].cells[0];
-    expect(cell.questionId).toBeTruthy();
-    expect(g.dispatch('jeo:pick', { col: 0, row: 0 })).toBe(true);
-    expect(g.currentQuestion!.id).toBe(cell.questionId);
-    expect(g.pointsFor(g.currentQuestion)).toBe(cell.points);
-  });
-});
-
 describe('dansksprogede sange og omkvæd', () => {
   it('der er mindst 8 dansksprogede sange, og Kun for mig er med', () => {
     expect(store.listSongs().filter((x) => x.tags?.includes('dansksproget')).length).toBeGreaterThanOrEqual(8);
@@ -421,39 +383,173 @@ describe('dansksprogede sange og omkvæd', () => {
   });
 });
 
-describe('jeopardy med tur og minuspoint', () => {
-  it('forkert svar trækker feltets point fra, og turen går videre', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
+describe('telefoner', () => {
+  const startRound = (cat: any) => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: cat, count: 3 }] });
     g.dispatch('flow:next');
+  };
+  // Går til første spørgsmål i runden, der har valgmuligheder (multiple choice)
+  const mcQuestion = () => {
+    for (let i = 0; i < 60 && !g.currentQuestion?.options?.length; i++) g.dispatch('flow:next');
+    return g.currentQuestion;
+  };
+
+  it('nye deltagere placeres i det hold med færrest', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo' });
+    expect(g.state.players.find((x) => x.id === 'b')!.team).toBe('blue');
+  });
+
+  it('afviser tomt navn, ukendt hold og ukendt deltager', () => {
+    expect(g.dispatch('phone:join', { id: 'c', name: '   ' })).toBe(false);
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    expect(g.dispatch('phone:team', { id: 'a', team: 'xx' })).toBe(false);
+    expect(g.dispatch('phone:team', { id: 'nogen', team: 'blue' })).toBe(false);
+  });
+
+  it('genindmelding beholder holdet', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna' });
+    expect(g.state.players).toHaveLength(1);
+    expect(g.state.players[0]).toMatchObject({ name: 'Anna', team: 'red' });
+  });
+
+  it('første telefon-buzz vinder, og det andet hold kan ikke buzze', () => {
+    startRound('film');
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    expect(g.dispatch('phone:buzz', { id: 'a' })).toBe(true);
+    expect(g.dispatch('phone:buzz', { id: 'b' })).toBe(false);
+    expect(g.state.buzzer.winner).toBe('red');
+    expect(g.state.buzzer.player).toBe('Ann');
+  });
+
+  it('afstemning tæller kun med åben afstemning og for det aktuelle spørgsmål', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'nostalgi', count: 10 }] });
+    g.dispatch('flow:next');
+    const first = mcQuestion();
+    expect(first?.options?.length).toBeGreaterThan(1);
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    expect(g.dispatch('phone:vote', { id: 'a', option: 0 })).toBe(false);
+    expect(g.dispatch('poll:open')).toBe(true);
+    expect(g.dispatch('phone:vote', { id: 'a', option: 1 })).toBe(true);
+    expect(g.dispatch('phone:vote', { id: 'a', option: 99 })).toBe(false);
+    expect(g.state.poll.answers).toEqual({ a: 1 });
+    g.dispatch('poll:close');
+    expect(g.dispatch('phone:vote', { id: 'a', option: 0 })).toBe(false);
+
+    // Næste spørgsmål med valgmuligheder: stemmerne fra det første må ikke følge med
+    let next = null as typeof first;
+    for (let i = 0; i < 60 && !next; i++) {
+      g.dispatch('flow:next');
+      const cur = g.currentQuestion;
+      if (cur && cur.id !== first!.id && cur.options?.length) next = cur;
+    }
+    expect(next).toBeTruthy();
+    expect(g.dispatch('poll:open')).toBe(true);
+    expect(g.state.poll.qid).toBe(next!.id);
+    expect(g.state.poll.answers).toEqual({});
+  });
+  it('afstemning kan ikke åbnes på spørgsmål uden valgmuligheder', () => {
+    startRound('film');
+    if (g.currentQuestion?.options?.length) return;
+    expect(g.dispatch('poll:open')).toBe(false);
+  });
+
+  it('telefon-deltagere kan fjernes', () => {
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('players:remove', { id: 'a' });
+    expect(g.state.players).toHaveLength(0);
+  });
+});
+
+describe('jeopardy (samlet tavle)', () => {
+  const keys = ['song:jul', 'gak:Politik', 'film:Citater', 'song:dansk', 'gak:Sport'];
+  const start = (cols: string[] = keys) => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: cols }] });
+    g.dispatch('flow:next');
+    return g.state.jeopardy!;
+  };
+
+  it('en kolonne pr. valgt kategori, fem felter med 100–500 point', () => {
+    const jeo = start();
+    expect(jeo.columns.map((c) => c.key)).toEqual(keys);
+    for (const c of jeo.columns) expect(c.cells.map((x) => x.points)).toEqual([100, 200, 300, 400, 500]);
+  });
+
+  it('musikfelterne spiller 15, 10, 5, 3 og 1 sekunder – det korteste klip giver flest point', () => {
+    const jeo = start(['song:jul']);
+    expect(jeo.columns[0].cells.map((x) => x.seconds)).toEqual([15, 10, 5, 3, 1]);
+    expect(jeo.columns[0].cells.map((x) => x.points)).toEqual([100, 200, 300, 400, 500]);
+    expect(jeo.columns[0].cells.every((x) => !!x.songId)).toBe(true);
+  });
+
+  it('alle felter er fyldt: sange i musikkolonner, spørgsmål i de andre', () => {
+    const jeo = start();
+    for (const c of jeo.columns) {
+      for (const x of c.cells) {
+        expect(x.used).toBe(false);
+        expect((c.key ?? '').startsWith('song:') ? x.songId : x.questionId).toBeTruthy();
+      }
+    }
+  });
+
+  it('spørgsmålsfelt viser spørgsmålet og giver feltets point', () => {
+    const jeo = start();
+    const col = jeo.columns.findIndex((c) => (c.key ?? '').startsWith('gak:'));
+    const cell = jeo.columns[col].cells[2];
+    expect(g.dispatch('jeo:pick', { col, row: 2 })).toBe(true);
+    expect(g.currentQuestion!.id).toBe(cell.questionId);
+    expect(g.pointsFor(g.currentQuestion)).toBe(300);
+  });
+
+  it('musikfelt spiller sangen og giver feltets point til holdet med tur', () => {
+    const jeo = start(['song:jul']);
+    const cell = jeo.columns[0].cells[4]; // 500 point = 1 sekund
+    expect(g.dispatch('jeo:pick', { col: 0, row: 4 })).toBe(true);
+    expect(g.currentQuestion!.type).toBe('music');
+    const turn = g.state.teamIds[0];
+    g.dispatch('q:correct', { team: turn });
+    expect(g.state.teams[turn].score).toBe(cell.points);
+    g.dispatch('jeo:back');
+    expect(g.state.jeopardy!.columns[0].cells[4].used).toBe(true);
+  });
+
+  it('forkert svar trækker feltets point fra holdet med tur, og turen går videre', () => {
+    start(['gak:Politik']);
     g.dispatch('jeo:pick', { col: 0, row: 0 });
     const pts = g.pointsFor(g.currentQuestion);
-    g.dispatch('q:wrong', { team: 'red' });
-    expect(g.state.teams.red.score).toBe(-pts);
+    g.dispatch('q:wrong', { team: g.state.teamIds[0] });
+    expect(g.state.teams[g.state.teamIds[0]].score).toBe(-pts);
     g.dispatch('jeo:back');
     expect(g.state.jeopardy!.turn).toBe(1);
   });
-});
 
-describe('jeopardy: tur og forkert svar', () => {
-  it('kun holdet med tur kan få point, og forkert svar vises', () => {
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'gak' }] });
-    g.dispatch('flow:next');
+  it('kun holdet med tur kan få point', () => {
+    start(['gak:Politik']);
     g.dispatch('jeo:pick', { col: 0, row: 0 });
-    const turn = g.state.teamIds[0];
-    const other = g.state.teamIds[1];
-    expect(g.dispatch('q:correct', { team: other })).toBe(false);
-    g.dispatch('q:wrong', { team: turn });
-    expect(g.state.current.revealed).toBe(true);
+    expect(g.dispatch('q:correct', { team: g.state.teamIds[1] })).toBe(false);
+  });
+
+  it('uden valgte kolonner bruges standardvalget', () => {
+    const jeo = start([]);
+    expect(jeo.columns).toHaveLength(6);
+  });
+
+  it('gemte spil fra de gamle jeopardy-kategorier samles i den nye', () => {
+    const legacy = { ...g.state, rounds: [{ categoryId: 'gak', questionIds: [] }] } as any;
+    store.setKV('game', legacy);
+    const g2 = new GameEngine(store, () => {}, now);
+    expect(g2.state.rounds[0].categoryId).toBe('jeopardy');
+    expect(g2.state.rounds[0].jeoColumns!.every((k) => k.startsWith('gak:'))).toBe(true);
   });
 });
 
-describe('musik-jeopardy med alle kategorier', () => {
-  it('hver kolonne har mindst ét spilbart felt', () => {
-    const all = ['jul', 'dansk', 'dansksproget', 'mgp', 'foer2000', '90erne', '00erne', '10erne', '2020erne'];
-    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'musikjeopardy', songCats: all }] });
-    g.dispatch('flow:next');
-    const cols = g.state.jeopardy!.columns;
-    expect(cols.length).toBe(all.length);
-    expect(cols.every((c) => c.cells.some((x) => !x.used))).toBe(true);
+describe('manuelle sangkategorier', () => {
+  it('en sang kan tilføjes til en kategori manuelt', () => {
+    const song = { id: 'x', title: 'x', artist: 'x', year: 1950, inMusicQuiz: true, startMs: 0, tags: [] } as any;
+    const rock = SONG_CATEGORIES.find((c) => c.id === 'rock')!;
+    expect(rock.match(song)).toBe(false);
+    expect(rock.match({ ...song, categories: ['rock'] })).toBe(true);
   });
 });

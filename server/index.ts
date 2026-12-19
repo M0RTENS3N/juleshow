@@ -2,6 +2,7 @@ import express from 'express';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { Server } from 'socket.io';
@@ -31,22 +32,27 @@ const io = new Server(server, { cors: { origin: true } });
 const broadcast = () => {
   io.to('qm').emit('view', game.view('qm'));
   io.to('tv').emit('view', game.view('tv'));
+  io.to('phone').emit('view', game.view('tv'));
 };
 const game = new GameEngine(store, broadcast);
 
 const presence = () => {
   const count = (room: string) => io.sockets.adapter.rooms.get(room)?.size ?? 0;
-  io.emit('presence', { qm: count('qm'), tv: count('tv') });
+  io.emit('presence', { qm: count('qm'), tv: count('tv'), phone: count('phone') });
 };
 
 io.on('connection', (socket) => {
-  const role = socket.handshake.query.role === 'tv' ? 'tv' : 'qm';
+  const requested = socket.handshake.query.role;
+  const role = requested === 'tv' ? 'tv' : requested === 'phone' ? 'phone' : 'qm';
   socket.join(role);
-  socket.emit('view', game.view(role));
+  // Telefoner får TV-visningen: den kender ikke facit før afsløring
+  socket.emit('view', game.view(role === 'phone' ? 'tv' : role));
   presence();
   socket.on('action', (msg: { type: string; payload?: any }, ack?: (ok: boolean) => void) => {
     // TV-vinduet er kun en visning – al styring sker fra quizmaster
     if (role === 'tv') return ack?.(false);
+    // Telefoner må kun deltage (phone:*) – ingen styring af spillet
+    if (role === 'phone' && !String(msg?.type ?? '').startsWith('phone:')) return ack?.(false);
     let ok = false;
     try {
       ok = game.dispatch(msg.type, msg.payload ?? {});
@@ -165,6 +171,21 @@ app.get('/api/spotify/access-token', async (_req, res) => {
 app.post('/api/spotify/logout', (_req, res) => {
   spotify.logout();
   res.json({ ok: true });
+});
+
+// ---------- Telefoner (QR-kode) ----------
+/** Den adresse, telefoner på samme Wi-Fi kan nå serveren på */
+function lanIp(): string {
+  const ips = Object.values(os.networkInterfaces())
+    .flat()
+    .filter((n): n is os.NetworkInterfaceInfo => !!n && n.family === 'IPv4' && !n.internal)
+    .map((n) => n.address);
+  return ips.find((a) => a.startsWith('192.168.')) ?? ips.find((a) => a.startsWith('10.')) ?? ips[0] ?? '127.0.0.1';
+}
+app.get('/api/join', (_req, res) => {
+  const s = loadSettings(store);
+  const host = s.joinHost.trim() || lanIp();
+  res.json({ url: `http://${host}:${PORT}/p`, wifi: s.wifiSsid ? { ssid: s.wifiSsid, password: s.wifiPassword } : null });
 });
 
 app.use('/uploads', express.static(UPLOAD_DIR));

@@ -132,25 +132,8 @@ Der kommer spørgsmål om titler, kanaler og årstal – og måske lidt musik og
 
 ${how} ${pts} Lad os se, hvem der har fulgt bedst med!`;
       break;
-    case 'filmjeopardy': {
-      script = 'Velkommen til film-jeopardy! Citater, emojis, skuespillere og klip – og ingen må sige titlen højt, før det er jeres tur.' + '\n\n' + how + ' ' + pts + ' Holdene skiftes til at vælge felt. Svarer I forkert, trækkes feltets point fra.';
-      break;
-    }
-    case 'gak': {
-      script = 'Velkommen til Året der Gak! Dansk politik, skandaler, sport, film, kultur, kendte og verden – med både de sjove ting og de kedelige, vi alle burde kunne.' + '\n\n' + how + ' ' + pts + ' Vælg et felt på tavlen – jo højere point, jo sværere spørgsmål. Holdene skiftes til at vælge felt.';
-      break;
-    }
-    case 'musikjeopardy': {
-      const pairs = s.musicSnippets.map((sec, i) => `${sec === 1 ? 'ét sekund' : `${sec} sekunder`} giver ${pl(s.musicPoints[i] ?? 1)}`);
-      script = `Velkommen til musik-jeopardy!
-
-På tavlen står der en række kategorier – julesange, danske hits og sange fra forskellige årtier. Under hver kategori vælger I, hvor mange sekunder af sangen I tør nøjes med at høre.
-
-Jo færre sekunder, jo flere point: ${pairs.join(', ')}.
-
-Holdene skiftes til at vælge et felt på tavlen. Når sangen spiller, gælder det: ${how.charAt(0).toLowerCase() + how.slice(1)}
-
-Så vælg med omhu – er I modige nok til ét sekund?`;
+    case 'jeopardy': {
+      script = 'Velkommen til jeopardy! På tavlen står kategorier fra musik, Året der Gak og film – og hver kategori har fem felter fra 100 til 500 point.' + '\n\n' + 'Hold med tur vælger et felt. I musikfelterne spiller sangen i 1 sekund for 500 point og i 15 sekunder for 100 point – jo kortere klip, jo flere point. Forkert svar trækker point fra holdet med tur.' + '\n\n' + how + ' ' + pts;
       break;
     }
     case 'udfordring':
