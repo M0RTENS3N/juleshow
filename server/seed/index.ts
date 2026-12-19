@@ -1,5 +1,4 @@
 import type { Question } from '../../shared/types';
-import { CSGO } from './csgo.ts';
 import { JUL } from './jul.ts';
 import { FILM } from './film.ts';
 import { HVEMERJEG } from './hvemerjeg.ts';
@@ -17,8 +16,8 @@ export { SEED_SONGS } from './songs.ts';
 export { REMOVED_SEED_IDS } from './util.ts';
 
 /** Hæves når standardspørgsmålene ændres – så opdateres eksisterende databaser */
-export const SEED_VERSION = 14;
+export const SEED_VERSION = 15;
 
 export const SEED_QUESTIONS: Question[] = [
-  ...CSGO, ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY,
+  ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY,
 ];

@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "JULESHOW – interaktivt julequiz-gameshow med quizmaster- og TV-visning",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "concurrently -k -n server,web -c red,blue \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "tsx watch server/index.ts",
@@ -11,8 +14,7 @@
     "build": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && vite build",
     "start": "cross-env NODE_ENV=production tsx server/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "test": "vitest run",
-    "build:exe": "node scripts/build-exe.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "cross-env": "^10.1.0",
@@ -30,7 +32,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
-    "postject": "^1.0.0-alpha.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

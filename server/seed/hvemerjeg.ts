@@ -26,7 +26,7 @@ export const HVEMERJEG = [
   who(E, 'Gaming', 'PewDiePie (Felix Kjellberg)', ['Jeg er fra Sverige.', 'Jeg kæmpede mod T-Series om at være YouTubes største kanal.', 'Jeg siger "Brofist!".']),
   who(M, 'Gaming', 'Notch (Markus Persson)', ['Jeg er svensk programmør og går med hat.', 'Jeg solgte mit firma Mojang for 2,5 milliarder dollars.', 'Jeg lavede Minecraft.']),
   who(M, 'Gaming', 'Ninja (Tyler Blevins)', ['Jeg har blåt hår.', 'Jeg spillede Fortnite med Drake på Twitch i 2018.', 'Mit navn er en snigende japansk kriger.']),
-  who(H, 'Gaming', 's1mple (Oleksandr Kostyliev)', ['Jeg er fra Kyiv.', 'Jeg er kendt for helt vanvittige AWP-skud.', 'Jeg vandt CS:GO Majoren i Stockholm 2021 med Natus Vincere.']),
+  who(H, 'Gaming', 'Shigeru Miyamoto', ['Jeg er født i Japan.', 'Jeg skabte Donkey Kong og Super Mario.', 'Jeg står bag Zelda-serien.']),
   who(E, 'Internettet', 'MrBeast (Jimmy Donaldson)', ['Jeg er fra North Carolina.', 'Jeg har lavet en chokoladebar ved navn Feastables.', 'Jeg genskabte "Squid Game" i virkeligheden på YouTube.']),
   who(M, 'Internettet', 'Elon Musk', ['Jeg er født i Sydafrika.', 'Jeg købte Twitter og omdøbte det til X.', 'Jeg står bag Tesla og SpaceX.']),
   who(E, 'Kendte danskere', 'Dronning Margrethe II', ['Jeg designer kostumer og scenografi.', 'Jeg holdt nytårstale i over 50 år.', 'Jeg abdicerede den 14. januar 2024.']),

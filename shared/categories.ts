@@ -2,7 +2,6 @@ import type { AnswerMode, CategoryDef, CategoryId } from './types';
 
 export const CATEGORIES: CategoryDef[] = [
   { id: 'musik', name: 'Musikquiz', short: 'Musik', icon: '🎵', description: 'Gæt sangen så hurtigt som muligt – 1, 5, 10 eller 20 sekunder.', scoring: 'music', mode: 'buzz', points: 4, count: 8, seconds: 30, color: '#e5484d' },
-  { id: 'csgo', name: 'CS:GO Quiz', short: 'CS:GO', icon: '💣', description: 'Counter-Strike: Global Offensive (2012–2023). Ingen CS2 – og ingen nåde.', scoring: 'standard', mode: 'write', points: 1, count: 8, seconds: 30, color: '#f5a524' },
   { id: 'foerefter', name: 'Før eller efter', short: 'Før/efter', icon: '⏳', description: 'Er sangen udgivet før eller efter årstallet?', scoring: 'standard', mode: 'alternate', points: 1, count: 8, seconds: 20, color: '#3e63dd' },
   { id: 'jul', name: 'Julespørgsmål', short: 'Jul', icon: '🎄', description: 'Dumme, skøre og overraskende spørgsmål om julen.', scoring: 'standard', mode: 'buzz', points: 1, count: 8, seconds: 30, color: '#30a46c' },
   { id: 'film', name: 'Gæt filmen', short: 'Film', icon: '🎬', description: 'Emojis, citater, klip og beskrivelser – hvilken film er det?', scoring: 'standard', mode: 'buzz', points: 1, count: 8, seconds: 30, color: '#8e4ec6' },
@@ -18,7 +17,7 @@ export const CATEGORIES: CategoryDef[] = [
   { id: 'udfordring', name: 'Individuelle udfordringer', short: 'Udfordring', icon: '🔴', description: 'Kun den der trykker på buzzeren, må svare.', scoring: 'buzzer', mode: 'buzz', points: 1, count: 6, seconds: 10, color: '#ff6b35' },
 ];
 
-export const FULL_GAME_ORDER: CategoryId[] = ['musik', 'csgo', 'foerefter', 'jul', 'film', 'hvemerjeg', 'sandtfalsk', 'reaktion', 'nostalgi', 'umulige'];
+export const FULL_GAME_ORDER: CategoryId[] = ['musik', 'foerefter', 'jul', 'film', 'hvemerjeg', 'sandtfalsk', 'reaktion', 'nostalgi', 'umulige', 'julekalender'];
 
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id);
 

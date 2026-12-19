@@ -10,7 +10,6 @@ export const TEAM_KEYS: Record<TeamId, string> = { red: 'R', blue: 'B', green: '
 
 export type CategoryId =
   | 'musik'
-  | 'csgo'
   | 'foerefter'
   | 'jul'
   | 'film'
@@ -50,7 +49,7 @@ export interface Question {
   points?: number;
   media?: Media;
   explanation?: string;
-  /** Underkategori, fx "Maps" (CS:GO) eller "Tabu" (udfordringer) */
+  /** Underkategori, fx "Maps" eller "Tabu" (udfordringer) */
   subtype?: string;
   /** Hvem er jeg? */
   clues?: string[];
