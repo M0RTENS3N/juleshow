@@ -321,6 +321,7 @@ function MusicSettings({ s, save }: P) {
                 <td><input type="number" style={{ width: 60 }} defaultValue={(song.chorusMs ?? 0) / 1000} title="Hvor omkvædet starter – afsløring af svaret spiller herfra" onBlur={(e) => updateSong({ ...song, chorusMs: Math.round(+e.target.value * 1000) })} /></td>
                 <td className="nowrap">
                   <button className="btn sm" title="Test 5 sekunders klip" onClick={() => music.play(song, 5)}>▶ 5s</button>
+                  <button className="btn sm" title="Afspil 10 sekunder fra omkvædet" disabled={!song.chorusMs} onClick={() => music.play(song, 10, song.chorusMs)}>▶ Omkvæd</button>
                   <button className="btn sm ghost" onClick={async () => { if (confirm(`Slet ${song.title}?`)) { await api(`/api/songs/${song.id}`, 'DELETE'); load(); } }}>Slet</button>
                 </td>
               </tr>
