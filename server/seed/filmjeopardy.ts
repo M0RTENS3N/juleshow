@@ -1,7 +1,7 @@
 import { maker, E, M, H, REMOVED_SEED_IDS } from './util';
 
 // Film-jeopardy: fem kolonner med 100–500 point. Sværhedsgraden stiger med point.
-// Filmklip er taget ud, indtil klip er uploadet i editoren. Alle gamle spørgsmål (filmjeopardy-001 til -040) fjernes.
+// Filmklip: YouTube-klip, 5 sekunder hver. Alle gamle spørgsmål (filmjeopardy-001 til -040) fjernes.
 for (let i = 1; i <= 40; i++) REMOVED_SEED_IDS.push('filmjeopardy-' + String(i).padStart(3, '0'));
 
 const q = maker('filmjeopardy', 'fjp');
@@ -41,4 +41,11 @@ export const FILMJEOPARDY = [
   q('open', M, 'Hvilken dansk film vandt Oscar for bedste udenlandske film i 1988?', 'Babettes gæstebud', { subtype: 'Dansk film', points: 300 }),
   q('open', H, 'Hvem instruerede Festen (1998)?', 'Thomas Vinterberg', { subtype: 'Dansk film', points: 400 }),
   q('open', H, 'Hvilken dansk komedie fra 2011 handler om et klassemøde?', 'Klassefesten', { subtype: 'Dansk film', points: 500 }),
+
+  // Filmklip: klippet vælges i menuen Klip-valg (start og slut)
+  q('open', M, 'Hvilken film er klippet fra?', "Scary Movie", { subtype: 'Filmklip', points: 100 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Daddy's Home", { subtype: 'Filmklip', points: 200 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Ærlighed ved Første Hik", { subtype: 'Filmklip', points: 300 }),
+  q('open', M, 'Hvilken film er klippet fra?', "James Bond: No Time to Die", { subtype: 'Filmklip', points: 400 }),
+  q('open', M, 'Hvilken film er klippet fra?', "Adams æbler", { subtype: 'Filmklip', points: 500 }),
 ];

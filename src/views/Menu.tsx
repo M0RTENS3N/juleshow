@@ -20,6 +20,7 @@ export default function Menu() {
     ['🎧', 'Musik-quiz-spil', 'Et helt spil kun med musikquiz – gæt sangen i flere runder: alle sange, dansk, MGP og årtier.', () => navigate('/setup?mode=full&preset=musik')],
     ['🎯', 'Jeopardy', 'Én samlet tavle med musik, Året der Gak og film. Du vælger kolonnerne – 5 felter pr. kategori.', () => navigate('/setup?mode=free&round=jeopardy')],
     ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
+    ['🎞️', 'Klip-valg', 'Vælg start og slut for filmklip – YouTube eller uploadet fil, maks. 5 sekunder.', () => navigate('/klip')],
     ['📚', 'Gennemse spørgsmål', 'Se alle spørgsmål og svar – filtrér på kategori eller søg.', () => navigate('/spoergsmaal')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
     ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
