@@ -6,7 +6,8 @@ export const JEO_POINTS = [100, 200, 300, 400, 500];
 export const JEO_SECONDS = [15, 10, 5, 3, 1];
 
 export const GAK_SUBTYPES = ['Politik', 'Skandaler', 'Sport', 'Film', 'Kultur', 'Kendte', 'Verden'];
-export const FILM_SUBTYPES = ['Citater', 'Emojis', 'Beskrivelse', 'Skuespillere', 'Filmklip', 'Dansk film'];
+// Filmklip kommer tilbage, når klip er uploadet i editoren
+export const FILM_SUBTYPES = ['Citater', 'Emojis', 'Beskrivelse', 'Skuespillere', 'Dansk film'];
 
 export interface JeoColumnDef {
   /** Stabil nøgle, fx "song:jul", "gak:Politik" eller "film:Citater" */

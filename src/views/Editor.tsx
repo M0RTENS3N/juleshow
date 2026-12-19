@@ -1,3 +1,4 @@
+import { ClipTrimmer } from '../components/ClipTrimmer';
 import { useEffect, useMemo, useState } from 'react';
 import type { CategoryId, Question, QType, Song } from '../../shared/types';
 import { CATEGORIES } from '../../shared/categories';
@@ -185,7 +186,7 @@ function QuestionForm({ q, songs, onChange, onSave, onCancel }: { q: Question; s
         <div className="form-grid">
           <label>Medie
             <select value={q.media?.kind ?? ''} onChange={(e) => set({ media: e.target.value ? { kind: e.target.value as any, src: q.media?.src ?? '' } : undefined })}>
-              <option value="">Intet</option><option value="emoji">Emojis</option><option value="image">Billede</option><option value="video">Videoklip (fil/URL)</option><option value="youtube">YouTube-klip</option><option value="audio">Lydklip</option>
+              <option value="">Intet</option><option value="emoji">Emojis</option><option value="image">Billede</option><option value="video">Videoklip (fil/URL)</option><option value="audio">Lydklip</option>
             </select>
           </label>
           {q.media && (
@@ -211,7 +212,14 @@ function QuestionForm({ q, songs, onChange, onSave, onCancel }: { q: Question; s
         )}
         {q.media?.kind === 'youtube' && q.media.src && !youtubeId(q.media.src) && <p className="error">Kunne ikke finde et YouTube-video-ID i linket.</p>}
         {isClip(q.media) && <p className="muted small">Tip: Brug fx filmens officielle trailer på YouTube eller dine egne klip. Nogle YouTube-videoer tillader ikke afspilning uden for YouTube – test klippet før juleaften.</p>}
-        {q.media?.kind === 'video' && q.media.src && <video className="preview-img" src={q.media.src} controls muted />}
+        {q.media?.kind === 'video' && q.media.src && (
+          <ClipTrimmer
+            src={q.media.src}
+            start={q.media.start}
+            end={q.media.end}
+            onChange={(start, end) => set({ media: { ...q.media!, start, end } })}
+          />
+        )}
         <div className="row">
           <button className="btn gold" onClick={onSave}>Gem</button>
           <button className="btn ghost" onClick={onCancel}>Annullér</button>
