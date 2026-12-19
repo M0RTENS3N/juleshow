@@ -8,6 +8,7 @@ import TV from './views/TV';
 import Editor from './views/Editor';
 import Browse from './views/Browse';
 import ClipPicker from './views/ClipPicker';
+import Export from './views/Export';
 import Settings from './views/Settings';
 import Phone from './views/Phone';
 import { finishLogin } from './lib/spotify';
@@ -44,6 +45,7 @@ function App() {
     case '/editor': return <Editor />;
     case '/spoergsmaal': return <Browse />;
     case '/klip': return <ClipPicker />;
+    case '/eksport': return <Export />;
     case '/settings': return <Settings />;
     case '/p': return <Phone />;
     case '/callback': return <Callback />;

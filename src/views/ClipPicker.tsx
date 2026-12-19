@@ -114,6 +114,36 @@ export default function ClipPicker() {
   const start = media?.start;
   const end = media?.end;
 
+  const [answerDraft, setAnswerDraft] = useState('');
+  const [pointsDraft, setPointsDraft] = useState(100);
+  const [newAnswer, setNewAnswer] = useState('');
+  const [newPoints, setNewPoints] = useState(100);
+  const POINTS = [100, 200, 300, 400, 500];
+
+  useEffect(() => {
+    setAnswerDraft(current?.answer ?? '');
+    setPointsDraft(current?.points ?? 100);
+  }, [selected]);
+
+  const saveMeta = async () => {
+    if (!current) return;
+    await api(`/api/questions/${current.id}`, 'PUT', { ...current, answer: answerDraft, points: pointsDraft });
+    setStatus('Svar og point gemt');
+    await load();
+  };
+  const createClip = async () => {
+    if (!newAnswer.trim()) return;
+    const created = await api<Question>('/api/questions', 'POST', {
+      category: 'filmjeopardy', type: 'open', difficulty: 'medium', subtype: 'Filmklip',
+      question: 'Hvilken film er klippet fra?', answer: newAnswer.trim(), points: newPoints,
+    });
+    setNewAnswer('');
+    await load();
+    setSelected(created.id);
+    setDraft(null);
+    setStatus('Nyt klip oprettet – indsæt et link eller upload en fil nedenfor');
+  };
+
   const pick = (id: string) => {
     setSelected(id);
     setDraft(null);
@@ -155,9 +185,26 @@ export default function ClipPicker() {
         ))}
       </div>
 
+      <section className="panel">
+        <h3>➕ Nyt klip</h3>
+        <div className="row wrap">
+          <input className="search" placeholder="Filmens navn (svar)" value={newAnswer} onChange={(e) => setNewAnswer(e.target.value)} />
+          <select value={newPoints} onChange={(e) => setNewPoints(+e.target.value)}>
+            {POINTS.map((p) => <option key={p} value={p}>{p} point</option>)}
+          </select>
+          <button className="btn sm gold" onClick={createClip}>Opret klip</button>
+        </div>
+      </section>
+
       {current && (
         <section className="panel">
-          <h3>{current.points} point – {current.answer}</h3>
+          <div className="row wrap">
+            <input className="search" value={answerDraft} onChange={(e) => setAnswerDraft(e.target.value)} />
+            <select value={pointsDraft} onChange={(e) => setPointsDraft(+e.target.value)}>
+              {POINTS.map((p) => <option key={p} value={p}>{p} point</option>)}
+            </select>
+            <button className="btn sm gold" onClick={saveMeta}>Gem svar og point</button>
+          </div>
           <div className="row wrap">
             <input className="search" placeholder="Indsæt YouTube-link" value={link} onChange={(e) => setLink(e.target.value)} />
             <button className="btn sm" onClick={useLink}>Brug link</button>

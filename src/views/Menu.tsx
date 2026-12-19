@@ -21,6 +21,7 @@ export default function Menu() {
     ['🎯', 'Jeopardy', 'Én samlet tavle med musik, Året der Gak og film. Du vælger kolonnerne – 5 felter pr. kategori.', () => navigate('/setup?mode=free&round=jeopardy')],
     ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['🎞️', 'Klip-valg', 'Vælg start og slut for filmklip – YouTube eller uploadet fil, maks. 5 sekunder.', () => navigate('/klip')],
+    ['💾', 'Eksportér alt', 'Download spørgsmål, sange og indstillinger som én fil – til udgivelse.', () => navigate('/eksport')],
     ['📚', 'Gennemse spørgsmål', 'Se alle spørgsmål og svar – filtrér på kategori eller søg.', () => navigate('/spoergsmaal')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
     ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
