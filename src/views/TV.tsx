@@ -95,6 +95,13 @@ export default function TV() {
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
+      {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
+      {s.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(st.phase) && <BuzzJoin view={view} />}
+      {s.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(st.phase) && (
+        <div className="tv-join">
+          <JoinQr size="sm" />
+        </div>
+      )}
     </div>
   );
 }
@@ -327,12 +334,6 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
-      {view.settings.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(view.state.phase) && <BuzzJoin view={view} />}
-      {view.settings.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(view.state.phase) && (
-        <div className="tv-join">
-          <JoinQr size="sm" />
-        </div>
-      )}
       <Awarded view={view} />
       <TurnBanner view={view} />
     </div>
