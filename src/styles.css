@@ -1052,3 +1052,11 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .jeo-chip:hover { border-color: #ffffff55; }
 .jeo-chip.on { background: linear-gradient(90deg, #3e7bfa, #6b5cff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 0 16px #3e7bfa55; }
 @media (max-width: 900px) { .jeo-groups { grid-template-columns: 1fr; } }
+
+/* Samme udseende på alle sider: paneler og overskrifter som i Quizmaster og opsætning */
+.panel { border-radius: 22px; background: linear-gradient(180deg, #1b2050f2, #121538f2); border: 1px solid #ffffff14; box-shadow: 0 14px 40px #0008; padding: 18px 20px; }
+.panel > h3 { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #ffd84d; margin: 0 0 12px; }
+.panel > h3::before { content: ''; width: 4px; height: 16px; border-radius: 4px; background: #ffd84d; }
+.panel > h3 small { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.btn { border-radius: 14px; transition: transform .1s, filter .15s; }
+.btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
