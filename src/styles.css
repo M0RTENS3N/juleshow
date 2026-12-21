@@ -781,3 +781,22 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .options .option.correct { background: linear-gradient(180deg, #9dffc4, #1b8a4c) !important; }
 .options .option.dim { filter: grayscale(.7) brightness(.45); box-shadow: none; animation: none; }
 @keyframes optSlam { from { opacity: 0; transform: translateY(-40px) scale(1.25); } to { opacity: 1; transform: none; } }
+
+/* ===== Buzz-stil: crazy animationer ===== */
+.round-wipe { position: fixed; inset: -10%; z-index: 40; pointer-events: none;
+  background: repeating-linear-gradient(115deg, #e5484d 0 12%, #3e7bfa 12% 24%, #e9b824 24% 36%, #2fbf71 36% 48%, #9b5de5 48% 60%, #ff8c42 60% 72%, transparent 72%);
+  animation: roundWipe 1.9s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes roundWipe { 0% { transform: translateX(-115%) skewX(-12deg); } 40%, 62% { transform: none; } 100% { transform: translateX(115%) skewX(-12deg); } }
+
+.buzz-burst.b2 { animation-delay: .18s; border-color: #ffe9; }
+.buzz-burst.b3 { animation-delay: .36s; border-color: #fff5; }
+
+.qcard { isolation: isolate; }
+.qcard.revealed::before { content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 50% 55%, #fff5, transparent 55%); animation: spotlight 1.3s ease-out both; }
+@keyframes spotlight { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+
+.score-num { display: inline-block; animation: scoreBump .7s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes scoreBump { 0% { transform: scale(1.5); filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
+.score-panel.leading { animation: leadGlow 1.6s ease-in-out infinite alternate; }
+@keyframes leadGlow { from { box-shadow: 0 0 10px #ffd84d55; } to { box-shadow: 0 0 46px #ffd84daa; } }

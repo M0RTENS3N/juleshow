@@ -60,6 +60,7 @@ export default function TV() {
       {s.theme === 'jul' && <Snow />}
       {s.theme === 'jul' && <Lights />}
 
+      {st.phase === 'roundIntro' && <div key={`wipe${st.roundIndex}`} className="round-wipe" />}
       <header className="tv-top">
         <div className="tv-brand">{s.showTitle}</div>
         {cat && ['roundIntro', 'question', 'roundSummary'].includes(st.phase) && (
@@ -401,6 +402,8 @@ function BuzzOverlay({ view }: { view: ClientView }) {
       {fresh && (
         <div className={`buzz-flash ${b.winner} team-buzz`} style={{ '--tc': TEAM_HEX[b.winner] } as any}>
           <div className="buzz-burst" />
+          <div className="buzz-burst b2" />
+          <div className="buzz-burst b3" />
           <h1>{b.player ? `${b.player} (${team.name})` : team.name}</h1>
           <h2>{label}</h2>
         </div>
