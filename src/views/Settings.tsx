@@ -80,6 +80,7 @@ function GameSettings({ s, save }: P) {
             <select value={s.theme} onChange={(e) => save({ theme: e.target.value as S['theme'] })}>
               <option value="jul">Jul (sne og lys)</option>
               <option value="neutral">Neutral (til andre arrangementer)</option>
+              <option value="buzz">Buzz (quiz-look)</option>
             </select>
           </label>
           {ALL_TEAM_IDS.map((t) => (

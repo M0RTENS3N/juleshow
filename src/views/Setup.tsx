@@ -110,7 +110,7 @@ export default function Setup() {
   const start = async () => {
     if (view.state.gameId && view.state.phase !== 'winner' && !confirm('Der er et igangværende spil. Vil du starte et nyt? (Det gamle spil og dets point overskrives)')) return;
     setBusy(true);
-    if (buzzPreset) await api('/api/settings', 'PUT', { autoPlayMusic: true });
+    if (buzzPreset) await api('/api/settings', 'PUT', { autoPlayMusic: true, theme: 'buzz' });
     const ok = await send('game:new', {
       mode,
       board,

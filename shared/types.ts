@@ -286,7 +286,7 @@ export interface CategorySettings {
 
 export interface Settings {
   showTitle: string;
-  theme: 'jul' | 'neutral';
+  theme: 'jul' | 'neutral' | 'buzz';
   sfxEnabled: boolean;
   sfxVolume: number;
   sfxOutput: 'tv' | 'qm' | 'both';

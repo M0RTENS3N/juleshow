@@ -800,3 +800,14 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 @keyframes scoreBump { 0% { transform: scale(1.5); filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
 .score-panel.leading { animation: leadGlow 1.6s ease-in-out infinite alternate; }
 @keyframes leadGlow { from { box-shadow: 0 0 10px #ffd84d55; } to { box-shadow: 0 0 46px #ffd84daa; } }
+
+/* ===== Buzz-look: mørkt quiz-tema med store farvede felter (inspireret af Buzz-spillene, egen grafik) ===== */
+.tv.theme-buzz { background: radial-gradient(ellipse at 50% -10%, #3a2a9a 0%, #17104a 50%, #060316 100%); }
+.tv.theme-buzz .tv-bg { opacity: .35; }
+.tv.theme-buzz .tv-brand { font-family: var(--display); text-transform: uppercase; letter-spacing: .4vw; color: #fff; text-shadow: 0 0 18px #ff3df0, 0 .4vw 0 #000; }
+.tv.theme-buzz .qcard { border: .35vw solid #ffd84d; background: #1d1550d9; box-shadow: 0 0 70px #7b5cff88; border-radius: 2vw; }
+.tv.theme-buzz .option { border-radius: 1.6vw; font-weight: 900; text-transform: uppercase; letter-spacing: .1vw; text-shadow: 0 .3vw 0 #0006; }
+.tv.theme-buzz .scoreboard { background: linear-gradient(0deg, #05030f, #1d155099); }
+.tv.theme-buzz .score-panel { border-radius: 1.6vw 1.6vw 0 0; box-shadow: inset 0 .4vw 0 #fff3; }
+.tv.theme-buzz .score-num { text-shadow: 0 0 22px currentColor, 0 .3vw 0 #000; }
+.tv.theme-buzz .buzz-banner { border-radius: 999px; text-transform: uppercase; letter-spacing: .15vw; }
