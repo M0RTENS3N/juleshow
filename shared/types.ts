@@ -273,6 +273,8 @@ export interface PollState {
   openedAt: number | null;
   /** Point er allerede uddelt for denne afstemning */
   scored: boolean;
+  /** Buzz-rigtigt: hvor mange ms inde i sangen hver deltager svarede første gang (point efter hastighed) */
+  songMs?: Record<string, number>;
 }
 
 export interface GameState {

@@ -951,7 +951,9 @@ export class GameEngine {
         const n = q?.options?.length ?? 0;
         if (!pl || !q || !st.poll.open || st.poll.qid !== q.id) return false;
         if (!Number.isInteger(opt) || opt < 0 || opt >= n) return false;
+        if (this.buzzBlockedByCountdown()) return false;
         if (!(pl.id in st.poll.times)) st.poll.times[pl.id] = this.now();
+        if (!(pl.id in (st.poll.songMs ?? {}))) st.poll.songMs = { ...(st.poll.songMs ?? {}), [pl.id]: this.musicElapsedMs() };
         st.poll.answers[pl.id] = opt;
         // Buzz-rigtigt: så snart alle har svaret, vises svaret
         if (this.currentRound?.songChoice && !st.current.revealed && st.players.length > 0 && st.players.every((x) => x.id in st.poll.answers)) this.dispatch('q:reveal', { revealed: true });
@@ -980,8 +982,10 @@ export class GameEngine {
         for (const [id, option] of Object.entries(st.poll.answers)) {
           const pl = st.players.find((x) => x.id === id);
           if (!pl?.team || option !== correct) continue;
-          const elapsed = Math.min(limit, Math.max(0, (st.poll.times[id] ?? st.poll.openedAt) - st.poll.openedAt));
-          const pts = Math.max(1, Math.round(BUZZ_MAX_POINTS * (1 - elapsed / limit)));
+          const pts = this.currentRound?.songChoice
+            ? buzzSpeedPoints(st.poll.songMs?.[id] ?? 0)
+            : Math.max(1, Math.round(BUZZ_MAX_POINTS * (1 - Math.min(limit, Math.max(0, (st.poll.times[id] ?? st.poll.openedAt) - st.poll.openedAt)) / limit)));
+          if (pts <= 0) continue;
           this.addScore(pl.team, pts, `Buzz-svar: ${pl.name}`);
           this.addPlayerPoints(pl.id, pts);
         }
