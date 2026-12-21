@@ -181,6 +181,8 @@ export default function Setup() {
             // Jeopardy er én samlet tavle – den kan ikke kombineres med andre runder
             const jeoOn = plan.some((x) => x.on && x.categoryId === 'jeopardy');
             const blocked = jeoOn && p.categoryId !== 'jeopardy';
+            // Når jeopardy er valgt, vises kun tavlen – de andre runder skjules helt
+            if (blocked) return null;
             const c = view.categories.find((x) => x.id === p.categoryId)!;
             const m = MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
             return (

@@ -1003,3 +1003,13 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 @keyframes bcIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bcPop { 0% { transform: scale(1.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes bcRing { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.1); opacity: 0; } }
+
+/* Opsætning: runderne som pæne kort med tydeligt valgt tilstand */
+.plan-list { gap: 10px; }
+.plan-list li { padding: 14px 18px; border-radius: 16px; background: #ffffff06; border: 1px solid #ffffff14; transition: background .15s, border-color .15s, box-shadow .15s; }
+.plan-list li:hover { background: #ffffff0c; }
+.plan-list li.on { background: linear-gradient(90deg, #ffcc4d18, #ffcc4d06); border-color: #ffcc4d88; box-shadow: 0 0 24px #ffcc4d22; }
+.plan-list li .plan-icon { font-size: 22px; }
+.plan-list li input[type="number"] { width: 64px; text-align: center; }
+.plan-list li .muted.small, .plan-list li small.muted { font-size: 12px; }
+.plan-list li:not(.on) b { opacity: .8; }
