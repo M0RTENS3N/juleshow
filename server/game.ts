@@ -30,11 +30,12 @@ export function initialState(settings?: Settings): GameState {
     roundIndex: 0,
     questionIndex: 0,
     current: emptyCurrent(),
-    buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
+    buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false, playerId: null, lockedPlayers: [] },
     players: [],
     winnerStays: false,
     stayTeam: null,
     buzzQuiz: false,
+    freeForAll: false,
     startCountdownUntil: null,
     pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
@@ -70,6 +71,8 @@ export interface NewGameOptions {
   plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean }[];
   /** Buzzer Ultimate Quiz: slår karakter-skærmen, Pointvælger og Final Countdown til */
   buzzQuiz?: boolean;
+  /** Alle mod alle: hver telefon-deltager har sin egen score (kræver buzzQuiz) */
+  freeForAll?: boolean;
   /** Spil som brætspil: point omsættes til skridt */
   board?: boolean;
   /** Vinderen bliver: holdet der svarer rigtigt, er alene om næste spørgsmål */
@@ -334,13 +337,20 @@ export class GameEngine {
     return this.teamIds.filter((t) => this.state.teams[t].score === max);
   }
 
+  /** Alle mod alle: point går til den deltager, der buzzede */
+  private addPlayerPoints(playerId: string | null, pts: number) {
+    if (!playerId) return;
+    const pl = this.state.players.find((x) => x.id === playerId);
+    if (pl) pl.score = (pl.score ?? 0) + pts;
+  }
+
   private resetBuzzer() {
     const b = this.state.buzzer;
     // I sudden death må kun de hold, der står lige i toppen, buzze
     let lockedOut = this.state.phase === 'suddenDeath' ? this.teamIds.filter((t) => !this.leaders().includes(t)) : [];
     // Vinderen bliver: kun holdet, der svarede rigtigt sidst, må svare på næste spørgsmål
     if (this.state.winnerStays && this.state.stayTeam) lockedOut = this.teamIds.filter((t) => t !== this.state.stayTeam);
-    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false };
+    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false, playerId: null, lockedPlayers: [] };
   }
 
   private stopTimer(duration?: number) {
@@ -486,6 +496,7 @@ export class GameEngine {
     this.state.winnerStays = !!opts.winnerStays;
     this.state.stayTeam = null;
     this.state.buzzQuiz = !!opts.buzzQuiz;
+    this.state.freeForAll = !!opts.buzzQuiz && !!opts.freeForAll;
     // Klar fra et tidligere spil gælder ikke længere – alle skal trykke Klar igen
     this.state.players.forEach((p) => (p.ready = false));
     this.state.pointPick = null;
@@ -720,6 +731,7 @@ export class GameEngine {
         if (this.currentRound?.pointPick && st.pointPick?.picked == null) return false;
         const pts = (p.points ?? this.pointsFor(q)) * (this.currentRound?.countdown ? 2 : 1);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
+        this.addPlayerPoints(st.buzzer.playerId, pts);
         if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
         this.boardMove(team, pts * this.settings.boardStepsPerPoint);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
@@ -745,6 +757,16 @@ export class GameEngine {
           st.current.revealed = true;
           st.current.shown = true;
           this.pauseTimer();
+        }
+        // Alle mod alle: kun den, der svarede forkert, er låst – de andre deltagere må buzze
+        if (st.freeForAll && st.buzzer.playerId) {
+          st.buzzer.lockedPlayers = [...new Set([...st.buzzer.lockedPlayers, st.buzzer.playerId])];
+          st.buzzer.winner = null;
+          st.buzzer.player = null;
+          st.buzzer.playerId = null;
+          st.buzzer.steal = false;
+          this.fx('wrong', team);
+          break;
         }
         if (team && st.buzzer.winner === team) {
           st.buzzer.lockedOut = [...new Set([...st.buzzer.lockedOut, team])];
@@ -834,7 +856,7 @@ export class GameEngine {
           if (team) existing.team = team;
           if (!existing.team) existing.team = this.smallestTeam();
         } else {
-          st.players.push({ id, name, team: team ?? this.smallestTeam(), avatar: null, ready: false });
+          st.players.push({ id, name, team: team ?? this.smallestTeam(), avatar: null, ready: false, score: 0 });
           this.cancelStart();
         }
         break;
@@ -849,7 +871,18 @@ export class GameEngine {
         // Telefon-buzz er en almindelig buzz for deltagerens hold – samme regler, første tryk vinder
         const pl = st.players.find((x) => x.id === p.id);
         if (!pl?.team) return false;
-        return this.dispatch('buzz', { team: pl.team, player: pl.name });
+        if (!st.freeForAll) return this.dispatch('buzz', { team: pl.team, player: pl.name });
+        // Alle mod alle: den første, der buzzer, vinder – men en deltager, der har svaret forkert, er låst
+        const active = st.phase === 'question' || st.phase === 'suddenDeath' || !!st.challenge.questionId;
+        if (!active || st.paused || st.buzzer.winner || st.buzzer.lockedPlayers.includes(pl.id)) return false;
+        st.buzzer.winner = pl.team;
+        st.buzzer.player = pl.name;
+        st.buzzer.playerId = pl.id;
+        st.buzzer.at = this.now();
+        st.buzzer.steal = false;
+        this.pauseTimer();
+        this.fx('buzzer', pl.team);
+        break;
       }
       case 'phone:vote': {
         const pl = st.players.find((x) => x.id === p.id);
@@ -887,6 +920,7 @@ export class GameEngine {
           const elapsed = Math.min(limit, Math.max(0, (st.poll.times[id] ?? st.poll.openedAt) - st.poll.openedAt));
           const pts = Math.max(1, Math.round(BUZZ_MAX_POINTS * (1 - elapsed / limit)));
           this.addScore(pl.team, pts, `Buzz-svar: ${pl.name}`);
+          this.addPlayerPoints(pl.id, pts);
         }
         st.poll.scored = true;
         break;

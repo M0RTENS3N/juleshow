@@ -157,6 +157,10 @@ export interface BuzzerState {
   at: number | null;
   /** true når et forkert svar har givet et andet hold chancen */
   steal: boolean;
+  /** Alle mod alle: den deltager, der buzzer */
+  playerId: string | null;
+  /** Alle mod alle: deltagere, der har svaret forkert på dette spørgsmål */
+  lockedPlayers: string[];
 }
 
 export interface TimerState {
@@ -244,6 +248,8 @@ export interface PhonePlayer {
   avatar: string | null;
   /** Deltageren har trykket Klar */
   ready: boolean;
+  /** Alle mod alle: deltagerens egne point */
+  score: number;
 }
 
 /** Afstemning på det aktuelle multiple choice-spørgsmål. Stemmer gælder kun for qid. */
@@ -280,6 +286,8 @@ export interface GameState {
   stayTeam: TeamId | null;
   /** Buzzer Ultimate Quiz: reglerne og karakter-skærmen gælder kun for denne quiz */
   buzzQuiz: boolean;
+  /** Alle mod alle: hver deltager har sin egen score i stedet for holdets */
+  freeForAll: boolean;
   /** Buzzer Ultimate Quiz: nedtælling før spillet starter af sig selv, når alle deltagere er klar (server-tid i ms) */
   startCountdownUntil: number | null;
   /** Pointvælger: de værdier, der endnu ikke er valgt i runden, og værdien for det aktuelle spørgsmål */

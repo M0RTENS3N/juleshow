@@ -668,3 +668,22 @@ describe('automatisk start i Buzzer Ultimate Quiz', () => {
   });
 });
 
+
+describe('alle mod alle', () => {
+  it('den der svarer forkert er låst, og point går til den deltager, der svarer rigtigt', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, freeForAll: true, plan: [{ categoryId: 'film', count: 3 }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    g.dispatch('flow:next');
+    expect(g.dispatch('phone:buzz', { id: 'a' })).toBe(true);
+    expect(g.dispatch('phone:buzz', { id: 'b' })).toBe(false);
+    g.dispatch('q:wrong');
+    expect(g.dispatch('phone:buzz', { id: 'a' })).toBe(false);
+    expect(g.dispatch('phone:buzz', { id: 'b' })).toBe(true);
+    g.dispatch('q:correct', { team: 'blue' });
+    const bo = g.state.players.find((p) => p.id === 'b')!;
+    const anna = g.state.players.find((p) => p.id === 'a')!;
+    expect(bo.score).toBeGreaterThan(0);
+    expect(anna.score).toBe(0);
+  });
+});

@@ -1090,3 +1090,12 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .songcat.on { background: linear-gradient(90deg, #3e7bfa, #6b5cff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 0 16px #3e7bfa55; }
 .jeo-head { padding: 14px 18px; border-radius: 16px; background: linear-gradient(90deg, #7c3aed, #4c1d95); box-shadow: 0 10px 26px #4c1d9566; }
 .jeo-head .jeo-count { font: 26px var(--display); text-transform: uppercase; letter-spacing: .04em; color: #ffd84d; }
+
+/* Buzzer Ultimate Quiz – alle mod alle: rangliste på TV'et */
+.tv-ranking { position: fixed; left: 50%; bottom: 2.5vh; transform: translateX(-50%); z-index: 15; display: flex; gap: 1vw; align-items: center; padding: 1vh 1.2vw; border-radius: 2vh; background: #0a0820cc; border: .2vh solid #ffffff1a; box-shadow: 0 1vh 4vh #000a; max-width: 92vw; overflow: hidden; }
+.tv-rank { display: flex; align-items: center; gap: .6vw; padding: .8vh .9vw; border-radius: 1.4vh; background: #ffffff0d; border: .2vh solid var(--tc); min-width: 0; }
+.tv-rank.first { background: linear-gradient(90deg, #ffd84d33, #ffd84d0d); box-shadow: 0 0 2.5vh #ffd84d55; }
+.tv-rank-pos { font: 2.4vh var(--display); color: #ffd84d; min-width: 2.5vh; }
+.tv-rank img, .tv-rank-init { width: 4.5vh; height: 4.5vh; border-radius: 50%; background: #fff; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; font: 2.2vh var(--display); color: #17104a; }
+.tv-rank b { font-size: 2.2vh; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14vw; }
+.tv-rank strong { font: 3.4vh var(--display); color: #ffd84d; margin-left: .4vw; }

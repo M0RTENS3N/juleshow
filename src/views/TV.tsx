@@ -82,7 +82,7 @@ export default function TV() {
       </main>
 
       {st.board?.enabled && ['roundIntro', 'question', 'suddenDeath'].includes(st.phase) && <BoardStrip view={view} />}
-      {showScores && <Scoreboard view={view} />}
+      {showScores && (view.state.freeForAll ? <PlayerRanking view={view} /> : <Scoreboard view={view} />)}
       {st.phase === 'question' && st.current.solo && s.soloEnabled !== false && view.question && !view.question.concealed && (
         <SoloBadge key={`${st.current.questionId}-${st.current.solo.x}-${st.current.solo.y}`} seed={st.current.solo} />
       )}
@@ -594,6 +594,24 @@ function PlayerStrip({ view }: { view: ClientView }) {
         <div key={p.id} className="tv-player" style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
           {p.avatar ? <img src={p.avatar} alt="" /> : <span>{p.name.slice(0, 1).toUpperCase()}</span>}
           <small>{p.name}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Alle mod alle: rangliste over deltagerne med deres egne point */
+function PlayerRanking({ view }: { view: ClientView }) {
+  const ranked = [...view.state.players].sort((a, b) => b.score - a.score);
+  if (!ranked.length) return null;
+  return (
+    <div className="tv-ranking">
+      {ranked.map((p, i) => (
+        <div key={p.id} className={`tv-rank ${i === 0 ? 'first' : ''}`} style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
+          <span className="tv-rank-pos">{i + 1}</span>
+          {p.avatar ? <img src={p.avatar} alt="" /> : <span className="tv-rank-init">{p.name.slice(0, 1).toUpperCase()}</span>}
+          <b>{p.name}</b>
+          <strong>{p.score}</strong>
         </div>
       ))}
     </div>

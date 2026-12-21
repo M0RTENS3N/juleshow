@@ -125,6 +125,7 @@ export default function Setup() {
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       buzzQuiz: buzzPreset,
+      freeForAll: buzzPreset,
       plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown })),
     });
     setBusy(false);
@@ -141,7 +142,7 @@ export default function Setup() {
         <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 
-      <section className="panel">
+      {!buzzPreset && <section className="panel">
         <h3>
           Hold ({teams.length})
           <span className="row">
@@ -161,7 +162,7 @@ export default function Setup() {
             );
           })}
         </div>
-      </section>
+      </section>}
 
       <section className="panel">
         <h3>Runder {mode === 'full' ? '(fast rækkefølge – kan justeres)' : '(vælg en eller flere og bestem rækkefølgen)'}</h3>
