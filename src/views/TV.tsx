@@ -286,7 +286,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
       {q.type === 'beforeafter' && <div className="big-year">{q.year}</div>}
       {q.media?.kind === 'emoji' && <div className="emoji-media">{q.media.src}</div>}
       {q.media?.kind === 'image' && <img className="img-media" src={q.media.src} alt="" />}
-      {isClip(q.media) && <ClipPlayer media={q.media!} clip={st.clip ?? { playing: false, seq: 0 }} />}
+      {isClip(q.media) && <ClipPlayer media={q.media!} clip={st.clip ?? { playing: false, seq: 0 }} volume={view.settings.musicVolume ?? 0.9} />}
 
       {q.type !== 'clues' && <h2 className="qtext">{q.question}</h2>}
 

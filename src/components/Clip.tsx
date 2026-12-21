@@ -20,12 +20,21 @@ export const clipLabel = (m: Media) => {
  * Afspiller filmklip på TV'et. Quizmaster styrer afspilningen via clip.seq/clip.playing.
  * Klippet starter ved media.start og stopper ved media.end (sekunder).
  */
-export function ClipPlayer({ media, clip }: { media: Media; clip: ClipState }) {
+export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: ClipState; volume?: number }) {
   const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [started, setStarted] = useState(false);
   const start = media.start ?? 0;
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // Lydstyrken følger Quizmaster-skyderen live – også for YouTube-klip (via YouTubes afspiller-API)
+  const postVolume = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.round(volume * 100)] }), '*');
+  useEffect(() => {
+    const el = ref.current;
+    if (el) el.volume = volume;
+    postVolume();
+  }, [volume]);
 
   useEffect(() => {
     const el = ref.current;
@@ -67,7 +76,7 @@ export function ClipPlayer({ media, clip }: { media: Media; clip: ClipState }) {
     const id = youtubeId(media.src);
     if (!id) return <div className="clip-box">⚠ Ugyldigt YouTube-link</div>;
     if (!clip.playing) return <div className="clip-box"><span>🎬</span><b>Klippet starter om lidt…</b></div>;
-    const params = new URLSearchParams({ autoplay: '1', controls: '0', rel: '0', modestbranding: '1', playsinline: '1', start: String(Math.floor(start)) });
+    const params = new URLSearchParams({ autoplay: '1', controls: '0', rel: '0', modestbranding: '1', playsinline: '1', enablejsapi: '1', start: String(Math.floor(start)) });
     if (media.end) params.set('end', String(Math.floor(media.end)));
     // Browseren stopper autoplay med lyd, hvis TV-vinduet ikke har fået et klik endnu. Så starter klippet uden lyd i stedet for at vise YouTubes play-knap.
     const hasClick = typeof navigator !== 'undefined' && !!(navigator as any).userActivation?.hasBeenActive;
@@ -76,6 +85,8 @@ export function ClipPlayer({ media, clip }: { media: Media; clip: ClipState }) {
     return (
       <div className="clip-yt">
       <iframe
+        ref={frame}
+        onLoad={postVolume}
         key={clip.seq}
         src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
         allow="autoplay; encrypted-media; fullscreen"
