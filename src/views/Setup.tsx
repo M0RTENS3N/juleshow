@@ -92,6 +92,7 @@ export default function Setup() {
       custom: false,
       songCats: id === 'musik' ? ['alle'] : [],
       jeoColumns: id === 'jeopardy' ? DEFAULT_JEO_COLUMNS : [],
+      label: buzzPreset && id === 'musik' ? 'Først til buzz' : undefined,
     }));
     setPlan(buzzPreset
       ? [...rows, { categoryId: 'musik' as CategoryId, count: 8, on: false, custom: true, songCats: ['alle'], jeoColumns: [], label: '🎯 Buzz-rigtigt (4 valg)', songChoice: true }]
