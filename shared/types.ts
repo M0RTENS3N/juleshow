@@ -241,6 +241,12 @@ export interface PollState {
   qid: string | null;
   open: boolean;
   answers: Record<string, number>;
+  /** Hvornår hver deltager svarede første gang (ms) */
+  times: Record<string, number>;
+  /** Hvornår afstemningen blev åbnet (ms) */
+  openedAt: number | null;
+  /** Point er allerede uddelt for denne afstemning */
+  scored: boolean;
 }
 
 export interface GameState {

@@ -553,3 +553,23 @@ describe('manuelle sangkategorier', () => {
     expect(rock.match({ ...song, categories: ['rock'] })).toBe(true);
   });
 });
+
+describe('buzz-point', () => {
+  it('hurtigere rigtigt svar giver flere point til holdet', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'nostalgi', count: 10 }] });
+    g.dispatch('flow:next');
+    for (let i = 0; i < 60 && !g.currentQuestion?.options?.length; i++) g.dispatch('flow:next');
+    const q = g.currentQuestion!;
+    const correct = q.options!.indexOf(q.answer);
+    g.dispatch('phone:join', { id: 'a', name: 'Ann', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    g.dispatch('poll:open');
+    t += 1000;
+    g.dispatch('phone:vote', { id: 'a', option: correct });
+    t += 9000;
+    g.dispatch('phone:vote', { id: 'b', option: correct });
+    g.dispatch('poll:score');
+    expect(g.state.teams.red.score).toBeGreaterThan(g.state.teams.blue.score);
+    expect(g.state.teams.blue.score).toBeGreaterThan(0);
+  });
+});

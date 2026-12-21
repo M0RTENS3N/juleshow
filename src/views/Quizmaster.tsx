@@ -528,6 +528,7 @@ function PhonePanel({ view, send }: { view: ClientView; send: Send }) {
       <div className="row wrap">
         {canVote && !open && <button className="btn sm gold" onClick={() => send('poll:open')}>📊 Åbn afstemning</button>}
         {open && <button className="btn sm" onClick={() => send('poll:close')}>Luk afstemning</button>}
+        {onThis && !st.poll.scored && <button className="btn sm gold" onClick={() => send('poll:score')}>🏅 Giv point til rigtige svar</button>}
         {onThis && <button className="btn sm ghost" onClick={() => send('poll:clear')}>Nulstil stemmer</button>}
       </div>
       {!canVote && <p className="muted small">Afstemning findes kun på spørgsmål med svarmuligheder.</p>}

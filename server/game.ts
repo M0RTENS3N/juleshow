@@ -32,7 +32,7 @@ export function initialState(settings?: Settings): GameState {
     current: emptyCurrent(),
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
     players: [],
-    poll: { qid: null, open: false, answers: {} },
+    poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
     clip: { playing: false, seq: 0 },
@@ -69,6 +69,9 @@ export interface NewGameOptions {
 }
 
 type Payload = Record<string, any>;
+
+/** Højeste point for et hurtigt rigtigt svar i Buzz-runden (falder mod 1 point) */
+const BUZZ_MAX_POINTS = 10;
 
 export class GameEngine {
   state: GameState;
@@ -754,19 +757,42 @@ export class GameEngine {
         const n = q?.options?.length ?? 0;
         if (!pl || !q || !st.poll.open || st.poll.qid !== q.id) return false;
         if (!Number.isInteger(opt) || opt < 0 || opt >= n) return false;
+        if (!(pl.id in st.poll.times)) st.poll.times[pl.id] = this.now();
         st.poll.answers[pl.id] = opt;
         break;
       }
       case 'poll:open': {
         if (!q?.options?.length) return false;
-        st.poll = { qid: q.id, open: true, answers: st.poll.qid === q.id ? st.poll.answers : {} };
+        st.poll = {
+          qid: q.id,
+          open: true,
+          answers: st.poll.qid === q.id ? st.poll.answers : {},
+          times: st.poll.qid === q.id ? st.poll.times : {},
+          openedAt: this.now(),
+          scored: false,
+        };
         break;
       }
       case 'poll:close':
         st.poll.open = false;
         break;
+      case 'poll:score': {
+        // Buzz-point: rigtige svar giver flere point, jo hurtigere de kom
+        if (!q?.options?.length || st.poll.qid !== q.id || st.poll.scored || st.poll.openedAt === null) return false;
+        const correct = q.options.indexOf(q.answer);
+        const limit = Math.max(1, this.categorySeconds(q.category)) * 1000;
+        for (const [id, option] of Object.entries(st.poll.answers)) {
+          const pl = st.players.find((x) => x.id === id);
+          if (!pl?.team || option !== correct) continue;
+          const elapsed = Math.min(limit, Math.max(0, (st.poll.times[id] ?? st.poll.openedAt) - st.poll.openedAt));
+          const pts = Math.max(1, Math.round(BUZZ_MAX_POINTS * (1 - elapsed / limit)));
+          this.addScore(pl.team, pts, `Buzz-svar: ${pl.name}`);
+        }
+        st.poll.scored = true;
+        break;
+      }
       case 'poll:clear':
-        st.poll = { qid: null, open: false, answers: {} };
+        st.poll = { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false };
         break;
       case 'players:balance':
         // Fordel deltagerne jævnt på holdene i den rækkefølge, de meldte sig til
