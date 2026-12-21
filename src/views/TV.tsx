@@ -95,6 +95,7 @@ export default function TV() {
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
+      {s.theme === 'buzz' && <PlayerStrip view={view} />}
       {s.theme === 'buzz' && st.music.countdownUntil && <MusicCountdown until={st.music.countdownUntil} offset={clockOffset} />}
       {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
       {s.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(st.phase) && <BuzzJoin view={view} />}
@@ -401,6 +402,7 @@ function BuzzOverlay({ view }: { view: ClientView }) {
   const b = st.buzzer;
   if (!b.winner || st.challenge.questionId) return null;
   const team = st.teams[b.winner];
+  const pl = b.player ? st.players.find((p) => p.name === b.player) : undefined;
   const fresh = b.at ? now + 0 - b.at < 2200 : false;
   const label = b.steal ? 'FÅR CHANCEN!' : b.mode === 'individual' ? 'HAR BUZZEREN!' : 'BUZZEDE FØRST!';
   return (
@@ -410,6 +412,7 @@ function BuzzOverlay({ view }: { view: ClientView }) {
           <div className="buzz-burst" />
           <div className="buzz-burst b2" />
           <div className="buzz-burst b3" />
+          {pl?.avatar && <img className="buzz-pop" src={pl.avatar} alt="" />}
           <h1>{b.player ? `${b.player} (${team.name})` : team.name}</h1>
           <h2>{label}</h2>
         </div>
@@ -576,4 +579,19 @@ function MusicCountdown({ until, offset }: { until: number; offset: number }) {
   const left = Math.ceil((until - (now + offset)) / 1000);
   if (left <= 0) return null;
   return <div className="music-countdown" key={until}><span>{left}</span></div>;
+}
+
+/** Buzzer Ultimate Quiz: alle deltagernes karakterer øverst på skærmen */
+function PlayerStrip({ view }: { view: ClientView }) {
+  if (!view.state.players.length) return null;
+  return (
+    <div className="tv-players">
+      {view.state.players.map((p) => (
+        <div key={p.id} className="tv-player" style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
+          {p.avatar ? <img src={p.avatar} alt="" /> : <span>{p.name.slice(0, 1).toUpperCase()}</span>}
+          <small>{p.name}</small>
+        </div>
+      ))}
+    </div>
+  );
 }

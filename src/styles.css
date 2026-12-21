@@ -981,3 +981,11 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .qm-vol { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .qm-vol input[type="range"] { width: 120px; accent-color: var(--gold); }
 .qm-vol b { min-width: 40px; font-variant-numeric: tabular-nums; }
+
+/* Buzzer Ultimate Quiz: deltagernes karakterer på TV'et og pop-op ved buzz */
+.tv-players { position: fixed; top: 1.5vh; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; max-width: 62vw; pointer-events: none; }
+.tv-player { display: flex; flex-direction: column; align-items: center; gap: .3vh; }
+.tv-player img, .tv-player span { width: 5.5vw; height: 5.5vw; min-width: 52px; min-height: 52px; max-width: 84px; max-height: 84px; border-radius: 50%; background: #fff; border: .25vw solid var(--tc); object-fit: contain; display: flex; align-items: center; justify-content: center; font: 2.2vw var(--display); color: #17104a; }
+.tv-player small { font-size: 1vw; color: #fff; text-shadow: 0 .2vw 0 #000; }
+.buzz-pop { position: fixed; right: 7vw; top: 26vh; width: 30vh; height: 30vh; border-radius: 50%; background: #fff; border: .8vh solid var(--tc); box-shadow: 0 0 60px var(--tc); animation: buzzPop .55s cubic-bezier(.2, 1.6, .4, 1) both; z-index: 35; object-fit: contain; }
+@keyframes buzzPop { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
