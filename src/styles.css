@@ -1084,3 +1084,9 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .plan-list > li input[type="number"] { width: 70px; padding: 8px 10px; border-radius: 12px; text-align: center; font-weight: 800; }
 .plan-list > li > .btn.sm { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
 .plan-list > li .jeo-picker, .plan-list > li .song-cats, .plan-list > li > .song-cat-picker { flex-basis: 100%; }
+
+/* Samme chip- og banner-design overalt: det valgte er blåt, og optællingen står i en lilla banner */
+.songcat { padding: 7px 13px; border-radius: 999px; font: 600 13px Inter; }
+.songcat.on { background: linear-gradient(90deg, #3e7bfa, #6b5cff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 0 16px #3e7bfa55; }
+.jeo-head { padding: 14px 18px; border-radius: 16px; background: linear-gradient(90deg, #7c3aed, #4c1d95); box-shadow: 0 10px 26px #4c1d9566; }
+.jeo-head .jeo-count { font: 26px var(--display); text-transform: uppercase; letter-spacing: .04em; color: #ffd84d; }
