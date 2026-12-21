@@ -45,10 +45,10 @@ export default function Quizmaster() {
   useEffect(() => {
     document.title = 'JULESHOW – Quizmaster';
   }, []);
-  // Stop musikken når spørgsmålet skifter
+  // Stop musikken, når spørgsmålet, runden eller fasen skifter (fx til rundeopsummering)
   useEffect(() => {
-    if (music.status.playing) music.stop();
-  }, [qid]);
+    music.stop();
+  }, [qid, view?.state.roundIndex, view?.state.phase]);
 
   if (!view) return <div className="qm"><p className="muted pad">Forbinder til serveren…</p></div>;
   const st = view.state;
