@@ -22,6 +22,7 @@ export default function Menu() {
     ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
     ['🎞️', 'Klip-valg', 'Vælg start og slut for filmklip – YouTube eller uploadet fil, maks. 5 sekunder.', () => navigate('/klip')],
     ['💾', 'Eksportér alt', 'Download spørgsmål, sange og indstillinger som én fil – til udgivelse.', () => navigate('/eksport')],
+    ['🔴', 'Buzz-quiz', 'Musik og multiple choice – første buzz svarer, og musikken stopper af sig selv.', () => navigate('/setup?mode=free&preset=buzz')],
     ['📚', 'Gennemse spørgsmål', 'Se alle spørgsmål og svar – filtrér på kategori eller søg.', () => navigate('/spoergsmaal')],
     ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
     ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],

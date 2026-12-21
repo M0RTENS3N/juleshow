@@ -31,6 +31,9 @@ export default function Setup() {
   const mode = new URLSearchParams(location.search).get('mode') === 'free' ? 'free' : 'full';
   const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
   const musicPreset = new URLSearchParams(location.search).get('preset') === 'musik';
+  const buzzPreset = new URLSearchParams(location.search).get('preset') === 'buzz';
+  // Buzz-quiz: musik og multiple choice, hvor første buzz svarer, og musikken stopper af sig selv
+  const BUZZ_CATS = ['musik', 'nostalgi', 'julekalender'];
   const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'jeopardy'];
   const MUSIC_ROUNDS: { label: string; songCats: string[] }[] = [
     { label: 'Gæt sangen – alle sange', songCats: ['alle'] },
@@ -58,6 +61,17 @@ export default function Setup() {
     const prev = view.state.teamIds?.length ? view.state.teamIds : ALL_TEAM_IDS.slice(0, 2);
     setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
+    if (buzzPreset) {
+      setPlan(view.categories.filter((c) => BUZZ_CATS.includes(c.id)).map((c) => ({
+        categoryId: c.id,
+        count: scaledCount(s.categories[c.id]?.count ?? 8, prev.length),
+        on: true,
+        custom: false,
+        songCats: c.id === 'musik' ? ['alle'] : [],
+        jeoColumns: [],
+      })));
+      return;
+    }
     if (musicPreset) {
       setPlan(MUSIC_ROUNDS.map((r) => ({ categoryId: 'musik' as CategoryId, count: 8, on: true, custom: true, songCats: r.songCats, jeoColumns: [], label: r.label })));
       return;
@@ -96,6 +110,7 @@ export default function Setup() {
   const start = async () => {
     if (view.state.gameId && view.state.phase !== 'winner' && !confirm('Der er et igangværende spil. Vil du starte et nyt? (Det gamle spil og dets point overskrives)')) return;
     setBusy(true);
+    if (buzzPreset) await api('/api/settings', 'PUT', { autoPlayMusic: true });
     const ok = await send('game:new', {
       mode,
       board,
@@ -112,7 +127,7 @@ export default function Setup() {
     <div className="page">
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
-        <h1>{musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
+        <h1>{buzzPreset ? '🔴 Buzz-quiz' : musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
         <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 
