@@ -623,7 +623,7 @@ function PlayerRanking({ view }: { view: ClientView }) {
 function Top5({ view, offset }: { view: ClientView; offset: number }) {
   const now = useNow(200);
   const until = view.state.top5Until;
-  if (!until || now + offset >= until) return null;
+  if (!until || now + offset < until) return null;
   const top = [...view.state.players].sort((a, b) => b.score - a.score).slice(0, 5);
   if (!top.length) return null;
   return (
@@ -631,7 +631,7 @@ function Top5({ view, offset }: { view: ClientView; offset: number }) {
       <h1>🏆 Top 5</h1>
       <div className="top5-list">
         {top.map((p, i) => (
-          <div key={p.id} className={`top5-row ${i === 0 ? 'first' : ''}`} style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
+          <div key={p.id} className={`top5-row ${i === 0 ? 'first' : ''}`} style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888', animationDelay: `${i * 0.35}s` } as any}>
             <span className="top5-pos">{i + 1}</span>
             {p.avatar ? <img src={p.avatar} alt="" /> : <span className="top5-init">{p.name.slice(0, 1).toUpperCase()}</span>}
             <b>{p.name}</b>

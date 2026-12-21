@@ -235,6 +235,7 @@ export class GameEngine {
     st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion || this.resolveQuestion(id)?.type === 'music' };
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, resumeMs: null, countdownUntil: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
+    st.top5Until = null;
     this.resetBuzzer();
     // Pointvælger: værdierne 1…N er fælles for runden, men valget nulstilles for hvert spørgsmål
     if (this.currentRound?.pointPick) {
@@ -729,7 +730,7 @@ export class GameEngine {
           this.fx('reveal');
           if (!was) this.playClipOnReveal(q);
           // Alle mod alle: top 5 vises på TV'et efter hvert svar
-          if (st.freeForAll) st.top5Until = this.now() + 7000;
+          if (st.freeForAll) st.top5Until = this.now() + 5000;
           // Sangvalg: point uddeles, når svaret afsløres
           if (this.currentRound?.songChoice && st.poll.qid === q?.id && !st.poll.scored) {
             this.dispatch('poll:score');
@@ -756,6 +757,7 @@ export class GameEngine {
         break;
       case 'clip:stop':
         st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
+    st.top5Until = null;
         break;
       case 'q:clue':
         if (q?.clues) {
@@ -785,7 +787,7 @@ export class GameEngine {
         st.current.shown = true;
         this.pauseTimer();
         // Alle mod alle: top 5 vises på TV'et, også når svaret rettes med "Rigtigt"
-        if (st.freeForAll) st.top5Until = this.now() + 7000;
+        if (st.freeForAll) st.top5Until = this.now() + 5000;
         st.stayTeam = st.winnerStays ? team : null;
         this.fx('correct', team);
         if (st.phase === 'suddenDeath') this.declareWinner(team);
