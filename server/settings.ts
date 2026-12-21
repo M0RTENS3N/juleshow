@@ -9,6 +9,7 @@ export function defaultSettings(): Settings {
     theme: 'jul',
     sfxEnabled: true,
     sfxVolume: 0.8,
+    musicVolume: 0.9,
     sfxOutput: 'tv',
     difficulty: 'mixed',
     defaultTeamNames: Object.fromEntries(ALL_TEAM_IDS.map((t) => [t, `Hold ${TEAM_COLOR_NAME[t]}`])) as Settings['defaultTeamNames'],

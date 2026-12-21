@@ -11,7 +11,15 @@ export interface MusicStatus {
   primed: boolean;
 }
 
-const VOLUME = 0.9;
+// Musikkens lydstyrke – ændres live med setMusicVolume (fra Quizmaster-menuen)
+let musicVolume = 0.9;
+let activeAudio: HTMLAudioElement | null = null;
+
+export function setMusicVolume(v: number) {
+  musicVolume = v;
+  if (activeAudio) activeAudio.volume = v;
+  spotifyPlayer.player?.setVolume?.(v).catch(() => {});
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -91,7 +99,7 @@ export function useMusic(source: Settings['musicSource'], onState: (s: { playing
       } catch {
         primedKey.current = null;
       } finally {
-        await spotifyPlayer.player?.setVolume?.(VOLUME).catch(() => {});
+        await spotifyPlayer.player?.setVolume?.(musicVolume).catch(() => {});
         priming.current = null;
       }
     })();
@@ -115,6 +123,8 @@ export function useMusic(source: Settings['musicSource'], onState: (s: { playing
         if (!song.localFile) throw new Error('Sangen har ingen lokal fil (vælg en under Musikindstillinger)');
         if (!audio.current) audio.current = new Audio();
         const a = audio.current;
+        a.volume = musicVolume;
+        activeAudio = a;
         const src = `/music/${encodeURIComponent(song.localFile)}`;
         if (!a.src.endsWith(src) || a.readyState < 1) {
           a.src = src;
@@ -129,7 +139,7 @@ export function useMusic(source: Settings['musicSource'], onState: (s: { playing
       } else if (source === 'spotify') {
         if (spotifyPlayer.status !== 'ready' || !spotifyPlayer.deviceId) throw new Error(spotifyPlayer.error || 'Spotify-afspilleren er ikke klar endnu');
         const p = spotifyPlayer.player;
-        await p.setVolume(VOLUME).catch(() => {});
+        await p.setVolume(musicVolume).catch(() => {});
         if (primedKey.current === key) {
           // Sangen er allerede indlæst – start direkte fra positionen
           await p.seek(startMs);

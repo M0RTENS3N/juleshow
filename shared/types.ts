@@ -307,6 +307,8 @@ export interface Settings {
   theme: 'jul' | 'neutral' | 'buzz';
   sfxEnabled: boolean;
   sfxVolume: number;
+  /** Musikkens lydstyrke (0–1). Kan ændres live fra Quizmaster-menuen. */
+  musicVolume: number;
   sfxOutput: 'tv' | 'qm' | 'both';
   difficulty: 'mixed' | Difficulty;
   defaultTeamNames: Record<TeamId, string>;

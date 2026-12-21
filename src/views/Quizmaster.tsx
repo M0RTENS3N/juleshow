@@ -8,7 +8,7 @@ import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/
 import { MODE_INFO, isJeopardyCat } from '../../shared/categories';
 import { api, useCountdown, useGame, type Send } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
-import { useMusic } from '../lib/music';
+import { setMusicVolume, useMusic } from '../lib/music';
 import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
 import { BoardPanel } from '../components/Board';
@@ -74,6 +74,7 @@ export default function Quizmaster() {
         <div className="spacer" />
         <button className="btn sm" onClick={openTV}>📺 Åbn TV-visning</button>
         <button className={`btn sm ${st.paused ? 'gold' : ''}`} onClick={() => send('game:pause')}>{st.paused ? '▶ Genoptag' : '⏸ Pause'}</button>
+        <MusicVolume view={view} />
         <button className="btn sm ghost" onClick={() => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sfxEnabled: !view.settings.sfxEnabled }) })}>
           {view.settings.sfxEnabled ? '🔊 Lyd' : '🔇 Lyd fra'}
         </button>
@@ -819,5 +820,25 @@ function GuideBar({ view, send }: { view: ClientView; send: Send }) {
       </div>
       <FlowButton view={view} send={send} />
     </section>
+  );
+}
+
+/** Musikkens lydstyrke i menulinjen – ændres live, mens sangen spiller */
+function MusicVolume({ view }: { view: ClientView }) {
+  const saved = view.settings.musicVolume ?? 0.9;
+  const [vol, setVol] = useState(saved);
+  useEffect(() => setVol(saved), [saved]);
+  useEffect(() => setMusicVolume(saved), [saved]);
+  const change = (v: number) => {
+    setVol(v);
+    setMusicVolume(v);
+    fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ musicVolume: v }) });
+  };
+  return (
+    <label className="qm-vol" title="Musikkens lydstyrke">
+      🎵
+      <input type="range" min={0} max={1} step={0.05} value={vol} onChange={(e) => change(+e.target.value)} />
+      <b>{Math.round(vol * 100)}%</b>
+    </label>
   );
 }
