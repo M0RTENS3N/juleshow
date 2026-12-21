@@ -1118,3 +1118,8 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Karakter-skærmen: tegning først, derefter navn og Klar */
 .phone-confirm { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
 .phone-preview { width: 200px; height: 200px; align-self: center; border-radius: 16px; background: #fff; border: 3px solid #ffd84d; object-fit: contain; }
+
+/* Telefonen: tydeligt låst, når man ikke må buzze mere til spørgsmålet */
+.buzz-locked { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 16px 0; text-align: center; }
+.buzz-locked-btn { width: 70vw; max-width: 340px; padding: 26px 0; border-radius: 22px; background: #2a2f4a; color: #8d94b8; font: 900 30px Inter; letter-spacing: .08em; border: 2px dashed #8d94b844; }
+.buzz-locked p { margin: 0; color: #ff8a8a; font-weight: 700; }

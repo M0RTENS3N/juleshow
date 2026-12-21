@@ -78,7 +78,10 @@ export default function Phone() {
   const myVote = poll.answers[id];
   const buzzOpen = shown && (st.phase === 'question' || st.phase === 'suddenDeath') && !st.paused;
   const lockedOut = team ? st.buzzer.lockedOut.includes(team) : false;
-  const canBuzz = buzzOpen && !st.buzzer.winner && !lockedOut && !!team;
+  // Alle mod alle: den, der har svaret forkert, må ikke buzze mere til dette spørgsmål
+  const lockedPlayer = st.freeForAll && st.buzzer.lockedPlayers.includes(id);
+  const locked = lockedOut || lockedPlayer;
+  const canBuzz = buzzOpen && !st.buzzer.winner && !locked && !!team;
 
   const changeTeam = (t: TeamId) => send('phone:team', { id, team: t });
   const buzz = () => send('phone:buzz', { id });
@@ -87,6 +90,8 @@ export default function Phone() {
   let status = '';
   if (buzzOpen && st.buzzer.winner) {
     status = st.buzzer.winner === team ? 'Jeres hold buzzede først! 🔔' : `${st.buzzer.player ?? 'Det andet hold'} var hurtigst`;
+  } else if (buzzOpen && lockedPlayer) {
+    status = 'Du svarede forkert – du må ikke buzze mere til dette spørgsmål';
   } else if (buzzOpen && lockedOut) {
     status = 'Jeres hold er låst ude til dette spørgsmål';
   }
@@ -131,6 +136,14 @@ export default function Phone() {
         <button className="buzz-btn" style={{ background: teamColor }} onClick={buzz}>
           BUZZ!
         </button>
+      )}
+
+      {/* Tydeligt låst: knappen står der, men er slukket, så man kan se, at man ikke må buzze */}
+      {buzzOpen && locked && !st.buzzer.winner && (
+        <div className="buzz-locked">
+          <div className="buzz-locked-btn">🔒 LÅST</div>
+          <p>{lockedPlayer ? 'Du svarede forkert – du må ikke buzze mere til dette spørgsmål' : 'Jeres hold er låst ude til dette spørgsmål'}</p>
+        </div>
       )}
 
       {!canBuzz && !voting && (
