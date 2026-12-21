@@ -69,6 +69,9 @@ export function ClipPlayer({ media, clip }: { media: Media; clip: ClipState }) {
     if (!clip.playing) return <div className="clip-box"><span>🎬</span><b>Klippet starter om lidt…</b></div>;
     const params = new URLSearchParams({ autoplay: '1', controls: '0', rel: '0', modestbranding: '1', playsinline: '1', start: String(Math.floor(start)) });
     if (media.end) params.set('end', String(Math.floor(media.end)));
+    // Browseren stopper autoplay med lyd, hvis TV-vinduet ikke har fået et klik endnu. Så starter klippet uden lyd i stedet for at vise YouTubes play-knap.
+    const hasClick = typeof navigator !== 'undefined' && !!(navigator as any).userActivation?.hasBeenActive;
+    params.set('mute', hasClick ? '0' : '1');
     // Beskåret, så YouTubes titel og logoer (som kan afsløre svaret) ikke ses
     return (
       <div className="clip-yt">
