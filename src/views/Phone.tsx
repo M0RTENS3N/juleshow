@@ -124,9 +124,7 @@ export default function Phone() {
       {voting && (
         <div className="phone-vote">
           {q!.options!.map((o, i) => (
-            <button key={o} className={`vote-btn c${i} ${myVote === i ? 'picked' : ''}`} onClick={() => vote(i)}>
-              <span className="letter">{LETTERS[i]}</span> {o}
-            </button>
+            <button key={o} className={`vote-btn ps2 c${i} ${myVote === i ? 'picked' : ''}`} onClick={() => vote(i)} aria-label={`Svar ${LETTERS[i]}`} />
           ))}
           <p className="phone-status">{myVote !== undefined ? 'Dit svar er sendt – du kan skifte, indtil afstemningen lukkes' : 'Vælg dit svar'}</p>
         </div>
