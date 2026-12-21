@@ -2,14 +2,14 @@ import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
 import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { TEAM_HEX } from '../../shared/board';
 import { PollBars } from '../components/JoinQr';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/types';
 import { MODE_INFO, isJeopardyCat } from '../../shared/categories';
 import { api, useCountdown, useGame, type Send } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
 import { setMusicVolume, useMusic } from '../lib/music';
-import { catOf, CountdownRing, navigate, useShortcuts } from '../components/common';
+import { catOf, CountdownRing, navigate, useNow, useShortcuts } from '../components/common';
 import { roundIntro } from '../../shared/scripts';
 import { BoardPanel } from '../components/Board';
 import { songCatNames } from '../../shared/music';
@@ -463,11 +463,12 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
 
       <div className="panel award-panel">
         <h3>Point for dette spørgsmål</h3>
+        {st.buzzQuiz && !st.buzzer.winner && q.type === 'music' && <LivePoints view={view} />}
         {isBuzzer && (
           <p className="muted">
             {st.buzzer.winner
               ? <>🔔 <b style={ffa ? undefined : { color: `var(--${st.buzzer.winner})` }}>{ffa ? (st.buzzer.player ?? st.teams[st.buzzer.winner].name) : st.teams[st.buzzer.winner].name}</b> {st.buzzer.steal ? 'har fået chancen' : 'buzzede først'}.</>
-              : `Venter på buzzer… (tast ${st.teamIds.map((t) => TEAM_KEYS[t]).join(' / ')})`}
+              : st.buzzQuiz ? 'Venter på buzz fra telefonerne…' : `Venter på buzzer… (tast ${st.teamIds.map((t) => TEAM_KEYS[t]).join(' / ')})`}
           </p>
         )}
         {isBuzzer && st.buzzer.winner && !jeoOn && (
@@ -477,7 +478,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
           </div>
         )}
         <div className={`award-grid ${awardList.length > 2 ? 'many' : ''}`}>
-          {awardList.map((a) => (
+          {!ffa && awardList.map((a) => (
             <div key={a.key} className={`award-col ${a.team} ${turn === a.team ? 'turn' : ''}`}>
               <b>{a.name}{!ffa && c.awarded[a.team] ? ` (+${c.awarded[a.team]})` : ''}{!ffa && c.wrong.includes(a.team) ? ' ✘' : ''}</b>
               <button className="btn correct" onClick={() => send('q:correct', { team: a.team, playerId: a.playerId })}>✔ Rigtigt +{pts}</button>
@@ -872,5 +873,22 @@ function MusicVolume({ view }: { view: ClientView }) {
       <input type="range" min={0} max={1} step={0.05} value={vol} onChange={(e) => change(+e.target.value)} />
       <b>{Math.round(vol * 100)}%</b>
     </label>
+  );
+}
+
+/** Først til buzz: point der falder live, mens sangen spiller – det man får, hvis der buzzes nu */
+function LivePoints({ view }: { view: ClientView }) {
+  const now = useNow(200);
+  // Serverens tid er den, der blev sendt sidst, plus det der er gået siden modtagelsen
+  const received = useMemo(() => Date.now(), [view]);
+  const serverNow = view.serverTime + (now - received);
+  const m = view.state.music;
+  const elapsed = (m.startedAt != null ? serverNow - m.startedAt : 0) + (m.resumeMs ?? 0);
+  const limit = Math.max(1, view.settings.categories.musik?.seconds ?? 30) * 1000;
+  const pts = Math.max(0, Math.round(100 * (1 - Math.min(1, elapsed / limit))));
+  return (
+    <p className="live-points">
+      Hvis der buzzes nu: <b>+{pts}</b> <small>{Math.round(elapsed / 1000)} s inde i sangen</small>
+    </p>
   );
 }
