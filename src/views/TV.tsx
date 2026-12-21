@@ -324,7 +324,8 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
-      {['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(view.state.phase) && (
+      {view.settings.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(view.state.phase) && <BuzzJoin />}
+      {view.settings.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(view.state.phase) && (
         <div className="tv-join">
           <JoinQr size="sm" />
         </div>
@@ -532,6 +533,21 @@ function Confetti() {
       {pieces.map((p) => (
         <i key={p.i} style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, transform: `rotate(${p.rot}deg)` }} />
       ))}
+    </div>
+  );
+}
+
+/** Buzz-quiz: stor "sådan joiner du"-skærm, før spillet starter */
+function BuzzJoin() {
+  return (
+    <div className="buzz-join">
+      <h1>Sådan joiner du</h1>
+      <div className="buzz-join-steps">
+        <div><b>1</b> Scan QR-koden for Wi-Fi</div>
+        <div><b>2</b> Scan QR-koden og skriv dit navn</div>
+        <div><b>3</b> Tryk BUZZ, når musikken spiller</div>
+      </div>
+      <JoinQr size="md" />
     </div>
   );
 }
