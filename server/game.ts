@@ -942,6 +942,8 @@ export class GameEngine {
         if (!Number.isInteger(opt) || opt < 0 || opt >= n) return false;
         if (!(pl.id in st.poll.times)) st.poll.times[pl.id] = this.now();
         st.poll.answers[pl.id] = opt;
+        // Buzz-rigtigt: så snart alle har svaret, vises svaret
+        if (this.currentRound?.songChoice && !st.current.revealed && st.players.length > 0 && st.players.every((x) => x.id in st.poll.answers)) this.dispatch('q:reveal', { revealed: true });
         break;
       }
       case 'poll:open': {

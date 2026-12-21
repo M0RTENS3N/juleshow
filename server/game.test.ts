@@ -746,3 +746,17 @@ describe('ingen buzz under nedtællingen', () => {
     expect(g.dispatch('buzz', { team: 'red' })).toBe(true);
   });
 });
+
+describe('buzz-rigtigt: svaret vises, når alle har svaret', () => {
+  it('afslører automatisk, når alle deltagere har svaret', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, freeForAll: true, plan: [{ categoryId: 'musik', count: 3, songChoice: true }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    g.dispatch('flow:next');
+    const correct = g.currentQuestion!.options!.indexOf(g.currentQuestion!.answer as string);
+    g.dispatch('phone:vote', { id: 'a', option: correct });
+    expect(g.state.current.revealed).toBe(false);
+    g.dispatch('phone:vote', { id: 'b', option: 0 });
+    expect(g.state.current.revealed).toBe(true);
+  });
+});
