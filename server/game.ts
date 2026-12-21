@@ -190,13 +190,24 @@ export class GameEngine {
     return q && choices ? { ...q, options: choices } : q;
   }
 
-  /** Sangvalg: rigtigt svar + tre tilfældige forkerte titler til hvert spørgsmål */
+  /** Sangvalg: rigtigt svar + tre forkerte titler. De forkerte ligner helst det rigtige: samme artist først, derefter samme kategori/tags */
   private songChoices(ids: string[]): Record<string, string[]> {
-    const answers = this.store.listSongs().map((s) => this.resolveQuestion('song:' + s.id)?.answer ?? '').filter(Boolean);
+    const songs = this.store.listSongs();
+    const answerOf = (songId: string) => this.resolveQuestion('song:' + songId)?.answer ?? '';
     const shuffle = (a: string[]) => [...a].sort(() => Math.random() - 0.5);
     return Object.fromEntries(ids.map((id) => {
+      const cur = this.store.getSong(id.slice(5));
       const correct = this.resolveQuestion(id)?.answer ?? '';
-      const others = shuffle(answers.filter((a) => a !== correct)).slice(0, 3);
+      const curTags = new Set([...(cur?.categories ?? []), ...(cur?.tags ?? [])]);
+      const scored = songs
+        .filter((x) => x.id !== cur?.id && answerOf(x.id) !== correct)
+        .map((x) => ({
+          answer: answerOf(x.id),
+          // Samme artist vejer tungest, derefter antal fælles kategorier. Tilfældigt blandt ens.
+          score: (cur && x.artist === cur.artist ? 4 : 0) + [...(x.categories ?? []), ...(x.tags ?? [])].filter((c) => curTags.has(c)).length + Math.random(),
+        }))
+        .sort((a, b) => b.score - a.score);
+      const others = [...new Set(scored.map((x) => x.answer))].slice(0, 3);
       return [id, shuffle([correct, ...others])];
     }));
   }
