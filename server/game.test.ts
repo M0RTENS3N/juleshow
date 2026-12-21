@@ -734,3 +734,15 @@ describe('først til buzz: point efter hastighed', () => {
     expect(g.state.music.resumeMs).toBe(4000);
   });
 });
+
+describe('ingen buzz under nedtællingen', () => {
+  it('buzz afvises, mens sangens 3-2-1 tæller ned', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'musik', count: 3, songCats: ['alle'] }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('flow:next');
+    g.dispatch('music:countdown', { seconds: 3 });
+    expect(g.dispatch('buzz', { team: 'red' })).toBe(false);
+    t += 3500;
+    expect(g.dispatch('buzz', { team: 'red' })).toBe(true);
+  });
+});

@@ -294,6 +294,8 @@ function NextPreview({ q }: { q: PublicQuestion }) {
 function QuestionControl({ view, send, q, music }: { view: ClientView; send: Send; q: PublicQuestion; music: MusicApi }) {
   // Buzz-musik: musikken starter, når spørgsmålet vises, og stopper, så snart nogen buzzer
   const autoPlayed = useRef<string | null>(null);
+  const winnerNow = useRef<string | null>(null);
+  winnerNow.current = view.state.buzzer.winner;
   useEffect(() => {
     const st = view.state;
     if (view.settings.theme !== 'buzz' || !q.song || q.type !== 'music') return;
@@ -303,7 +305,10 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
     // Nedtælling på TV'et, og sangen spiller hele vejen, indtil nogen buzzer (stoppes i næste effekt)
     send('music:countdown', { seconds: 3 });
     const song = q.song;
-    const t = setTimeout(() => music.play(song, 0), 3000);
+    // Hvis nogen buzzer under nedtællingen, starter sangen ikke
+    const t = setTimeout(() => {
+      if (!winnerNow.current) music.play(song, 0);
+    }, 3000);
     return () => clearTimeout(t);
   }, [view.state.current.shown, view.state.buzzer.winner, q.id]);
   useEffect(() => {

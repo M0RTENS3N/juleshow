@@ -353,6 +353,12 @@ export class GameEngine {
     return this.teamIds.filter((t) => this.state.teams[t].score === max);
   }
 
+  /** Først til buzz: der må ikke buzzes, mens sangens 3-2-1 tæller ned */
+  private buzzBlockedByCountdown(): boolean {
+    const u = this.state.music.countdownUntil;
+    return u != null && this.now() < u;
+  }
+
   /** Hvor længe sangen har spillet i alt, da der blev buzzet (ms) */
   private musicElapsedMs(): number {
     const m = this.state.music;
@@ -916,7 +922,7 @@ export class GameEngine {
         if (!st.freeForAll) return this.dispatch('buzz', { team: pl.team, player: pl.name });
         // Alle mod alle: den første, der buzzer, vinder – men en deltager, der har svaret forkert, er låst
         const active = st.phase === 'question' || st.phase === 'suddenDeath' || !!st.challenge.questionId;
-        if (!active || st.paused || st.buzzer.winner || st.buzzer.lockedPlayers.includes(pl.id)) return false;
+        if (!active || st.paused || this.buzzBlockedByCountdown() || st.buzzer.winner || st.buzzer.lockedPlayers.includes(pl.id)) return false;
         st.buzzer.winner = pl.team;
         st.buzzer.player = pl.name;
         st.buzzer.playerId = pl.id;
@@ -986,7 +992,7 @@ export class GameEngine {
         const team = p.team as TeamId;
         if (!this.teamIds.includes(team)) return false;
         const active = st.phase === 'question' || st.phase === 'suddenDeath' || !!st.challenge.questionId;
-        if (!active || st.paused) return false;
+        if (!active || st.paused || this.buzzBlockedByCountdown()) return false;
         if (st.buzzer.winner) return false; // Første tryk vinder – låst indtil nulstilling
         if (st.buzzer.lockedOut.includes(team)) return false;
         st.buzzer.winner = team;
