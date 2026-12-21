@@ -858,3 +858,14 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .qm-fold { margin: 8px 0; border-radius: 12px; background: #ffffff08; border: 1px solid #ffffff18; }
 .qm-fold > summary { cursor: pointer; padding: 10px 14px; font-weight: 800; list-style: none; }
 .qm-fold[open] > summary { border-bottom: 1px solid #ffffff18; }
+
+/* ===== Opsætning: rolig og pæn ===== */
+.setup-page { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; display: flex; flex-direction: column; gap: 18px; }
+.setup-page .page-head { display: flex; align-items: center; gap: 16px; }
+.setup-page .page-head h1 { font: 900 40px var(--display); text-transform: uppercase; letter-spacing: .04em; margin: 0; color: #ffd84d; text-shadow: 0 3px 0 #000; }
+.setup-page .panel { border-radius: 20px; padding: 22px; background: linear-gradient(180deg, #161e3a, #0f1530); border: 1px solid #ffffff14; box-shadow: 0 10px 30px #0006; }
+.setup-page .panel h3 { font: 800 15px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #ffd84d; margin: 0 0 14px; }
+.setup-page input, .setup-page select { border-radius: 12px; }
+.setup-page .btn.gold.big { border-radius: 16px; padding: 16px 34px; font-size: 20px; font-weight: 900; box-shadow: 0 8px 0 #a88a12, 0 0 30px #ffd84d55; transition: transform .15s; }
+.setup-page .btn.gold.big:hover { transform: translateY(-2px); }
+.setup-page .btn.gold.big:active { transform: translateY(4px); box-shadow: 0 2px 0 #a88a12; }

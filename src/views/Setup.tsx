@@ -124,7 +124,7 @@ export default function Setup() {
   };
 
   return (
-    <div className="page">
+    <div className="page setup-page">
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
         <h1>{buzzPreset ? '🔴 Buzz-quiz' : musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
@@ -139,7 +139,7 @@ export default function Setup() {
             <button className="btn sm gold" disabled={teams.length >= ALL_TEAM_IDS.length} onClick={() => setTeamCount(teams.length + 1)}>+ Tilføj hold</button>
           </span>
         </h3>
-        <p className="muted small">Flere hold giver automatisk flere spørgsmål pr. kategori, så alle hold får lige mange chancer. Antallet kan stadig ændres nedenfor.</p>
+
         <div className="team-setup">
           {teams.map((t, i) => {
             const id = ALL_TEAM_IDS[i];
