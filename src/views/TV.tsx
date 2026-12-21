@@ -252,6 +252,11 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
   const secs = useCountdown(st.timer, offset);
   const showTimer = st.timer.running || (st.timer.remaining < st.timer.duration && st.timer.remaining >= 0);
   const cat = catOf(view, q.category);
+  // Svarmulighederne skjules, mens sangens 3-2-1 tæller ned
+  const now = useNow(200);
+  const countingDown = st.music.countdownUntil != null && now + offset < st.music.countdownUntil;
+  // Buzz-rigtigt: statistikken vises først, når svaret er afsløret
+  const songChoice = !!st.rounds[st.roundIndex]?.songChoice;
 
   if (q.concealed) {
     // Quizmaster læser spørgsmålet op – TV'et viser først indholdet, når quizmaster trykker "Vis spørgsmål"
@@ -306,7 +311,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
-      {q.options && q.options.length > 0 && (
+      {q.options && q.options.length > 0 && !countingDown && (
         <div className={`options n${q.options.length} ${q.type}`}>
           {q.options.map((o, i) => {
             const correct = revealed && o === q.answer;
@@ -320,7 +325,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
-      {q.options && q.options.length > 0 && view.state.poll.qid === q.id && Object.keys(view.state.poll.answers).length > 0 && (
+      {q.options && q.options.length > 0 && !countingDown && (!songChoice || revealed) && view.state.poll.qid === q.id && Object.keys(view.state.poll.answers).length > 0 && (
         <PollBars options={q.options} answers={view.state.poll.answers} correct={revealed ? q.answer : undefined} />
       )}
 
