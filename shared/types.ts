@@ -117,6 +117,8 @@ export interface RoundPlan {
   countdown?: boolean;
   /** Buzzer Ultimate Quiz: sangvalg – fire svar på telefonen, point efter hvor hurtigt man svarer */
   songChoice?: boolean;
+  /** Visningsnavn for runden, fx "Buzz-rigtigt" (standard er kategoriens navn) */
+  label?: string;
   /** Sangvalg: de fire svar (rigtigt + tre forkerte) for hvert spørgsmål */
   choices?: Record<string, string[]>;
 }

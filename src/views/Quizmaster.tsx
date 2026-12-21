@@ -151,7 +151,7 @@ function RoundList({ view, send }: { view: ClientView; send: Send }) {
           return (
             <li key={i} className={`${active ? 'active' : ''} ${i < st.roundIndex ? 'done' : ''}`}>
               <button onClick={() => confirm(`Gå til runde ${i + 1}: ${c?.name}?`) && send('round:goto', { index: i })}>
-                <span>{c?.icon}</span> {c?.name} <small>{isJeopardyCat(r.categoryId) ? 'tavle' : `${r.questionIds.length} sp.`}</small>
+                <span>{c?.icon}</span> {r.label ?? c?.name} <small>{isJeopardyCat(r.categoryId) ? 'tavle' : `${r.questionIds.length} sp.`}</small>
                 {r.songCats?.length ? <div className="round-songcats">{songCatNames(r.songCats)}</div> : null}
               </button>
               {active && st.phase === 'question' && (

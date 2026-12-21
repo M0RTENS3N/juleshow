@@ -66,7 +66,7 @@ export default function TV() {
         {cat && ['roundIntro', 'question', 'roundSummary'].includes(st.phase) && (
           <div className="tv-round">
             <span>Runde {st.roundIndex + 1}{st.mode === 'full' ? ` / ${st.rounds.length}` : ''}</span>
-            <b>{cat.icon} {cat.name}</b>
+            <b>{cat.icon} {round?.label ?? cat.name}</b>
           </div>
         )}
         {st.phase === 'question' && round && !isJeopardyCat(round.categoryId) && (

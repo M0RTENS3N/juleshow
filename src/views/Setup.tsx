@@ -85,14 +85,17 @@ export default function Setup() {
     }
     const base = mode === 'full' ? s.categoryOrder : view.categories.map((c) => c.id).filter((c) => c !== 'udfordring');
     const order = musicPreset ? [...MUSIC_PRESET, ...base.filter((c) => !MUSIC_PRESET.includes(c))] : base;
-    setPlan(order.map((id) => ({
+    const rows = order.map((id) => ({
       categoryId: id,
       count: scaledCount(s.categories[id]?.count ?? 8, prev.length),
       on: musicPreset ? MUSIC_PRESET.includes(id) : mode === 'full' || id === preset,
       custom: false,
       songCats: id === 'musik' ? ['alle'] : [],
       jeoColumns: id === 'jeopardy' ? DEFAULT_JEO_COLUMNS : [],
-    })));
+    }));
+    setPlan(buzzPreset
+      ? [...rows, { categoryId: 'musik' as CategoryId, count: 8, on: false, custom: true, songCats: ['alle'], jeoColumns: [], label: '🎯 Buzz-rigtigt (4 valg)', songChoice: true }]
+      : rows);
   }, [view]);
 
   if (!view) return <div className="page"><p>Forbinder…</p></div>;
@@ -128,7 +131,7 @@ export default function Setup() {
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       buzzQuiz: buzzPreset,
       freeForAll: buzzPreset,
-      plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown, songChoice }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown, songChoice: buzzPreset && songChoice })),
+      plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown, songChoice, label }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown, songChoice: buzzPreset && songChoice, label })),
     });
     setBusy(false);
     if (ok) navigate('/qm');
@@ -213,7 +216,6 @@ export default function Setup() {
                   <span className="buzz-flags">
                     <label className="inline"><input type="checkbox" checked={!!p.pointPick} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, pointPick: e.target.checked } : x)))} /> Pointvælger</label>
                     <label className="inline"><input type="checkbox" checked={!!p.countdown} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, countdown: e.target.checked } : x)))} /> Final Countdown</label>
-                    {c.id === 'musik' && <label className="inline"><input type="checkbox" checked={!!p.songChoice} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, songChoice: e.target.checked } : x)))} /> Sangvalg (4 svar)</label>}
                   </span>
                 )}
                 {p.on && c.id === 'musik' && (

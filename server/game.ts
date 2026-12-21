@@ -69,7 +69,7 @@ export interface NewGameOptions {
   mode: 'full' | 'free';
   /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
   teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
-  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean }[];
+  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean; label?: string }[];
   /** Buzzer Ultimate Quiz: slår karakter-skærmen, Pointvælger og Final Countdown til */
   buzzQuiz?: boolean;
   /** Alle mod alle: hver telefon-deltager har sin egen score (kræver buzzQuiz) */
@@ -503,7 +503,7 @@ export class GameEngine {
     });
     st.fx = { seq: this.state.fx.seq + 1, type: 'start', team: null };
     this.state = st;
-    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean }[] = opts.plan?.length
+    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean; label?: string }[] = opts.plan?.length
       ? opts.plan
       : opts.mode === 'full'
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
@@ -525,6 +525,7 @@ export class GameEngine {
       // Specialrunder gælder kun i Buzzer Ultimate Quiz
       if (this.state.buzzQuiz) Object.assign(round, { pointPick: !!p.pointPick, countdown: !!p.countdown });
       if (this.state.buzzQuiz && p.songChoice && round.categoryId === 'musik') Object.assign(round, { songChoice: true, choices: this.songChoices(round.questionIds) });
+      if (p.label) round.label = p.label;
       this.state.rounds.push(round);
     }
     if (opts.mode === 'full') this.state.phase = 'intro';
