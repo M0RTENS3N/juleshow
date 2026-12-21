@@ -70,7 +70,8 @@ export default function Phone() {
     return <CharacterForm name={me.name} onDone={done} />;
   }
   const team = me.team;
-  const teamColor = team ? TEAM_HEX[team] : '#888';
+  // Alle mod alle: ingen holdfarver på telefonen
+  const teamColor = st.freeForAll ? '#ffd84d' : team ? TEAM_HEX[team] : '#888';
   const q = view.question;
   const shown = !!q && !q.concealed;
   const poll = st.poll;
@@ -101,9 +102,11 @@ export default function Phone() {
       <header className="phone-head">
         <b>{me.name}</b>
         {me.avatar && <img className="phone-avatar" src={me.avatar} alt="" />}
-        <span className="phone-team" style={{ color: teamColor }}>
-          {st.teams[team!]?.name ?? (team ? TEAM_COLOR_NAME[team] : 'Ingen hold')}
-        </span>
+        {!st.freeForAll && (
+          <span className="phone-team" style={{ color: teamColor }}>
+            {st.teams[team!]?.name ?? (team ? TEAM_COLOR_NAME[team] : 'Ingen hold')}
+          </span>
+        )}
       </header>
 
       {st.buzzQuiz && (
@@ -113,13 +116,13 @@ export default function Phone() {
         </p>
       )}
 
-      <div className="phone-team-pick">
+      {!st.freeForAll && <div className="phone-team-pick">
         {st.teamIds.map((t) => (
           <button key={t} className={`btn sm ${team === t ? 'gold' : 'ghost'}`} onClick={() => changeTeam(t)} style={{ borderColor: TEAM_HEX[t] }}>
             {st.teams[t].name}
           </button>
         ))}
-      </div>
+      </div>}
 
       {voting && (
         <div className="phone-vote">
@@ -148,13 +151,17 @@ export default function Phone() {
         <p className="phone-status">{status || (shown ? 'Vent – quizmaster styrer spillet' : 'Vent på næste spørgsmål…')}</p>
       )}
 
-      <p className="phone-score">
-        {st.teamIds.map((t) => (
-          <span key={t} style={{ color: TEAM_HEX[t] }}>
-            {st.teams[t].name}: <b>{st.teams[t].score}</b>{' '}
-          </span>
-        ))}
-      </p>
+      {st.freeForAll ? (
+        <p className="phone-score">Dine point: <b>{me.score}</b></p>
+      ) : (
+        <p className="phone-score">
+          {st.teamIds.map((t) => (
+            <span key={t} style={{ color: TEAM_HEX[t] }}>
+              {st.teams[t].name}: <b>{st.teams[t].score}</b>{' '}
+            </span>
+          ))}
+        </p>
+      )}
     </div>
   );
 }
