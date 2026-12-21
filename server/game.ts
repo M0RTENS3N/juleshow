@@ -36,6 +36,7 @@ export function initialState(settings?: Settings): GameState {
     stayTeam: null,
     buzzQuiz: false,
     freeForAll: false,
+    top5Until: null,
     startCountdownUntil: null,
     pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
@@ -706,6 +707,8 @@ export class GameEngine {
           st.current.shown = true;
           this.fx('reveal');
           if (!was) this.playClipOnReveal(q);
+          // Alle mod alle: top 5 vises på TV'et efter hvert svar
+          if (st.freeForAll) st.top5Until = this.now() + 7000;
           // Sangvalg: point uddeles, når svaret afsløres
           if (this.currentRound?.songChoice && st.poll.qid === q?.id && !st.poll.scored) {
             this.dispatch('poll:score');
@@ -982,9 +985,13 @@ export class GameEngine {
         st.buzzer.mode = p.mode === 'individual' ? 'individual' : 'team';
         this.resetBuzzer();
         break;
-      case 'buzzer:player':
+      case 'buzzer:player': {
         st.buzzer.player = p.player || null;
+        // Alle mod alle: quizmaster vælger, hvilken deltager der svarede – så får deltageren point
+        const pl = st.freeForAll && st.buzzer.winner ? st.players.find((x) => x.team === st.buzzer.winner && x.name === st.buzzer.player) : undefined;
+        st.buzzer.playerId = pl?.id ?? null;
         break;
+      }
       case 'buzzer:give': {
         if (!this.teamIds.includes(p.team)) return false;
         st.buzzer.winner = p.team;

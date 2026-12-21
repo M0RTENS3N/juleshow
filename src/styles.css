@@ -1103,3 +1103,14 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .tv-rank img, .tv-rank-init { width: 4.5vh; height: 4.5vh; border-radius: 50%; background: #fff; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; font: 2.2vh var(--display); color: #17104a; }
 .tv-rank b { font-size: 2.2vh; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14vw; }
 .tv-rank strong { font: 3.4vh var(--display); color: #ffd84d; margin-left: .4vw; }
+
+/* Alle mod alle: top 5 mellem spørgsmålene */
+.top5 { position: fixed; inset: 0; z-index: 32; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: radial-gradient(ellipse at 50% 40%, #3a2a9acc, #060316f2 70%); animation: bcIn .35s ease both; }
+.top5 h1 { font: 7vh var(--display); text-transform: uppercase; color: #ffd84d; text-shadow: 0 0 30px #ff3df0, 0 .4vh 0 #000; margin: 0; }
+.top5-list { display: flex; flex-direction: column; gap: 1.6vh; width: 62vw; }
+.top5-row { display: flex; align-items: center; gap: 1.4vw; padding: 1.4vh 1.6vw; border-radius: 2.4vh; background: #ffffff0d; border: .3vh solid var(--tc); animation: bcPop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.top5-row.first { background: linear-gradient(90deg, #ffd84d44, #ffd84d0d); box-shadow: 0 0 4vh #ffd84d66; }
+.top5-pos { font: 5vh var(--display); color: #ffd84d; min-width: 5vh; }
+.top5-row img, .top5-init { width: 8vh; height: 8vh; border-radius: 50%; background: #fff; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; font: 4vh var(--display); color: #17104a; }
+.top5-row b { flex: 1; font: 4.2vh var(--display); color: #fff; text-shadow: 0 .3vh 0 #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top5-row strong { font: 6vh var(--display); color: #ffd84d; }

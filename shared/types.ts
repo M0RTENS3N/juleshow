@@ -292,6 +292,8 @@ export interface GameState {
   buzzQuiz: boolean;
   /** Alle mod alle: hver deltager har sin egen score i stedet for holdets */
   freeForAll: boolean;
+  /** Alle mod alle: top 5 vises på TV'et til dette tidspunkt (server-tid i ms) */
+  top5Until: number | null;
   /** Buzzer Ultimate Quiz: nedtælling før spillet starter af sig selv, når alle deltagere er klar (server-tid i ms) */
   startCountdownUntil: number | null;
   /** Pointvælger: de værdier, der endnu ikke er valgt i runden, og værdien for det aktuelle spørgsmål */

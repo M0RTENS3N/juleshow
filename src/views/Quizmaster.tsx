@@ -584,7 +584,13 @@ function ScorePanel({ view, send }: { view: ClientView; send: Send }) {
   return (
     <div className="panel">
       <h3>Point</h3>
-      {st.teamIds.map((t) => (
+      {st.freeForAll && [...st.players].sort((a, b) => b.score - a.score).map((p) => (
+        <div key={p.id} className="score-row">
+          <b>{p.name}</b>
+          <b className="score-big">{p.score}</b>
+        </div>
+      ))}
+      {!st.freeForAll && st.teamIds.map((t) => (
         <div key={t} className={`score-row ${t}`}>
           <input
             className="team-input"
@@ -654,7 +660,7 @@ function BuzzerPanel({ view, send }: { view: ClientView; send: Send }) {
       {individual && b.winner && !b.player && (
         <div className="row wrap">
           <small>Hvem trykkede?</small>
-          {st.teams[b.winner].players.map((p) => <button key={p} className="btn sm" onClick={() => send('buzzer:player', { player: p })}>{p}</button>)}
+          {(st.freeForAll ? st.players.filter((x) => x.team === b.winner).map((x) => x.name) : st.teams[b.winner].players).map((p) => <button key={p} className="btn sm" onClick={() => send('buzzer:player', { player: p })}>{p}</button>)}
           <input placeholder="Navn + Enter" onKeyDown={(e) => e.key === 'Enter' && send('buzzer:player', { player: (e.target as HTMLInputElement).value })} />
         </div>
       )}

@@ -96,6 +96,7 @@ export default function TV() {
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
       {st.buzzQuiz && <PlayerStrip view={view} />}
+      {st.freeForAll && <Top5 view={view} offset={clockOffset} />}
       {st.buzzQuiz && st.music.countdownUntil && <BigCountdown until={st.music.countdownUntil} total={3000} label="Sangen starter" offset={clockOffset} />}
       {st.buzzQuiz && st.startCountdownUntil && <BigCountdown until={st.startCountdownUntil} total={10000} label="Spillet starter" offset={clockOffset} />}
       {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
@@ -614,6 +615,30 @@ function PlayerRanking({ view }: { view: ClientView }) {
           <strong>{p.score}</strong>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Alle mod alle: top 5 vises i et stort overlay efter hvert svar */
+function Top5({ view, offset }: { view: ClientView; offset: number }) {
+  const now = useNow(200);
+  const until = view.state.top5Until;
+  if (!until || now + offset >= until) return null;
+  const top = [...view.state.players].sort((a, b) => b.score - a.score).slice(0, 5);
+  if (!top.length) return null;
+  return (
+    <div className="top5">
+      <h1>🏆 Top 5</h1>
+      <div className="top5-list">
+        {top.map((p, i) => (
+          <div key={p.id} className={`top5-row ${i === 0 ? 'first' : ''}`} style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
+            <span className="top5-pos">{i + 1}</span>
+            {p.avatar ? <img src={p.avatar} alt="" /> : <span className="top5-init">{p.name.slice(0, 1).toUpperCase()}</span>}
+            <b>{p.name}</b>
+            <strong>{p.score}</strong>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
