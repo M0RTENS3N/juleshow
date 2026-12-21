@@ -3,6 +3,8 @@ import { useGame } from '../lib/socket';
 import { navigate, Snow } from '../components/common';
 import { openTV } from './Quizmaster';
 
+type Item = { icon: string; title: string; desc: string; go: () => void; color: string };
+
 export default function Menu() {
   const { view, connected } = useGame('qm');
   useEffect(() => {
@@ -11,46 +13,66 @@ export default function Menu() {
   const st = view?.state;
   const canResume = !!st?.gameId;
   const s = view?.settings;
-
   const scores = st?.teamIds?.map((t) => `${st.teams[t].name} ${st.teams[t].score}`).join(' · ') ?? '';
-  const items: [string, string, string, () => void][] = [
-    ['🎄', 'Start fuldt spil', 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', () => navigate('/setup?mode=full')],
-    ['🎯', 'Vælg enkelte runder', 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', () => navigate('/setup?mode=free')],
-    ['🎲', 'Brætspil-mode', 'Hver point giver skridt på brættet – chance- og uheldskort undervejs.', () => navigate('/setup?mode=free&board=1')],
-    ['🎧', 'Musik-quiz-spil', 'Et helt spil kun med musikquiz – gæt sangen i flere runder: alle sange, dansk, MGP og årtier.', () => navigate('/setup?mode=full&preset=musik')],
-    ['🎯', 'Jeopardy', 'Én samlet tavle med musik, Året der Gak og film. Du vælger kolonnerne – 5 felter pr. kategori.', () => navigate('/setup?mode=free&round=jeopardy')],
-    ['⏯', 'Fortsæt tidligere spil', canResume ? scores : 'Intet gemt spil', () => canResume && navigate('/qm')],
-    ['🎞️', 'Klip-valg', 'Vælg start og slut for filmklip – YouTube eller uploadet fil, maks. 5 sekunder.', () => navigate('/klip')],
-    ['💾', 'Eksportér alt', 'Download spørgsmål, sange og indstillinger som én fil – til udgivelse.', () => navigate('/eksport')],
-    ['🔴', 'Buzz-quiz', 'Musik og multiple choice – første buzz svarer, og musikken stopper af sig selv.', () => navigate('/setup?mode=free&preset=buzz')],
-    ['📚', 'Gennemse spørgsmål', 'Se alle spørgsmål og svar – filtrér på kategori eller søg.', () => navigate('/spoergsmaal')],
-    ['📝', 'Spørgsmålseditor', 'Opret, redigér, importér og eksportér spørgsmål.', () => navigate('/editor')],
-    ['🎵', 'Musikindstillinger', 'Spotify-login, sangliste og lokale lydfiler.', () => navigate('/settings?tab=musik')],
-    ['🔴', 'Buzzer', 'Sådan registrerer quizmaster buzzertryk og genveje.', () => navigate('/settings?tab=buzzer')],
-    ['🔊', 'Lydindstillinger', 'Lydeffekter, lydstyrke og hvor lyden afspilles.', () => navigate('/settings?tab=lyd')],
-    ['👥', 'Hold- og spilindstillinger', 'Holdnavne, point, tid, sværhedsgrad og rækkefølge.', () => navigate('/settings?tab=spil')],
+
+  const games: Item[] = [
+    { icon: '🎄', title: 'Start fuldt spil', desc: 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', go: () => navigate('/setup?mode=full'), color: '#ff4d8d' },
+    { icon: '🎯', title: 'Vælg enkelte runder', desc: 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', go: () => navigate('/setup?mode=free'), color: '#ffb020' },
+    { icon: '🔴', title: 'Buzz-quiz', desc: 'Musik og multiple choice – første buzz svarer, og musikken stopper af sig selv.', go: () => navigate('/setup?mode=free&preset=buzz'), color: '#ff3b3b' },
+    { icon: '🎧', title: 'Musik-quiz-spil', desc: 'Et helt spil kun med musikquiz – alle sange, dansk, MGP og årtier.', go: () => navigate('/setup?mode=full&preset=musik'), color: '#b06bff' },
+    { icon: '🧩', title: 'Jeopardy', desc: 'Én samlet tavle med musik, Året der Gak og film. Du vælger kolonnerne.', go: () => navigate('/setup?mode=free&round=jeopardy'), color: '#3e7bfa' },
+    { icon: '🎲', title: 'Brætspil-mode', desc: 'Hver point giver skridt på brættet – chance- og uheldskort undervejs.', go: () => navigate('/setup?mode=free&board=1'), color: '#2fbf71' },
+    { icon: '⏯', title: 'Fortsæt tidligere spil', desc: canResume ? scores : 'Intet gemt spil', go: () => canResume && navigate('/qm'), color: '#ffd84d' },
+  ];
+  const tools: Item[] = [
+    { icon: '🎞️', title: 'Klip-valg', desc: 'Start og slut for filmklip – YouTube eller uploadet fil, maks. 5 sekunder.', go: () => navigate('/klip'), color: '#00d2ff' },
+    { icon: '📚', title: 'Gennemse spørgsmål', desc: 'Se alle spørgsmål og svar – filtrér på kategori eller søg.', go: () => navigate('/spoergsmaal'), color: '#00e0b0' },
+    { icon: '📝', title: 'Spørgsmålseditor', desc: 'Opret, redigér, importér og eksportér spørgsmål.', go: () => navigate('/editor'), color: '#7ad7ff' },
+    { icon: '💾', title: 'Eksportér alt', desc: 'Download spørgsmål, sange og indstillinger som én fil.', go: () => navigate('/eksport'), color: '#8f9bff' },
+  ];
+  const settings: Item[] = [
+    { icon: '🎵', title: 'Musikindstillinger', desc: 'Spotify-login, sangliste og lokale lydfiler.', go: () => navigate('/settings?tab=musik'), color: '#ff7ab6' },
+    { icon: '🔴', title: 'Buzzer', desc: 'Sådan registrerer quizmaster buzzertryk og genveje.', go: () => navigate('/settings?tab=buzzer'), color: '#ff5d5d' },
+    { icon: '🔊', title: 'Lydindstillinger', desc: 'Lydeffekter, lydstyrke og hvor lyden afspilles.', go: () => navigate('/settings?tab=lyd'), color: '#f0a500' },
+    { icon: '👥', title: 'Hold- og spilindstillinger', desc: 'Holdnavne, point, tid, sværhedsgrad og rækkefølge.', go: () => navigate('/settings?tab=spil'), color: '#5ee6a0' },
   ];
 
+  const section = (title: string, items: Item[]) => (
+    <section className="m-section">
+      <h2 className="m-title">{title}</h2>
+      <div className="m-grid">
+        {items.map((it) => (
+          <button
+            key={it.title}
+            className={`m-card ${it.title.startsWith('Fortsæt') && !canResume ? 'disabled' : ''}`}
+            style={{ '--c': it.color } as any}
+            onClick={it.go}
+          >
+            <span className="m-icon">{it.icon}</span>
+            <b>{it.title}</b>
+            <small>{it.desc}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
-    <div className={`menu theme-${s?.theme ?? 'jul'}`}>
+    <div className={`menu m-root theme-${s?.theme ?? 'jul'}`}>
       {s?.theme !== 'neutral' && <Snow count={50} />}
-      <div className="menu-inner">
-        <h1 className="logo big">{s?.showTitle ?? 'JULESHOW'}</h1>
-        <p className="tagline">Det interaktive gameshow · Quizmaster-kontrol</p>
-        <div className="menu-status">
-          <span className={`dot ${connected ? 'ok' : 'bad'}`}>{connected ? 'Server kører' : 'Server ikke fundet – kør "npm start"'}</span>
-          <button className="btn sm" onClick={openTV}>📺 Åbn TV-visning</button>
-        </div>
-        <div className="menu-grid">
-          {items.map(([icon, title, desc, fn]) => (
-            <button key={title} className={`menu-item ${title.startsWith('Fortsæt') && !canResume ? 'disabled' : ''}`} onClick={fn}>
-              <span className="menu-icon">{icon}</span>
-              <b>{title}</b>
-              <small>{desc}</small>
-            </button>
-          ))}
-        </div>
-        <p className="muted small">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
+      <div className="menu-inner m-inner">
+        <header className="m-hero">
+          <h1 className="m-logo">{s?.showTitle ?? 'JULESHOW'}</h1>
+          <p className="m-tag">Det interaktive gameshow · Quizmaster-kontrol</p>
+          <div className="m-status">
+            <span className={`m-pill ${connected ? 'ok' : 'bad'}`}>{connected ? '● Server kører' : '● Server ikke fundet – kør "npm start"'}</span>
+            <button className="m-tv" onClick={openTV}>📺 Åbn TV-visning</button>
+          </div>
+        </header>
+        {section('🎮 Spil', games)}
+        {section('🛠 Værktøjer', tools)}
+        {section('⚙️ Indstillinger', settings)}
+        <p className="m-tip">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
       </div>
     </div>
   );

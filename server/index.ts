@@ -34,6 +34,8 @@ const broadcast = () => {
   io.to('tv').emit('view', game.view('tv'));
   io.to('phone').emit('view', game.view('tv'));
 };
+// Hver serverstart begynder med et nyt spil – et gammelt spil bliver ikke genoptaget af sig selv
+store.setKV("game", null);
 const game = new GameEngine(store, broadcast);
 
 const presence = () => {
