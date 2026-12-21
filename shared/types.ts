@@ -163,6 +163,8 @@ export interface BuzzerState {
   at: number | null;
   /** true når et forkert svar har givet et andet hold chancen */
   steal: boolean;
+  /** Hvor mange ms inde i sangen der blev buzzet (til point efter hastighed) */
+  speedMs: number | null;
   /** Alle mod alle: den deltager, der buzzer */
   playerId: string | null;
   /** Alle mod alle: deltagere, der har svaret forkert på dette spørgsmål */
@@ -181,6 +183,8 @@ export interface MusicState {
   attempt: number;
   seconds: number;
   startedAt: number | null;
+  /** Hvor længe sangen har spillet i alt før pause (ms) – så den kan fortsætte, hvor den stoppede */
+  resumeMs: number | null;
   /** Buzzer Ultimate Quiz: nedtællingen før sangen starter (server-tid i ms) */
   countdownUntil: number | null;
 }

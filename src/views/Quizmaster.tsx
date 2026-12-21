@@ -309,6 +309,16 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
   useEffect(() => {
     if (view.state.buzzer.winner) music.stop();
   }, [view.state.buzzer.winner]);
+  // Først til buzz: et forkert svar fortsætter sangen fra det sted, den stoppede, for dem der ikke har buzzet
+  const lastWinner = useRef<string | null>(null);
+  useEffect(() => {
+    const st = view.state;
+    const w = st.buzzer.winner;
+    if (lastWinner.current && !w && st.buzzQuiz && q.type === 'music' && q.song && !st.current.revealed && st.phase === 'question' && st.music.resumeMs != null) {
+      music.play(q.song, 0, (q.song.startMs ?? 0) + st.music.resumeMs);
+    }
+    lastWinner.current = w;
+  }, [view.state.buzzer.winner]);
   const st = view.state;
   const s = view.settings;
   const cat = catOf(view, q.category);

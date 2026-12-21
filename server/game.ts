@@ -30,7 +30,7 @@ export function initialState(settings?: Settings): GameState {
     roundIndex: 0,
     questionIndex: 0,
     current: emptyCurrent(),
-    buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false, playerId: null, lockedPlayers: [] },
+    buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false, speedMs: null, playerId: null, lockedPlayers: [] },
     players: [],
     winnerStays: false,
     stayTeam: null,
@@ -41,7 +41,7 @@ export function initialState(settings?: Settings): GameState {
     pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
-    music: { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null },
+    music: { playing: false, attempt: 1, seconds: 0, startedAt: null, resumeMs: null, countdownUntil: null },
     clip: { playing: false, seq: 0 },
     challenge: { questionId: null, shown: false, revealed: false },
     jeopardy: null,
@@ -233,7 +233,7 @@ export class GameEngine {
     const s = this.settings;
     // Musikspørgsmål vises altid på TV med det samme – sangtitel og facit vises dog først ved afsløring
     st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion || this.resolveQuestion(id)?.type === 'music' };
-    st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null };
+    st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, resumeMs: null, countdownUntil: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
     // Pointvælger: værdierne 1…N er fælles for runden, men valget nulstilles for hvert spørgsmål
@@ -298,7 +298,7 @@ export class GameEngine {
       jeo.active = null;
     }
     this.state.current = emptyCurrent();
-    this.state.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null };
+    this.state.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, resumeMs: null, countdownUntil: null };
     this.resetBuzzer();
     this.stopTimer();
   }
@@ -353,6 +353,20 @@ export class GameEngine {
     return this.teamIds.filter((t) => this.state.teams[t].score === max);
   }
 
+  /** Hvor længe sangen har spillet i alt, da der blev buzzet (ms) */
+  private musicElapsedMs(): number {
+    const m = this.state.music;
+    return (m.startedAt != null ? this.now() - m.startedAt : 0) + (m.resumeMs ?? 0);
+  }
+
+  /** Buzzer Ultimate Quiz, Først til buzz: 100 point ved et buzz med det samme, og 0 ved slutningen af den tid, der er sat */
+  private speedPoints(q: Question | null): number | null {
+    if (!this.state.buzzQuiz || !q || q.type !== 'music' || q.category !== 'musik' || this.currentRound?.songChoice) return null;
+    if (this.state.buzzer.speedMs == null) return null;
+    const limit = Math.max(1, this.categorySeconds('musik')) * 1000;
+    return Math.max(0, Math.round(100 * (1 - Math.min(1, this.state.buzzer.speedMs / limit))));
+  }
+
   /** Alle mod alle: point går til den deltager, der buzzede */
   private addPlayerPoints(playerId: string | null, pts: number) {
     if (!playerId) return;
@@ -366,7 +380,7 @@ export class GameEngine {
     let lockedOut = this.state.phase === 'suddenDeath' ? this.teamIds.filter((t) => !this.leaders().includes(t)) : [];
     // Vinderen bliver: kun holdet, der svarede rigtigt sidst, må svare på næste spørgsmål
     if (this.state.winnerStays && this.state.stayTeam) lockedOut = this.teamIds.filter((t) => t !== this.state.stayTeam);
-    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false, playerId: null, lockedPlayers: [] };
+    this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false, speedMs: null, playerId: null, lockedPlayers: [] };
   }
 
   private stopTimer(duration?: number) {
@@ -754,7 +768,7 @@ export class GameEngine {
         if (st.jeopardy?.active && this.isJeopardyRound && team !== jeoTurnTeam(st)) return false;
         // Pointvælger: der skal vælges en værdi først. Final Countdown giver dobbelt point.
         if (this.currentRound?.pointPick && st.pointPick?.picked == null) return false;
-        const pts = (p.points ?? this.pointsFor(q)) * (this.currentRound?.countdown ? 2 : 1);
+        const pts = (p.points ?? this.speedPoints(q) ?? this.pointsFor(q)) * (this.currentRound?.countdown ? 2 : 1);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         this.addPlayerPoints(st.buzzer.playerId, pts);
         if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
@@ -802,6 +816,7 @@ export class GameEngine {
             st.buzzer.winner = remaining[0];
             st.buzzer.steal = true;
             st.buzzer.at = this.now();
+        st.buzzer.speedMs = this.musicElapsedMs();
           } else {
             // Flere hold tilbage: buzzeren åbnes igen for dem
             st.buzzer.winner = null;
@@ -904,6 +919,7 @@ export class GameEngine {
         st.buzzer.player = pl.name;
         st.buzzer.playerId = pl.id;
         st.buzzer.at = this.now();
+        st.buzzer.speedMs = this.musicElapsedMs();
         st.buzzer.steal = false;
         this.pauseTimer();
         this.fx('buzzer', pl.team);
@@ -974,6 +990,7 @@ export class GameEngine {
         st.buzzer.winner = team;
         st.buzzer.player = p.player ?? null;
         st.buzzer.at = this.now();
+        st.buzzer.speedMs = this.musicElapsedMs();
         st.buzzer.steal = false;
         this.pauseTimer();
         this.fx('buzzer', team);
@@ -997,6 +1014,7 @@ export class GameEngine {
         if (!this.teamIds.includes(p.team)) return false;
         st.buzzer.winner = p.team;
         st.buzzer.at = this.now();
+        st.buzzer.speedMs = this.musicElapsedMs();
         this.fx('buzzer', p.team);
         break;
       }
@@ -1017,7 +1035,10 @@ export class GameEngine {
           playing: !!p.playing,
           attempt: p.attempt ?? st.music.attempt,
           seconds: p.seconds ?? st.music.seconds,
-          startedAt: p.playing ? this.now() : null,
+          // Starttidspunktet bevares, mens sangen spiller – en ny "spil" besked må ikke nulstille tiden
+          startedAt: p.playing ? (st.music.playing ? st.music.startedAt : this.now()) : null,
+          // Når sangen stopper (fx ved buzz), gemmes hvor langt den nåede, så den kan fortsætte
+          resumeMs: p.playing ? st.music.resumeMs : (st.music.startedAt != null ? this.now() - st.music.startedAt + (st.music.resumeMs ?? 0) : st.music.resumeMs),
           countdownUntil: p.playing ? null : st.music.countdownUntil,
         };
         break;

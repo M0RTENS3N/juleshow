@@ -705,3 +705,32 @@ describe('sangvalg i buzzer-quizzen', () => {
     expect(g.state.poll.open).toBe(false);
   });
 });
+
+describe('først til buzz: point efter hastighed', () => {
+  it('et hurtigt buzz giver næsten 100 point, og et sent buzz giver færre', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'musik', count: 3, songCats: ['alle'] }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('flow:next');
+    g.dispatch('music:state', { playing: true, seconds: 0 });
+    t += 1000;
+    g.dispatch('buzz', { team: 'red' });
+    const secs = g.categorySeconds('musik');
+    const expected = Math.round(100 * (1 - 1 / secs));
+    g.dispatch('q:correct', { team: 'red' });
+    expect(g.state.teams.red.score).toBe(expected);
+  });
+
+  it('et forkert svar sætter sangen i gang igen fra det sted, den stoppede', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'musik', count: 3, songCats: ['alle'] }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('flow:next');
+    g.dispatch('music:state', { playing: true, seconds: 0 });
+    t += 4000;
+    g.dispatch('buzz', { team: 'red' });
+    g.dispatch('music:state', { playing: false, seconds: 0 });
+    expect(g.state.music.resumeMs).toBe(4000);
+    g.dispatch('q:wrong');
+    expect(g.state.buzzer.lockedOut).toContain('red');
+    expect(g.state.music.resumeMs).toBe(4000);
+  });
+});

@@ -1114,3 +1114,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .top5-row img, .top5-init { width: 8vh; height: 8vh; border-radius: 50%; background: #fff; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; font: 4vh var(--display); color: #17104a; }
 .top5-row b { flex: 1; font: 4.2vh var(--display); color: #fff; text-shadow: 0 .3vh 0 #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top5-row strong { font: 6vh var(--display); color: #ffd84d; }
+
+/* Karakter-skærmen: tegning først, derefter navn og Klar */
+.phone-confirm { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.phone-preview { width: 200px; height: 200px; align-self: center; border-radius: 16px; background: #fff; border: 3px solid #ffd84d; object-fit: contain; }

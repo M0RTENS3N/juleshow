@@ -150,13 +150,15 @@ export default function Phone() {
 
 const CHAR_COLORS = ['#000000', '#e5484d', '#2d6cff', '#ff8a1f', '#2fbf71', '#ffd21f'];
 
-/** Karakter-skærmen i Buzzer Ultimate Quiz: navn, tegning og Klar */
+/** Karakter-skærmen i Buzzer Ultimate Quiz: først tegningen, derefter navn og Klar på næste side */
 function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string, name: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
   const [color, setColor] = useState(CHAR_COLORS[0]);
   const [nm, setNm] = useState(name);
   const [drawn, setDrawn] = useState(false);
+  const [step, setStep] = useState<'draw' | 'confirm'>('draw');
+  const [preview, setPreview] = useState<string | null>(null);
   const [err, setErr] = useState('');
 
   const clear = () => {
@@ -213,43 +215,62 @@ function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string
     img.src = URL.createObjectURL(file);
   };
 
+  const next = () => {
+    if (!drawn) return setErr('Tegn eller tag en selfie først');
+    setPreview(canvas.current!.toDataURL('image/jpeg', 0.8));
+    setErr('');
+    setStep('confirm');
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!nm.trim()) return setErr('Skriv dit navn');
-    if (!drawn) return setErr('Tegn din karakter først');
-    onDone(canvas.current!.toDataURL('image/jpeg', 0.8), nm.trim());
+    if (!preview) return setStep('draw');
+    onDone(preview, nm.trim());
   };
 
   return (
     <div className="phone-page">
-      <h1 className="phone-title">Din karakter</h1>
+      <h1 className="phone-title">{step === 'draw' ? 'Din karakter' : 'Klar?'}</h1>
       <form className="phone-character" onSubmit={submit}>
-        <label>
-          Dit navn
-          <input value={nm} onChange={(e) => setNm(e.target.value)} maxLength={20} />
-        </label>
-        <canvas
-          ref={canvas}
-          width={200}
-          height={200}
-          className="phone-canvas"
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-        />
-        <div className="phone-colors">
-          {CHAR_COLORS.map((c) => (
-            <button key={c} type="button" className={`phone-swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
-          ))}
-          <button type="button" className="btn sm ghost" onClick={clear}>Ryd</button>
-          <label className="btn sm ghost">
-            📷 Selfie
-            <input type="file" accept="image/*" capture="user" hidden onChange={(e) => e.target.files?.[0] && selfie(e.target.files[0])} />
-          </label>
+        {/* Lærredet bliver mounted hele tiden, så tegningen ikke forsvinder, når man går tilbage */}
+        <div style={{ display: step === 'draw' ? 'flex' : 'none', flexDirection: 'column', gap: 12 }}>
+          <canvas
+            ref={canvas}
+            width={200}
+            height={200}
+            className="phone-canvas"
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+          />
+          <div className="phone-colors">
+            {CHAR_COLORS.map((c) => (
+              <button key={c} type="button" className={`phone-swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
+            ))}
+            <button type="button" className="btn sm ghost" onClick={clear}>Ryd</button>
+            <label className="btn sm ghost">
+              📷 Selfie
+              <input type="file" accept="image/*" capture="user" hidden onChange={(e) => e.target.files?.[0] && selfie(e.target.files[0])} />
+            </label>
+          </div>
+          {err && <p className="phone-status">{err}</p>}
+          <button type="button" className="btn gold big" onClick={next}>Næste →</button>
         </div>
-        {err && <p className="phone-status">{err}</p>}
-        <button className="btn gold big" type="submit">Klar ✔</button>
+
+        {step === 'confirm' && preview && (
+          <div className="phone-confirm">
+            <img className="phone-preview" src={preview} alt="Din karakter" />
+            <label>
+              Dit navn
+              <input value={nm} onChange={(e) => setNm(e.target.value)} maxLength={20} />
+            </label>
+            {err && <p className="phone-status">{err}</p>}
+            <button type="button" className="btn ghost" onClick={() => setStep('draw')}>← Tegn igen</button>
+            <button className="btn gold big" type="submit">Klar ✔</button>
+          </div>
+        )}
       </form>
     </div>
   );
