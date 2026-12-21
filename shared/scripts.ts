@@ -133,7 +133,7 @@ Der kommer spørgsmål om titler, kanaler og årstal – og måske lidt musik og
 ${how} ${pts} Lad os se, hvem der har fulgt bedst med!`;
       break;
     case 'jeopardy': {
-      script = 'Velkommen til jeopardy! På tavlen står kategorier fra musik, Året der Gak og film – og hver kategori har fem felter fra 100 til 500 point.' + '\n\n' + 'Hold med tur vælger et felt. I musikfelterne spiller sangen i 1 sekund for 500 point og i 15 sekunder for 100 point – jo kortere klip, jo flere point. Forkert svar trækker point fra holdet med tur.' + '\n\n' + how + ' ' + pts;
+      script = 'Velkommen til jeopardy! På tavlen står kategorier fra musik, Året der Gak og film – og hver kategori har fem felter fra 100 til 500 point.' + '\n\n' + 'Hold med tur vælger et felt. I musikfelterne spiller sangen i 1 sekund for 500 point og i 15 sekunder for 100 point – jo kortere klip, jo flere point. Forkert svar trækker point fra holdet med tur.' + '\n\n' + 'Holdet med tur svarer. Rigtigt svar giver feltets point, og forkert svar trækker feltets point fra holdet med tur.';
       break;
     }
     case 'udfordring':
@@ -146,5 +146,7 @@ Klarer du udfordringen, får dit hold ${pl(p)}. Fejler du, kan de andre hold få
 Så hvem tør? Fingeren på buzzeren…`;
       break;
   }
-  return { script, mode, how: MODE_INFO[mode] };
+  // Jeopardy har ingen buzzer – holdet med tur svarer
+  const jeo = cat === 'jeopardy';
+  return { script, mode, how: jeo ? { icon: '🧩', title: 'Holdet med tur svarer', sub: 'Holdet med tur vælger et felt og svarer på det', short: 'Holdet med tur' } : MODE_INFO[mode] };
 }

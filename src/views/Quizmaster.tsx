@@ -98,7 +98,7 @@ export default function Quizmaster() {
         </section>
 
         <aside className="qm-right">
-          <BuzzerPanel view={view} send={send} />
+          {!isJeopardyCat(view.state.rounds[view.state.roundIndex]?.categoryId) && <BuzzerPanel view={view} send={send} />}
           <PhonePanel view={view} send={send} />
           {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
@@ -315,7 +315,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
   const c = st.current;
   const roundCat = st.phase === 'question' ? st.rounds[st.roundIndex]?.categoryId ?? q.category : q.category;
   const mode = st.phase === 'suddenDeath' ? 'buzz' : s.categories[roundCat]?.mode ?? 'buzz';
-  const isBuzzer = mode === 'buzz' || cat?.scoring === 'buzzer' || st.phase === 'suddenDeath';
+  const isBuzzer = !isJeopardyCat(roundCat) && (mode === 'buzz' || cat?.scoring === 'buzzer' || st.phase === 'suddenDeath');
   const turn = mode === 'alternate' ? turnTeam(st) : null;
   // Jeopardy: kun holdet med tur kan få point
   const jeoOn = !!st.jeopardy?.active && isJeopardyCat(st.rounds[st.roundIndex]?.categoryId);
@@ -805,7 +805,7 @@ function GuideBar({ view, send }: { view: ClientView; send: Send }) {
   else if (st.phase === 'roundIntro') { step = 'Runde ' + (st.roundIndex + 1); title = round?.categoryId ? 'Rundens introduktion' : 'Runden'; text = 'Læs introen op. Den kan du også vise på TV\'et. Tryk på knappen, når du er klar til første spørgsmål.'; }
   else if (onQuestion && round && isJeopardyCat(round.categoryId) && !st.jeopardy?.active) { step = 'Tavlen'; title = 'Vælg felt'; text = 'Holdet med tur vælger et felt på tavlen. Vælg feltet i tavlen nedenfor.'; }
   else if (onQuestion && !q.revealed && !st.current.shown) { step = 'Spørgsmål'; title = 'Læs spørgsmålet op'; text = 'Læs spørgsmålet højt, og tryk derefter "Vis spørgsmål på TV".'; }
-  else if (onQuestion && st.current.shown && !st.current.revealed) { step = 'Svar'; title = 'Venter på svar'; text = 'Hold med buzzer trykker først. Giv point til det hold, der svarer rigtigt, eller afslør svaret.'; }
+  else if (onQuestion && st.current.shown && !st.current.revealed) { step = 'Svar'; title = 'Venter på svar'; text = isJeopardyCat(round?.categoryId) ? 'Holdet med tur svarer. Giv point eller afslør svaret.' : 'Hold med buzzer trykker først. Giv point til det hold, der svarer rigtigt, eller afslør svaret.'; }
   else if (onQuestion && st.current.revealed) { step = 'Facit'; title = 'Svaret er vist'; text = 'Giv point til det rigtige hold, eller gå videre til næste spørgsmål.'; }
   else if (st.phase === 'roundSummary') { step = 'Pause'; title = 'Runden er slut'; text = 'Se pointene på TV\'et, og tryk for at gå videre.'; }
   else if (st.phase === 'final') { step = 'Finale'; title = 'Finalen'; text = 'Tryk for at kåre vinderen.'; }
