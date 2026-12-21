@@ -1066,3 +1066,21 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Paneloverskrifter: teksten står til venstre, også med den gyldne streg */
 .panel > h3 { justify-content: flex-start; text-align: left; }
 .plan-list li.on { border-color: #ffcc4d44; }
+
+/* ===== Opsætning: runderne i samme design som Quizmaster-rundelisten ===== */
+.plan-list { display: flex; flex-direction: column; gap: 10px; }
+.plan-list > li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px 14px 18px; border-radius: 18px; background: linear-gradient(180deg, #ffffff0a, #ffffff04); border: 1px solid #ffffff12; box-shadow: 0 6px 18px #0005; overflow: hidden; transition: background .15s, border-color .15s, box-shadow .15s, opacity .15s; }
+.plan-list > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: transparent; }
+.plan-list > li:hover { background: linear-gradient(180deg, #ffffff10, #ffffff06); }
+.plan-list > li.on { border-color: #ffcc4d66; background: linear-gradient(90deg, #ffcc4d1a, #ffcc4d05 60%); box-shadow: 0 0 26px #ffcc4d1f; }
+.plan-list > li.on::before { background: linear-gradient(180deg, #ffd84d, #ff8a1f); }
+.plan-list > li:not(.on) { opacity: .6; }
+.plan-list > li > input[type="checkbox"] { width: 20px; height: 20px; accent-color: #ffcc4d; margin: 0; }
+.plan-list > li > .plan-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #ffffff10; font-size: 22px; flex-shrink: 0; }
+.plan-list > li > b { font-size: 17px; font-weight: 800; letter-spacing: .01em; }
+.plan-list > li > small.muted { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #ffffff0f; color: #c3cae9; }
+.plan-list > li > .spacer { flex: 1; }
+.plan-list > li > label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #aab3e6; }
+.plan-list > li input[type="number"] { width: 70px; padding: 8px 10px; border-radius: 12px; text-align: center; font-weight: 800; }
+.plan-list > li > .btn.sm { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
+.plan-list > li .jeo-picker, .plan-list > li .song-cats, .plan-list > li > .song-cat-picker { flex-basis: 100%; }
