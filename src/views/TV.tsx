@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { turnTeam, jeoTurnTeam } from '../../shared/types';
+import { TEAM_HEX } from '../../shared/board';
 import { isJeopardyCat } from '../../shared/categories';
 import { useCountdown, useGame } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
@@ -361,7 +362,7 @@ function Awarded({ view }: { view: ClientView }) {
   return (
     <div className="awarded">
       {view.state.teamIds.filter((t) => a[t]).map((t) => (
-        <div key={t} className={`award ${t}`}>+{a[t]} {view.state.teams[t].name}</div>
+        <div key={t} className={`award ${t} team-award`} style={{ '--tc': TEAM_HEX[t] } as any}>+{a[t]} {view.state.teams[t].name}</div>
       ))}
     </div>
   );
@@ -398,13 +399,13 @@ function BuzzOverlay({ view }: { view: ClientView }) {
   return (
     <>
       {fresh && (
-        <div className={`buzz-flash ${b.winner}`}>
+        <div className={`buzz-flash ${b.winner} team-buzz`} style={{ '--tc': TEAM_HEX[b.winner] } as any}>
           <div className="buzz-burst" />
           <h1>{b.player ? `${b.player} (${team.name})` : team.name}</h1>
           <h2>{label}</h2>
         </div>
       )}
-      <div className={`buzz-banner ${b.winner}`}>🔔 {b.player ?? team.name} {b.steal ? 'får chancen' : 'svarer'}</div>
+      <div className={`buzz-banner ${b.winner} team-buzz`} style={{ '--tc': TEAM_HEX[b.winner] } as any}>🔔 {b.player ?? team.name} {b.steal ? 'får chancen' : 'svarer'}</div>
     </>
   );
 }

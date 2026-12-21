@@ -754,3 +754,15 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .vote-btn { width: 100%; padding: 20px; font-size: 20px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.3); background: #1f2937; color: #fff; text-align: left; }
 .vote-btn.picked { background: #30a46c; border-color: #30a46c; }
 .vote-btn .letter { font-weight: 800; margin-right: 8px; }
+
+/* Buzz-animationer: alle holdfarver og lidt mere liv */
+.buzz-flash.team-buzz { background: radial-gradient(circle, color-mix(in srgb, var(--tc) 93%, transparent), color-mix(in srgb, var(--tc) 35%, #000) 90%); }
+.buzz-banner.team-buzz { background: var(--tc); box-shadow: 0 0 40px var(--tc); }
+.award.team-award { background: var(--tc); box-shadow: 0 0 30px var(--tc); }
+.option.correct { animation: correctPulse 1.1s ease-in-out infinite alternate; }
+@keyframes correctPulse { from { box-shadow: 0 0 0 #33d17a00; } to { box-shadow: 0 0 46px #33d17acc; } }
+.buzz-btn { animation: buzzPulse .9s ease-in-out infinite alternate; }
+@keyframes buzzPulse { from { transform: scale(1); box-shadow: 0 0 0 #fff0; } to { transform: scale(1.025); box-shadow: 0 0 60px #fff6; } }
+.vote-btn { transition: transform .15s, background .2s; }
+.vote-btn:active { transform: scale(.96); }
+.vote-btn.picked { animation: popIn .4s cubic-bezier(.2, 1.5, .4, 1) both; }
