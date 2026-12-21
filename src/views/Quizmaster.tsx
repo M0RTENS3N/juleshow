@@ -330,9 +330,18 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
   // Jeopardy: kun holdet med tur kan få point
   const jeoOn = !!st.jeopardy?.active && isJeopardyCat(st.rounds[st.roundIndex]?.categoryId);
   const awardTeams = jeoOn ? [jeoTurnTeam(st)] : st.teamIds;
+  const ffa = st.freeForAll;
+  const awardList = ffa
+    ? st.players.filter((x) => x.team).map((x) => ({ key: x.id, team: x.team!, name: x.name, playerId: x.id }))
+    : awardTeams.map((t) => ({ key: t, team: t, name: st.teams[t].name, playerId: undefined as string | undefined }));
   const jeoCell = st.jeopardy?.active ? st.jeopardy.columns[st.jeopardy.active.col]?.cells[st.jeopardy.active.row] : null;
   const pts = (() => {
     if (jeoCell) return jeoCell.points;
+    // Først til buzz: point efter hvor hurtigt der buzzes (samme regel som serveren)
+    if (st.buzzQuiz && q.type === 'music' && q.category === 'musik' && !st.rounds[st.roundIndex]?.songChoice) {
+      const limit = Math.max(1, s.categories.musik?.seconds ?? 30) * 1000;
+      return Math.max(0, Math.round(100 * (1 - Math.min(1, (st.buzzer.speedMs ?? 0) / limit))));
+    }
     if (q.type === 'music' && q.category === 'musik') return s.musicPoints[c.attempt - 1] ?? 1;
     if (q.type === 'clues') return s.cluePoints[c.clueIndex] ?? 1;
     return q.points ?? s.categories[q.category]?.points ?? cat?.points ?? 1;
@@ -452,7 +461,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
         {isBuzzer && (
           <p className="muted">
             {st.buzzer.winner
-              ? <>🔔 <b style={{ color: `var(--${st.buzzer.winner})` }}>{st.teams[st.buzzer.winner].name}</b> {st.buzzer.steal ? 'har fået chancen' : 'buzzede først'}.</>
+              ? <>🔔 <b style={ffa ? undefined : { color: `var(--${st.buzzer.winner})` }}>{ffa ? (st.buzzer.player ?? st.teams[st.buzzer.winner].name) : st.teams[st.buzzer.winner].name}</b> {st.buzzer.steal ? 'har fået chancen' : 'buzzede først'}.</>
               : `Venter på buzzer… (tast ${st.teamIds.map((t) => TEAM_KEYS[t]).join(' / ')})`}
           </p>
         )}
@@ -462,16 +471,18 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
             <button className="btn wrong big" onClick={() => send('q:wrong')}>✘ Forkert → {st.teamIds.length - st.buzzer.lockedOut.length <= 1 ? 'ingen flere hold' : st.teamIds.length === 2 ? 'andet hold får chancen' : 'buzzeren åbnes for de andre'}</button>
           </div>
         )}
-        <div className={`award-grid ${awardTeams.length > 2 ? 'many' : ''}`}>
-          {awardTeams.map((t) => (
-            <div key={t} className={`award-col ${t} ${turn === t ? 'turn' : ''}`}>
-              <b>{st.teams[t].name}{c.awarded[t] ? ` (+${c.awarded[t]})` : ''}{c.wrong.includes(t) ? ' ✘' : ''}</b>
-              <button className="btn correct" onClick={() => send('q:correct', { team: t })}>✔ Rigtigt +{pts}</button>
-              <button className="btn wrong" onClick={() => send('q:wrong', { team: t })}>✘ Forkert</button>
-              <div className="row">
-                <button className="btn sm" onClick={() => send('score:adjust', { team: t, delta: s.bonusPoints, reason: 'Bonuspoint' })}>⭐ Bonus +{s.bonusPoints}</button>
-                <button className="btn sm ghost" onClick={() => send('q:wrong', { team: t, penalty: 1 })}>Minus −1</button>
-              </div>
+        <div className={`award-grid ${awardList.length > 2 ? 'many' : ''}`}>
+          {awardList.map((a) => (
+            <div key={a.key} className={`award-col ${a.team} ${turn === a.team ? 'turn' : ''}`}>
+              <b>{a.name}{!ffa && c.awarded[a.team] ? ` (+${c.awarded[a.team]})` : ''}{!ffa && c.wrong.includes(a.team) ? ' ✘' : ''}</b>
+              <button className="btn correct" onClick={() => send('q:correct', { team: a.team, playerId: a.playerId })}>✔ Rigtigt +{pts}</button>
+              <button className="btn wrong" onClick={() => send('q:wrong', { team: a.team })}>✘ Forkert</button>
+              {!ffa && (
+                <div className="row">
+                  <button className="btn sm" onClick={() => send('score:adjust', { team: a.team, delta: s.bonusPoints, reason: 'Bonuspoint' })}>⭐ Bonus +{s.bonusPoints}</button>
+                  <button className="btn sm ghost" onClick={() => send('q:wrong', { team: a.team, penalty: 1 })}>Minus −1</button>
+                </div>
+              )}
             </div>
           ))}
         </div>

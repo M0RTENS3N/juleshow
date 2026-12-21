@@ -770,7 +770,7 @@ export class GameEngine {
         if (this.currentRound?.pointPick && st.pointPick?.picked == null) return false;
         const pts = (p.points ?? this.speedPoints(q) ?? this.pointsFor(q)) * (this.currentRound?.countdown ? 2 : 1);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
-        this.addPlayerPoints(st.buzzer.playerId, pts);
+        this.addPlayerPoints((p.playerId as string | undefined) ?? st.buzzer.playerId, pts);
         if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
         this.boardMove(team, pts * this.settings.boardStepsPerPoint);
         st.current.awarded[team] = (st.current.awarded[team] ?? 0) + pts;
@@ -778,6 +778,8 @@ export class GameEngine {
         st.current.revealed = true;
         st.current.shown = true;
         this.pauseTimer();
+        // Alle mod alle: top 5 vises på TV'et, også når svaret rettes med "Rigtigt"
+        if (st.freeForAll) st.top5Until = this.now() + 7000;
         st.stayTeam = st.winnerStays ? team : null;
         this.fx('correct', team);
         if (st.phase === 'suddenDeath') this.declareWinner(team);
