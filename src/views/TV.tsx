@@ -60,7 +60,7 @@ export default function TV() {
       {s.theme === 'jul' && <Snow />}
       {s.theme === 'jul' && <Lights />}
 
-      {s.theme === 'buzz' && st.phase === 'roundIntro' && <div key={`wipe${st.roundIndex}`} className="round-wipe" />}
+      {st.buzzQuiz && st.phase === 'roundIntro' && <div key={`wipe${st.roundIndex}`} className="round-wipe" />}
       <header className="tv-top">
         <div className="tv-brand">{s.showTitle}</div>
         {cat && ['roundIntro', 'question', 'roundSummary'].includes(st.phase) && (
@@ -89,22 +89,17 @@ export default function TV() {
       {st.board?.enabled && <DiceRoll roll={st.board.roll} teamName={(t) => view.state.teams[t].name} />}
       {st.board?.enabled && st.phase === 'roundIntro' && <BoardSweep key={st.roundIndex} label={'🎲 BRÆTSPILLET · RUNDE ' + (st.roundIndex + 1)} />}
       {st.board?.enabled && <BoardCardPop card={st.board.card} teamName={(t) => view.state.teams[t].name} />}
-      {s.theme === 'buzz' && <BuzzOverlay view={view} />}
+      {st.buzzQuiz && <BuzzOverlay view={view} />}
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}
       {st.paused && <div className="overlay pause"><h1>PAUSE</h1><p>Vi er straks tilbage ☕</p></div>}
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
-      {s.theme === 'buzz' && <PlayerStrip view={view} />}
-      {s.theme === 'buzz' && st.music.countdownUntil && <BigCountdown until={st.music.countdownUntil} total={3000} label="Sangen starter" offset={clockOffset} />}
-      {s.theme === 'buzz' && st.startCountdownUntil && <BigCountdown until={st.startCountdownUntil} total={10000} label="Spillet starter" offset={clockOffset} />}
+      {st.buzzQuiz && <PlayerStrip view={view} />}
+      {st.buzzQuiz && st.music.countdownUntil && <BigCountdown until={st.music.countdownUntil} total={3000} label="Sangen starter" offset={clockOffset} />}
+      {st.buzzQuiz && st.startCountdownUntil && <BigCountdown until={st.startCountdownUntil} total={10000} label="Spillet starter" offset={clockOffset} />}
       {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
-      {s.theme === 'buzz' && (['menu', 'lobby', 'intro'].includes(st.phase) || (st.phase === 'roundIntro' && st.roundIndex === 0)) && <BuzzJoin view={view} />}
-      {s.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(st.phase) && (
-        <div className="tv-join">
-          <JoinQr size="sm" />
-        </div>
-      )}
+      {st.buzzQuiz && (['menu', 'lobby', 'intro'].includes(st.phase) || (st.phase === 'roundIntro' && st.roundIndex === 0)) && <BuzzJoin view={view} />}
     </div>
   );
 }
@@ -352,7 +347,7 @@ function MusicPanel({ view }: { view: ClientView }) {
       <div className={`eq ${st.music.playing ? 'on' : ''}`}>
         {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ animationDelay: `${(i * 0.07) % 0.9}s` }} />)}
       </div>
-      {isMusicRound && s.theme !== 'buzz' && (
+      {isMusicRound && !st.buzzQuiz && (
         <div className="attempts">
           {s.musicSnippets.map((sec, i) => (
             <div key={i} className={`attempt ${i + 1 === st.current.attempt ? 'active' : i + 1 < st.current.attempt ? 'used' : ''}`}>
