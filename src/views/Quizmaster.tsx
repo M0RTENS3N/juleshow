@@ -1,7 +1,7 @@
 import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
 import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { TEAM_HEX } from '../../shared/board';
-import { JoinQr, PollBars } from '../components/JoinQr';
+import { PollBars } from '../components/JoinQr';
 import { useEffect, useRef, useState } from 'react';
 import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/types';
@@ -529,7 +529,7 @@ function PhonePanel({ view, send }: { view: ClientView; send: Send }) {
   return (
     <div className="panel phone-panel">
       <h3>📱 Telefoner <small className="muted">{st.players.length} tilsluttet</small></h3>
-      <JoinQr size="sm" />
+
       <div className="row wrap">
         <button className="btn sm gold" onClick={() => send('players:balance')} disabled={!st.players.length}>⚖️ Fordel jævnt på holdene</button>
       </div>
