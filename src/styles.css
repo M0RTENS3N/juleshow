@@ -1128,3 +1128,12 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .live-points { margin: 6px 0 12px; font-size: 16px; color: #cfd6ff; }
 .live-points b { font: 34px var(--display); color: #ffd84d; margin: 0 6px; }
 .live-points small { color: #8d94b8; }
+
+/* Alle mod alle: rangliste efter runden */
+.summary-players { display: flex; flex-direction: column; gap: 1.4vh; width: 64vw; margin-top: 3vh; }
+.summary-player { display: flex; align-items: center; gap: 1.4vw; padding: 1.4vh 1.6vw; border-radius: 2.4vh; background: #ffffff0d; border: .3vh solid var(--tc); }
+.summary-player.first { background: linear-gradient(90deg, #ffd84d44, #ffd84d0d); box-shadow: 0 0 4vh #ffd84d66; }
+.summary-pos { font: 5vh var(--display); color: #ffd84d; min-width: 5vh; }
+.summary-player img, .summary-init { width: 8vh; height: 8vh; border-radius: 50%; background: #fff; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; font: 4vh var(--display); color: #17104a; }
+.summary-player b { flex: 1; font: 4.2vh var(--display); color: #fff; text-shadow: 0 .3vh 0 #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary-player strong { font: 6vh var(--display); color: #ffd84d; }

@@ -466,16 +466,30 @@ function Summary({ view }: { view: ClientView }) {
     <div className="tv-center summary">
       <div className="round-no">{isLobby ? 'STILLINGEN' : `EFTER RUNDE ${st.roundIndex + 1}`}</div>
       {!isLobby && <h1 className="round-name small">{cat?.icon} {cat?.name}</h1>}
-      <div className={`summary-grid ${st.teamIds.length > 2 ? 'many' : ''}`}>
-        {st.teamIds.map((t) => (
-          <div key={t} className={`summary-team ${t}`}>
-            <h3>{st.teams[t].name}</h3>
-            {!isLobby && <div className="round-pts">{(rs[t] ?? 0) >= 0 ? '+' : ''}{rs[t] ?? 0} i runden</div>}
-            <div className="total"><AnimatedNumber value={st.teams[t].score} /></div>
-            <small>point i alt</small>
-          </div>
-        ))}
-      </div>
+      {st.freeForAll ? (
+        // Alle mod alle: deltagerne i stedet for holdene
+        <div className="summary-players">
+          {[...st.players].sort((a, b) => b.score - a.score).map((p, i) => (
+            <div key={p.id} className={`summary-player ${i === 0 ? 'first' : ''}`} style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888' } as any}>
+              <span className="summary-pos">{i + 1}</span>
+              {p.avatar ? <img src={p.avatar} alt="" /> : <span className="summary-init">{p.name.slice(0, 1).toUpperCase()}</span>}
+              <b>{p.name}</b>
+              <strong><AnimatedNumber value={p.score} /></strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`summary-grid ${st.teamIds.length > 2 ? 'many' : ''}`}>
+          {st.teamIds.map((t) => (
+            <div key={t} className={`summary-team ${t}`}>
+              <h3>{st.teams[t].name}</h3>
+              {!isLobby && <div className="round-pts">{(rs[t] ?? 0) >= 0 ? '+' : ''}{rs[t] ?? 0} i runden</div>}
+              <div className="total"><AnimatedNumber value={st.teams[t].score} /></div>
+              <small>point i alt</small>
+            </div>
+          ))}
+        </div>
+      )}
       {isLobby && <p className="tagline">Næste runde starter om lidt…</p>}
     </div>
   );
