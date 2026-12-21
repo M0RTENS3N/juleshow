@@ -1013,3 +1013,30 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .plan-list li input[type="number"] { width: 64px; text-align: center; }
 .plan-list li .muted.small, .plan-list li small.muted { font-size: 12px; }
 .plan-list li:not(.on) b { opacity: .8; }
+
+/* ===== Quizmaster: nyt design – kort, tydelige overskrifter og en pænere rundeliste ===== */
+.qm { background: radial-gradient(ellipse at 20% -10%, #2a1f6b 0%, #0d0b26 45%, #070615 100%); }
+.qm-grid { gap: 18px; }
+.qm .panel { border-radius: 22px; background: linear-gradient(180deg, #1b2050f2, #121538f2); border: 1px solid #ffffff14; box-shadow: 0 14px 40px #0008; padding: 18px 20px; }
+.qm .panel > h3 { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #ffd84d; margin: 0 0 12px; }
+.qm .panel > h3::before { content: ''; width: 4px; height: 16px; border-radius: 4px; background: #ffd84d; }
+.qm .panel > h3 small { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.qm .btn { border-radius: 14px; transition: transform .1s, filter .15s; }
+.qm .btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.qm .btn.big { border-radius: 16px; padding: 14px 22px; font-size: 16px; }
+.qm .round-list { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.qm .round-list > li { position: relative; display: flex; align-items: stretch; gap: 8px; border-radius: 16px; background: #ffffff08; border: 1px solid #ffffff12; overflow: hidden; transition: background .15s, border-color .15s; }
+.qm .round-list > li:hover { background: #ffffff10; }
+.qm .round-list > li.active { background: linear-gradient(90deg, #ffcc4d22, #ffcc4d08); border-color: #ffcc4d99; box-shadow: 0 0 28px #ffcc4d26; }
+.qm .round-list > li.done { opacity: .45; }
+.qm .round-list > li > button:first-child { flex: 1; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 14px; background: none; border: 0; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+.qm .round-list > li > button:first-child > span { font-size: 20px; }
+.qm .round-list small { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #ffffff14; color: #cfd6ff; }
+.qm .round-songcats { flex-basis: 100%; font-size: 12px; font-weight: 500; color: #aab3e6; padding-left: 34px; }
+.qm .round-list .x { align-self: center; margin-right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #ff4d4d22; color: #ff8a8a; cursor: pointer; }
+.qm .round-list .x:hover { background: #ff4d4d55; }
+.qm .q-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 12px 12px; margin: 0; }
+.qm .q-list li { border-radius: 999px; background: #ffffff10; }
+.qm .q-list li button { border: 0; background: none; padding: 6px 12px; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.qm .q-list li.active { background: #ffcc4d; color: #17104a; font-weight: 800; }
+.qm .q-list li.done { opacity: .5; }

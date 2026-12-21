@@ -99,7 +99,7 @@ export default function Quizmaster() {
 
         <aside className="qm-right">
           {!isJeopardyCat(view.state.rounds[view.state.roundIndex]?.categoryId) && <BuzzerPanel view={view} send={send} />}
-          <PhonePanel view={view} send={send} />
+          {!isJeopardyCat(view.state.rounds[view.state.roundIndex]?.categoryId) && <PhonePanel view={view} send={send} />}
           {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
