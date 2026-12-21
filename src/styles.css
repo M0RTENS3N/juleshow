@@ -972,3 +972,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .buzz-join .join-qr img { width: 30vh; height: 30vh; }
 .buzz-join .join-item small { font-size: 1.1vw; }
 .buzz-join-steps b { text-shadow: none; line-height: 1; }
+
+/* Buzzer Ultimate Quiz: nedtælling (3-2-1) før sangen starter */
+.music-countdown { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #060316cc; pointer-events: none; }
+.music-countdown span { font: 30vh var(--display); color: #ffd84d; text-shadow: 0 0 60px #ff3df0, 0 1vh 0 #000; animation: slam .5s both; }

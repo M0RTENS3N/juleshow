@@ -639,3 +639,14 @@ describe('jeopardy kan ikke kombineres', () => {
     expect(g.state.rounds.length).toBe(1);
   });
 });
+
+describe('buzzer-musik', () => {
+  it('nedtælling sættes og ryddes, når sangen starter', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'musik', count: 3, songCats: ['alle'] }] });
+    g.dispatch('flow:next');
+    g.dispatch('music:countdown', { seconds: 3 });
+    expect(g.state.music.countdownUntil).not.toBeNull();
+    g.dispatch('music:state', { playing: true, seconds: 0 });
+    expect(g.state.music.countdownUntil).toBeNull();
+  });
+});

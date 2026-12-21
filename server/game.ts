@@ -38,7 +38,7 @@ export function initialState(settings?: Settings): GameState {
     pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
-    music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
+    music: { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null },
     clip: { playing: false, seq: 0 },
     challenge: { questionId: null, shown: false, revealed: false },
     jeopardy: null,
@@ -212,7 +212,7 @@ export class GameEngine {
     const s = this.settings;
     // Musikspørgsmål vises altid på TV med det samme – sangtitel og facit vises dog først ved afsløring
     st.current = { ...emptyCurrent(), questionId: id, shown: s.autoShowQuestion || this.resolveQuestion(id)?.type === 'music' };
-    st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
+    st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
     // Pointvælger: værdierne 1…N er fælles for runden, men valget nulstilles for hvert spørgsmål
@@ -275,7 +275,7 @@ export class GameEngine {
       jeo.active = null;
     }
     this.state.current = emptyCurrent();
-    this.state.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
+    this.state.music = { playing: false, attempt: 1, seconds: 0, startedAt: null, countdownUntil: null };
     this.resetBuzzer();
     this.stopTimer();
   }
@@ -917,7 +917,12 @@ export class GameEngine {
           attempt: p.attempt ?? st.music.attempt,
           seconds: p.seconds ?? st.music.seconds,
           startedAt: p.playing ? this.now() : null,
+          countdownUntil: p.playing ? null : st.music.countdownUntil,
         };
+        break;
+      case 'music:countdown':
+        // Nedtælling på TV'et, før sangen starter (kun Buzzer Ultimate Quiz)
+        st.music.countdownUntil = this.now() + Math.max(1, Math.min(10, Number(p.seconds) || 3)) * 1000;
         break;
 
       case 'challenge:open': {

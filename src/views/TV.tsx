@@ -95,6 +95,7 @@ export default function TV() {
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
+      {s.theme === 'buzz' && st.music.countdownUntil && <MusicCountdown until={st.music.countdownUntil} offset={clockOffset} />}
       {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
       {s.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(st.phase) && <BuzzJoin view={view} />}
       {s.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(st.phase) && (
@@ -349,7 +350,7 @@ function MusicPanel({ view }: { view: ClientView }) {
       <div className={`eq ${st.music.playing ? 'on' : ''}`}>
         {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ animationDelay: `${(i * 0.07) % 0.9}s` }} />)}
       </div>
-      {isMusicRound && (
+      {isMusicRound && s.theme !== 'buzz' && (
         <div className="attempts">
           {s.musicSnippets.map((sec, i) => (
             <div key={i} className={`attempt ${i + 1 === st.current.attempt ? 'active' : i + 1 < st.current.attempt ? 'used' : ''}`}>
@@ -567,4 +568,12 @@ function BuzzJoin({ view }: { view: ClientView }) {
       )}
     </div>
   );
+}
+
+/** Buzzer Ultimate Quiz: stor nedtælling (3-2-1) før sangen starter */
+function MusicCountdown({ until, offset }: { until: number; offset: number }) {
+  const now = useNow(100);
+  const left = Math.ceil((until - (now + offset)) / 1000);
+  if (left <= 0) return null;
+  return <div className="music-countdown" key={until}><span>{left}</span></div>;
 }

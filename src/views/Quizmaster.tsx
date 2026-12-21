@@ -299,7 +299,11 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
     if (st.phase !== 'question' || !st.current.shown || st.buzzer.winner) return;
     if (autoPlayed.current === q.id) return;
     autoPlayed.current = q.id;
-    music.play(q.song, 0);
+    // Nedtælling på TV'et, og sangen spiller hele vejen, indtil nogen buzzer (stoppes i næste effekt)
+    send('music:countdown', { seconds: 3 });
+    const song = q.song;
+    const t = setTimeout(() => music.play(song, 0), 3000);
+    return () => clearTimeout(t);
   }, [view.state.current.shown, view.state.buzzer.winner, q.id]);
   useEffect(() => {
     if (view.state.buzzer.winner) music.stop();
@@ -492,7 +496,7 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
         <div className="row wrap">
           <button className="btn gold big" onClick={() => music.play(song, jeoCell.seconds)}>▶ Afspil {jeoCell.seconds} sek ({jeoCell.points}p)</button>
         </div>
-      ) : isMusicRound ? (
+      ) : isMusicRound && s.theme !== 'buzz' ? (
         <div className="row wrap">
           {s.musicSnippets.map((sec, i) => (
             <button
@@ -507,12 +511,12 @@ function MusicControl({ view, send, q, music }: { view: ClientView; send: Send; 
             </button>
           ))}
         </div>
-      ) : (
+      ) : s.theme !== 'buzz' ? (
         <div className="row wrap">
           <button className="btn gold" onClick={() => music.play(song, 20)}>▶ Afspil 20 sek</button>
           <button className="btn" onClick={() => music.play(song, 10)}>▶ 10 sek</button>
         </div>
-      )}
+      ) : null}
       <div className="row wrap">
         <button className="btn" onClick={() => music.play(song, jeoCell ? jeoCell.seconds : isMusicRound ? s.musicSnippets[c.attempt - 1] : 20)}>↺ Genafspil</button>
         <button className="btn" onClick={() => music.stop()} disabled={!st.playing}>■ Stop</button>

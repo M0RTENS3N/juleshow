@@ -171,6 +171,8 @@ export interface MusicState {
   attempt: number;
   seconds: number;
   startedAt: number | null;
+  /** Buzzer Ultimate Quiz: nedtællingen før sangen starter (server-tid i ms) */
+  countdownUntil: number | null;
 }
 
 export interface CurrentQuestionState {
