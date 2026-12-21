@@ -195,11 +195,29 @@ function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string
     last.current = null;
   };
 
+  // Selfie: billedet beskæres til kvadrat og lægges på lærredet, så det kan tegnes videre på
+  const selfie = (file: File) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = canvas.current!;
+      const ctx = c.getContext('2d')!;
+      const k = Math.max(c.width / img.width, c.height / img.height);
+      const w = img.width * k;
+      const h = img.height * k;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      URL.revokeObjectURL(img.src);
+      setDrawn(true);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!nm.trim()) return setErr('Skriv dit navn');
     if (!drawn) return setErr('Tegn din karakter først');
-    onDone(canvas.current!.toDataURL('image/png'), nm.trim());
+    onDone(canvas.current!.toDataURL('image/jpeg', 0.8), nm.trim());
   };
 
   return (
@@ -212,8 +230,8 @@ function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string
         </label>
         <canvas
           ref={canvas}
-          width={240}
-          height={240}
+          width={200}
+          height={200}
           className="phone-canvas"
           onPointerDown={down}
           onPointerMove={move}
@@ -225,6 +243,10 @@ function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string
             <button key={c} type="button" className={`phone-swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
           ))}
           <button type="button" className="btn sm ghost" onClick={clear}>Ryd</button>
+          <label className="btn sm ghost">
+            📷 Selfie
+            <input type="file" accept="image/*" capture="user" hidden onChange={(e) => e.target.files?.[0] && selfie(e.target.files[0])} />
+          </label>
         </div>
         {err && <p className="phone-status">{err}</p>}
         <button className="btn gold big" type="submit">Klar ✔</button>

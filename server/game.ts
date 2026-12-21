@@ -486,6 +486,8 @@ export class GameEngine {
     this.state.winnerStays = !!opts.winnerStays;
     this.state.stayTeam = null;
     this.state.buzzQuiz = !!opts.buzzQuiz;
+    // Klar fra et tidligere spil gælder ikke længere – alle skal trykke Klar igen
+    this.state.players.forEach((p) => (p.ready = false));
     this.state.pointPick = null;
     this.state.board.size = s.boardSize ?? 40;
     this.state.board.pos = Object.fromEntries(this.state.teamIds.map((t) => [t, 0]));
@@ -804,7 +806,7 @@ export class GameEngine {
         if (!st.buzzQuiz) return false;
         const pl = st.players.find((x) => x.id === p.id);
         const avatar = typeof p.avatar === 'string' ? p.avatar : '';
-        if (!pl || !avatar.startsWith('data:image/png;base64,') || avatar.length > 60000) return false;
+        if (!pl || !/^data:image\/(png|jpeg);base64,/.test(avatar) || avatar.length > 60000) return false;
         const name = String(p.name ?? pl.name).trim().slice(0, 20);
         if (!name) return false;
         pl.name = name;
@@ -833,8 +835,8 @@ export class GameEngine {
           if (!existing.team) existing.team = this.smallestTeam();
         } else {
           st.players.push({ id, name, team: team ?? this.smallestTeam(), avatar: null, ready: false });
+          this.cancelStart();
         }
-        this.updateStartCountdown();
         break;
       }
       case 'phone:team': {

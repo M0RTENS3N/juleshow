@@ -1060,3 +1060,9 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .panel > h3 small { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; }
 .btn { border-radius: 14px; transition: transform .1s, filter .15s; }
 .btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+
+/* Buzzer Ultimate Quiz: klik går igennem klippet, så YouTubes pause-knap ikke kommer frem */
+.clip-yt iframe, .clip-video { pointer-events: none; }
+/* Paneloverskrifter: teksten står til venstre, også med den gyldne streg */
+.panel > h3 { justify-content: flex-start; text-align: left; }
+.plan-list li.on { border-color: #ffcc4d44; }

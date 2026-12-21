@@ -667,3 +667,4 @@ describe('automatisk start i Buzzer Ultimate Quiz', () => {
     expect(g.state.startCountdownUntil).toBeNull();
   });
 });
+
