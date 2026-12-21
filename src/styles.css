@@ -961,3 +961,13 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .buzz-flags { flex-basis: 100%; order: 10; display: flex; gap: 18px; align-items: center; padding-left: 48px; flex-wrap: wrap; }
 .buzz-flags .inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .buzz-flags input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
+
+/* Buzzer Ultimate Quiz: join-skærmen dækker rundeintroen helt og står pænt i rækker */
+.buzz-join { inset: 0; padding: 6vh 5vw; background: radial-gradient(ellipse at 50% -10%, #3a2a9a 0%, #17104a 55%, #060316 100%); pointer-events: auto; }
+.buzz-join h1 { font-size: 5.5vw; margin-bottom: 2vh; }
+.buzz-join-row { display: flex; align-items: center; justify-content: center; gap: 4vw; }
+.buzz-join-steps { font-size: 2.4vw; gap: 2.4vh; }
+.buzz-join-steps b { width: 3.6vw; height: 3.6vw; font-size: 2.1vw; }
+.buzz-join .join-qr { display: flex; gap: 2vw; }
+.buzz-join .join-qr img { width: 30vh; height: 30vh; }
+.buzz-join .join-item small { font-size: 1.1vw; }

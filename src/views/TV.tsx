@@ -547,12 +547,14 @@ function BuzzJoin({ view }: { view: ClientView }) {
   return (
     <div className="buzz-join">
       <h1>Sådan joiner du</h1>
-      <div className="buzz-join-steps">
-        <div><b>1</b> Scan QR-koden og tegn din karakter</div>
-        <div><b>2</b> Skriv dit navn og tryk Klar</div>
-        <div><b>3</b> Tryk BUZZ, når musikken spiller</div>
+      <div className="buzz-join-row">
+        <div className="buzz-join-steps">
+          <div><b>1</b> Scan QR-koden og tegn din karakter</div>
+          <div><b>2</b> Skriv dit navn og tryk Klar</div>
+          <div><b>3</b> Tryk BUZZ, når musikken spiller</div>
+        </div>
+        <JoinQr size="md" />
       </div>
-      <JoinQr size="md" />
       {ready.length > 0 && (
         <div className="buzz-players">
           {ready.map((p) => (
