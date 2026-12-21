@@ -26,7 +26,6 @@ export function defaultSettings(): Settings {
     boardStepsPerPoint: 3,
     musicSource: 'spotify',
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
-    autoPlayMusic: false,
     wifiSsid: '',
     wifiPassword: '',
     joinHost: '',

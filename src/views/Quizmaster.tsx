@@ -291,7 +291,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
   const autoPlayed = useRef<string | null>(null);
   useEffect(() => {
     const st = view.state;
-    if (!view.settings.autoPlayMusic || !q.song || q.type !== 'music') return;
+    if (view.settings.theme !== 'buzz' || !q.song || q.type !== 'music') return;
     if (st.phase !== 'question' || !st.current.shown || st.buzzer.winner) return;
     if (autoPlayed.current === q.id) return;
     autoPlayed.current = q.id;

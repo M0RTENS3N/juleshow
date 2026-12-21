@@ -60,7 +60,7 @@ export default function TV() {
       {s.theme === 'jul' && <Snow />}
       {s.theme === 'jul' && <Lights />}
 
-      {st.phase === 'roundIntro' && <div key={`wipe${st.roundIndex}`} className="round-wipe" />}
+      {s.theme === 'buzz' && st.phase === 'roundIntro' && <div key={`wipe${st.roundIndex}`} className="round-wipe" />}
       <header className="tv-top">
         <div className="tv-brand">{s.showTitle}</div>
         {cat && ['roundIntro', 'question', 'roundSummary'].includes(st.phase) && (
@@ -86,7 +86,7 @@ export default function TV() {
       {st.board?.enabled && <DiceRoll roll={st.board.roll} teamName={(t) => view.state.teams[t].name} />}
       {st.board?.enabled && st.phase === 'roundIntro' && <BoardSweep key={st.roundIndex} label={'🎲 BRÆTSPILLET · RUNDE ' + (st.roundIndex + 1)} />}
       {st.board?.enabled && <BoardCardPop card={st.board.card} teamName={(t) => view.state.teams[t].name} />}
-      <BuzzOverlay view={view} />
+      {s.theme === 'buzz' && <BuzzOverlay view={view} />}
       {st.challenge.questionId && view.challenge && <ChallengeOverlay view={view} offset={clockOffset} />}
       {st.paused && <div className="overlay pause"><h1>PAUSE</h1><p>Vi er straks tilbage ☕</p></div>}
       {!connected && <div className="conn-lost">Forbindelsen til serveren er afbrudt – prøver igen…</div>}

@@ -80,7 +80,6 @@ function GameSettings({ s, save }: P) {
             <select value={s.theme} onChange={(e) => save({ theme: e.target.value as S['theme'] })}>
               <option value="jul">Jul (sne og lys)</option>
               <option value="neutral">Neutral (til andre arrangementer)</option>
-              <option value="buzz">Buzz (quiz-look)</option>
             </select>
           </label>
           {ALL_TEAM_IDS.map((t) => (
@@ -222,7 +221,6 @@ function MusicSettings({ s, save }: P) {
     <>
       <section className="panel">
         <h3>Musikkilde</h3>
-        <label className="check"><input type="checkbox" checked={!!s.autoPlayMusic} onChange={(e) => save({ autoPlayMusic: e.target.checked })} /> Start musikken af sig selv, når et musikspørgsmål vises (stopper ved buzz)</label>
         <div className="row wrap">
           {([['spotify', 'Spotify (Premium)'], ['local', 'Lokale lydfiler'], ['manual', 'Manuel (kun nedtælling)']] as const).map(([v, l]) => (
             <label key={v} className="check"><input type="radio" checked={s.musicSource === v} onChange={() => save({ musicSource: v })} /> {l}</label>

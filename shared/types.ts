@@ -315,8 +315,6 @@ export interface Settings {
   boardStepsPerPoint: number;
   musicSource: 'spotify' | 'local' | 'manual';
   spotifyClientId: string;
-  /** Musikspørgsmål: start musikken af sig selv, når spørgsmålet vises (stopper ved buzz) */
-  autoPlayMusic: boolean;
   /** Wi-Fi-QR-kode til telefonerne (tomt = ingen Wi-Fi-kode) */
   wifiSsid: string;
   wifiPassword: string;

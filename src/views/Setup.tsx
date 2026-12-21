@@ -111,11 +111,13 @@ export default function Setup() {
   const start = async () => {
     if (view.state.gameId && view.state.phase !== 'winner' && !confirm('Der er et igangværende spil. Vil du starte et nyt? (Det gamle spil og dets point overskrives)')) return;
     setBusy(true);
-    if (buzzPreset) await api('/api/settings', 'PUT', { autoPlayMusic: true, theme: 'buzz' });
+    // Buzz-look og buzz-regler gælder kun for Buzzer Ultimate Quiz
+    const theme = buzzPreset ? 'buzz' : view.settings.theme === 'buzz' ? 'jul' : null;
+    if (theme) await api('/api/settings', 'PUT', { theme });
     const ok = await send('game:new', {
       mode,
       board,
-      winnerStays: stay,
+      winnerStays: buzzPreset && stay,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       plan: chosen.map(({ categoryId, count, songCats, jeoColumns }) => ({ categoryId, count, songCats, jeoColumns })),
@@ -129,8 +131,8 @@ export default function Setup() {
     <div className="page setup-page">
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
-        <h1>{buzzPreset ? '🔴 Buzz-quiz' : musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
-        <label className="check"><input type="checkbox" checked={stay} onChange={(e) => setStay(e.target.checked)} /> 🏆 Vinderen bliver (holdet der svarer rigtigt, er alene om næste spørgsmål)</label>
+        <h1>{buzzPreset ? '🔴 Buzzer Ultimate Quiz' : musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
+        {buzzPreset && <label className="check"><input type="checkbox" checked={stay} onChange={(e) => setStay(e.target.checked)} /> 🏆 Vinderen bliver (holdet der svarer rigtigt, er alene om næste spørgsmål)</label>}
         <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 

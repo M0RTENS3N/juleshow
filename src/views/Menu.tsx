@@ -18,7 +18,7 @@ export default function Menu() {
   const games: Item[] = [
     { icon: '🎄', title: 'Start fuldt spil', desc: 'Alle 10 runder i fast rækkefølge – ca. 30–45 min.', go: () => navigate('/setup?mode=full'), color: '#ff4d8d' },
     { icon: '🎯', title: 'Vælg enkelte runder', desc: 'Fri spiltilstand: vælg kategorier, rækkefølge og antal.', go: () => navigate('/setup?mode=free'), color: '#ffb020' },
-    { icon: '🔴', title: 'Buzz-quiz', desc: 'Musik og multiple choice – første buzz svarer, og musikken stopper af sig selv.', go: () => navigate('/setup?mode=free&preset=buzz'), color: '#ff3b3b' },
+    { icon: '🔴', title: 'Buzzer Ultimate Quiz', desc: 'Musik og multiple choice – første buzz svarer, og musikken stopper af sig selv.', go: () => navigate('/setup?mode=free&preset=buzz'), color: '#ff3b3b' },
     { icon: '🎧', title: 'Musik-quiz-spil', desc: 'Et helt spil kun med musikquiz – alle sange, dansk, MGP og årtier.', go: () => navigate('/setup?mode=full&preset=musik'), color: '#b06bff' },
     { icon: '🧩', title: 'Jeopardy', desc: 'Én samlet tavle med musik, Året der Gak og film. Du vælger kolonnerne.', go: () => navigate('/setup?mode=free&round=jeopardy'), color: '#3e7bfa' },
     { icon: '🎲', title: 'Brætspil-mode', desc: 'Hver point giver skridt på brættet – chance- og uheldskort undervejs.', go: () => navigate('/setup?mode=free&board=1'), color: '#2fbf71' },
