@@ -79,6 +79,7 @@ export default function Quizmaster() {
         </button>
       </header>
 
+      <GuideBar view={view} send={send} />
       <div className="qm-grid">
         <aside className="qm-left">
           <RoundList view={view} send={send} />
@@ -101,8 +102,14 @@ export default function Quizmaster() {
           {view.state.board?.enabled && <BoardPanel view={view} />}
           <ScorePanel view={view} send={send} />
           <TimerPanel view={view} send={send} offset={clockOffset} />
-          <ChallengePanel view={view} send={send} />
-          <LogPanel view={view} send={send} />
+          <details className="qm-fold">
+            <summary>⚡ Udfordringer</summary>
+            <ChallengePanel view={view} send={send} />
+          </details>
+          <details className="qm-fold">
+            <summary>📜 Historik og fortryd</summary>
+            <LogPanel view={view} send={send} />
+          </details>
         </aside>
       </div>
     </div>
@@ -760,5 +767,36 @@ function LogPanel({ view, send }: { view: ClientView; send: Send }) {
         {!log.length && <li className="muted">Ingen point endnu</li>}
       </ul>
     </div>
+  );
+}
+
+/** Vejledning: hvad skal quizmaster gøre nu, med ét stort knaptryk til næste skridt */
+function GuideBar({ view, send }: { view: ClientView; send: Send }) {
+  const st = view.state;
+  const round = st.rounds[st.roundIndex];
+  const q = st.current;
+  const onQuestion = st.phase === 'question';
+  let title = 'Velkommen';
+  let text = 'Tilføj runder i listen nedenfor, og tryk derefter på knappen for at starte.';
+  let step = 'Klar';
+  if (st.phase === 'intro') { step = 'Start'; title = 'Introduktion'; text = 'Læs velkomsten op for holdene, og tryk på knappen for at starte runde 1.'; }
+  else if (st.phase === 'roundIntro') { step = 'Runde ' + (st.roundIndex + 1); title = round?.categoryId ? 'Rundens introduktion' : 'Runden'; text = 'Læs introen op. Den kan du også vise på TV\'et. Tryk på knappen, når du er klar til første spørgsmål.'; }
+  else if (onQuestion && round && isJeopardyCat(round.categoryId) && !st.jeopardy?.active) { step = 'Tavlen'; title = 'Vælg felt'; text = 'Holdet med tur vælger et felt på tavlen. Vælg feltet i tavlen nedenfor.'; }
+  else if (onQuestion && !q.revealed && !st.current.shown) { step = 'Spørgsmål'; title = 'Læs spørgsmålet op'; text = 'Læs spørgsmålet højt, og tryk derefter "Vis spørgsmål på TV".'; }
+  else if (onQuestion && st.current.shown && !st.current.revealed) { step = 'Svar'; title = 'Venter på svar'; text = 'Hold med buzzer trykker først. Giv point til det hold, der svarer rigtigt, eller afslør svaret.'; }
+  else if (onQuestion && st.current.revealed) { step = 'Facit'; title = 'Svaret er vist'; text = 'Giv point til det rigtige hold, eller gå videre til næste spørgsmål.'; }
+  else if (st.phase === 'roundSummary') { step = 'Pause'; title = 'Runden er slut'; text = 'Se pointene på TV\'et, og tryk for at gå videre.'; }
+  else if (st.phase === 'final') { step = 'Finale'; title = 'Finalen'; text = 'Tryk for at kåre vinderen.'; }
+  else if (st.phase === 'suddenDeath') { step = 'Sudden death'; title = 'Første rigtige svar vinder'; text = 'Giv point til det hold, der svarer først og rigtigt.'; }
+  else if (st.phase === 'winner') { step = 'Slut'; title = 'Spillet er slut'; text = 'Tak fordi I spillede! Tryk for at starte et nyt spil.'; }
+  return (
+    <section className="guide-bar">
+      <div className="guide-text">
+        <span className="guide-step">{step}</span>
+        <b>{title}</b>
+        <p>{text}</p>
+      </div>
+      <FlowButton view={view} send={send} />
+    </section>
   );
 }
