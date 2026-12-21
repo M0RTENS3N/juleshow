@@ -573,3 +573,13 @@ describe('buzz-point', () => {
     expect(g.state.teams.blue.score).toBeGreaterThan(0);
   });
 });
+
+describe('vinderen bliver', () => {
+  it('holdet der svarede rigtigt er alene om næste spørgsmål', () => {
+    g.dispatch('game:new', { mode: 'free', winnerStays: true, plan: [{ categoryId: 'film', count: 5 }] });
+    g.dispatch('flow:next');
+    g.dispatch('q:correct', { team: 'red' });
+    g.dispatch('flow:next');
+    expect(g.state.buzzer.lockedOut).toEqual(['blue']);
+  });
+});

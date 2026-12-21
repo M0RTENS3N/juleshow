@@ -32,6 +32,8 @@ export function initialState(settings?: Settings): GameState {
     current: emptyCurrent(),
     buzzer: { mode: 'team', winner: null, player: null, lockedOut: [], at: null, steal: false },
     players: [],
+    winnerStays: false,
+    stayTeam: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
@@ -65,6 +67,8 @@ export interface NewGameOptions {
   plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[] }[];
   /** Spil som brætspil: point omsættes til skridt */
   board?: boolean;
+  /** Vinderen bliver: holdet der svarer rigtigt, er alene om næste spørgsmål */
+  winnerStays?: boolean;
   difficulty?: Settings['difficulty'];
 }
 
@@ -318,7 +322,9 @@ export class GameEngine {
   private resetBuzzer() {
     const b = this.state.buzzer;
     // I sudden death må kun de hold, der står lige i toppen, buzze
-    const lockedOut = this.state.phase === 'suddenDeath' ? this.teamIds.filter((t) => !this.leaders().includes(t)) : [];
+    let lockedOut = this.state.phase === 'suddenDeath' ? this.teamIds.filter((t) => !this.leaders().includes(t)) : [];
+    // Vinderen bliver: kun holdet, der svarede rigtigt sidst, må svare på næste spørgsmål
+    if (this.state.winnerStays && this.state.stayTeam) lockedOut = this.teamIds.filter((t) => t !== this.state.stayTeam);
     this.state.buzzer = { mode: b.mode, winner: null, player: null, lockedOut, at: null, steal: false };
   }
 
@@ -402,6 +408,7 @@ export class GameEngine {
   private endRound() {
     this.state.phase = 'roundSummary';
     if (this.state.jeopardy) this.state.jeopardy.active = null;
+    this.state.stayTeam = null;
     this.resetBuzzer();
     this.stopTimer();
     this.fx('roundend');
@@ -461,6 +468,8 @@ export class GameEngine {
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
         : [];
     this.state.board.enabled = !!opts.board;
+    this.state.winnerStays = !!opts.winnerStays;
+    this.state.stayTeam = null;
     this.state.board.size = s.boardSize ?? 40;
     this.state.board.pos = Object.fromEntries(this.state.teamIds.map((t) => [t, 0]));
     this.state.board.card = null;
@@ -661,6 +670,7 @@ export class GameEngine {
         st.current.revealed = true;
         st.current.shown = true;
         this.pauseTimer();
+        st.stayTeam = st.winnerStays ? team : null;
         this.fx('correct', team);
         if (st.phase === 'suddenDeath') this.declareWinner(team);
         break;

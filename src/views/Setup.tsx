@@ -32,6 +32,7 @@ export default function Setup() {
   const preset = new URLSearchParams(location.search).get('round') as CategoryId | null;
   const musicPreset = new URLSearchParams(location.search).get('preset') === 'musik';
   const buzzPreset = new URLSearchParams(location.search).get('preset') === 'buzz';
+  const [stay, setStay] = useState(false);
   // Buzz-quiz: musik og multiple choice, hvor første buzz svarer, og musikken stopper af sig selv
   const BUZZ_CATS = ['musik', 'nostalgi', 'julekalender'];
   const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'jeopardy'];
@@ -114,6 +115,7 @@ export default function Setup() {
     const ok = await send('game:new', {
       mode,
       board,
+      winnerStays: stay,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       plan: chosen.map(({ categoryId, count, songCats, jeoColumns }) => ({ categoryId, count, songCats, jeoColumns })),
@@ -128,6 +130,7 @@ export default function Setup() {
       <header className="page-head">
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
         <h1>{buzzPreset ? '🔴 Buzz-quiz' : musicPreset ? '🎧 Musik-quiz-spil' : mode === 'full' ? '🎄 Fuldt spil' : '🎯 Fri spiltilstand'}</h1>
+        <label className="check"><input type="checkbox" checked={stay} onChange={(e) => setStay(e.target.checked)} /> 🏆 Vinderen bliver (holdet der svarer rigtigt, er alene om næste spørgsmål)</label>
         <label className="check"><input type="checkbox" checked={board} onChange={(e) => setBoard(e.target.checked)} /> 🎲 Spil som brætspil (hver point = skridt på brættet)</label>
       </header>
 

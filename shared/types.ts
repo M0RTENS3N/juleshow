@@ -264,6 +264,10 @@ export interface GameState {
   buzzer: BuzzerState;
   players: PhonePlayer[];
   poll: PollState;
+  /** Vinderen bliver: spillet har denne regel slået til */
+  winnerStays: boolean;
+  /** Holdet der svarede rigtigt sidst – alene om næste spørgsmål når winnerStays er slået til */
+  stayTeam: TeamId | null;
   timer: TimerState;
   music: MusicState;
   clip: ClipState;
