@@ -280,6 +280,19 @@ function NextPreview({ q }: { q: PublicQuestion }) {
 }
 
 function QuestionControl({ view, send, q, music }: { view: ClientView; send: Send; q: PublicQuestion; music: MusicApi }) {
+  // Buzz-musik: musikken starter, når spørgsmålet vises, og stopper, så snart nogen buzzer
+  const autoPlayed = useRef<string | null>(null);
+  useEffect(() => {
+    const st = view.state;
+    if (!view.settings.autoPlayMusic || !q.song || q.type !== 'music') return;
+    if (st.phase !== 'question' || !st.current.shown || st.buzzer.winner) return;
+    if (autoPlayed.current === q.id) return;
+    autoPlayed.current = q.id;
+    music.play(q.song, 0);
+  }, [view.state.current.shown, view.state.buzzer.winner, q.id]);
+  useEffect(() => {
+    if (view.state.buzzer.winner) music.stop();
+  }, [view.state.buzzer.winner]);
   const st = view.state;
   const s = view.settings;
   const cat = catOf(view, q.category);
