@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Store } from './db';
 import { GameEngine } from './game';
+import { buzzSpeedPoints } from '../shared/types';
 import { SEED_QUESTIONS, SEED_SONGS } from './seed/index';
 import { FULL_GAME_ORDER } from '../shared/categories';
 import { SONG_CATEGORIES } from '../shared/music';
@@ -714,8 +715,7 @@ describe('først til buzz: point efter hastighed', () => {
     g.dispatch('music:state', { playing: true, seconds: 0 });
     t += 1000;
     g.dispatch('buzz', { team: 'red' });
-    const secs = g.categorySeconds('musik');
-    const expected = Math.round(100 * (1 - 1 / secs));
+    const expected = buzzSpeedPoints(1000);
     g.dispatch('q:correct', { team: 'red' });
     expect(g.state.teams.red.score).toBe(expected);
   });

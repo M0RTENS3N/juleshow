@@ -4,7 +4,7 @@ import { TEAM_HEX } from '../../shared/board';
 import { PollBars } from '../components/JoinQr';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
-import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam } from '../../shared/types';
+import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam, buzzSpeedPoints } from '../../shared/types';
 import { MODE_INFO, isJeopardyCat } from '../../shared/categories';
 import { api, useCountdown, useGame, type Send } from '../lib/socket';
 import { useSfx } from '../lib/sfx';
@@ -344,8 +344,7 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
     if (jeoCell) return jeoCell.points;
     // Først til buzz: point efter hvor hurtigt der buzzes (samme regel som serveren)
     if (st.buzzQuiz && q.type === 'music' && q.category === 'musik' && !st.rounds[st.roundIndex]?.songChoice) {
-      const limit = Math.max(1, s.categories.musik?.seconds ?? 30) * 1000;
-      return Math.max(0, Math.round(100 * (1 - Math.min(1, (st.buzzer.speedMs ?? 0) / limit))));
+      return buzzSpeedPoints(st.buzzer.speedMs ?? 0);
     }
     if (q.type === 'music' && q.category === 'musik') return s.musicPoints[c.attempt - 1] ?? 1;
     if (q.type === 'clues') return s.cluePoints[c.clueIndex] ?? 1;
@@ -884,8 +883,7 @@ function LivePoints({ view }: { view: ClientView }) {
   const serverNow = view.serverTime + (now - received);
   const m = view.state.music;
   const elapsed = (m.startedAt != null ? serverNow - m.startedAt : 0) + (m.resumeMs ?? 0);
-  const limit = Math.max(1, view.settings.categories.musik?.seconds ?? 30) * 1000;
-  const pts = Math.max(0, Math.round(100 * (1 - Math.min(1, elapsed / limit))));
+  const pts = buzzSpeedPoints(elapsed);
   return (
     <p className="live-points">
       Hvis der buzzes nu: <b>+{pts}</b> <small>{Math.round(elapsed / 1000)} s inde i sangen</small>

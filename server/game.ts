@@ -8,7 +8,7 @@ import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
 import type { CardKind } from '../shared/types';
-import { jeoTurnTeam } from '../shared/types';
+import { buzzSpeedPoints, jeoTurnTeam } from '../shared/types';
 import { loadSettings, saveSettings } from './settings';
 
 const DIFF_ORDER: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
@@ -370,8 +370,7 @@ export class GameEngine {
   private speedPoints(q: Question | null): number | null {
     if (!this.state.buzzQuiz || !q || q.type !== 'music' || q.category !== 'musik' || this.currentRound?.songChoice) return null;
     if (this.state.buzzer.speedMs == null) return null;
-    const limit = Math.max(1, this.categorySeconds('musik')) * 1000;
-    return Math.max(0, Math.round(100 * (1 - Math.min(1, this.state.buzzer.speedMs / limit))));
+    return buzzSpeedPoints(this.state.buzzer.speedMs);
   }
 
   /** Alle mod alle: point går til den deltager, der buzzede */

@@ -396,3 +396,17 @@ export const scaledCount = (base: number, teams: number) => Math.max(1, Math.rou
 /** Det hold, der har turen til at vælge felt på jeopardy-tavlen */
 export const jeoTurnTeam = (st: { teamIds: TeamId[]; jeopardy: JeopardyState | null }): TeamId =>
   st.teamIds[(st.jeopardy?.turn ?? 0) % st.teamIds.length];
+
+/** Først til buzz: det vindue, point regnes ud fra (ms) */
+export const BUZZ_SONG_MS = 60_000;
+
+/**
+ * Først til buzz: 100 point ved sangens start. De første 40 point forsvinder hurtigt
+ * (de første 10 % af vinduet), og de resterende 60 point falder langsomt ud til 0.
+ */
+export function buzzSpeedPoints(elapsedMs: number, lengthMs = BUZZ_SONG_MS): number {
+  const f = Math.min(1, Math.max(0, elapsedMs / lengthMs));
+  const Q = 0.1;
+  const pts = f <= Q ? 100 - 40 * (f / Q) : 60 * (1 - (f - Q) / (1 - Q));
+  return Math.max(0, Math.round(pts));
+}
