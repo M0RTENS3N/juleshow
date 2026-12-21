@@ -35,6 +35,7 @@ export function initialState(settings?: Settings): GameState {
     winnerStays: false,
     stayTeam: null,
     buzzQuiz: false,
+    startCountdownUntil: null,
     pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
@@ -80,10 +81,13 @@ type Payload = Record<string, any>;
 
 /** Højeste point for et hurtigt rigtigt svar i Buzz-runden (falder mod 1 point) */
 const BUZZ_MAX_POINTS = 10;
+/** Buzzer Ultimate Quiz: nedtællingen før spillet starter, når alle er klar */
+const START_SECONDS = 10;
 
 export class GameEngine {
   state: GameState;
   private timerHandle: ReturnType<typeof setTimeout> | null = null;
+  private startTimerHandle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private store: Store,
@@ -500,6 +504,32 @@ export class GameEngine {
 
   // ---------- Handlinger ----------
 
+  /** Buzzer Ultimate Quiz: når alle deltagere er klar, starter spillet selv efter 10 sekunder */
+  private updateStartCountdown() {
+    const st = this.state;
+    const waiting = st.buzzQuiz && (['menu', 'lobby', 'intro'].includes(st.phase) || (st.phase === 'roundIntro' && st.roundIndex === 0));
+    const allReady = st.players.length > 0 && st.players.every((p) => p.ready);
+    if (!waiting || !allReady) return this.cancelStart();
+    if (st.startCountdownUntil) return;
+    st.startCountdownUntil = this.now() + START_SECONDS * 1000;
+    this.startTimerHandle = setTimeout(() => this.autoStart(), START_SECONDS * 1000);
+    this.startTimerHandle.unref?.();
+  }
+
+  private cancelStart() {
+    if (this.startTimerHandle) clearTimeout(this.startTimerHandle);
+    this.startTimerHandle = null;
+    this.state.startCountdownUntil = null;
+  }
+
+  private autoStart() {
+    this.startTimerHandle = null;
+    this.state.startCountdownUntil = null;
+    if (this.state.phase === 'intro') this.dispatch('flow:next');
+    if (this.state.phase === 'roundIntro' && this.state.roundIndex === 0) this.dispatch('flow:next');
+    this.commit();
+  }
+
   /** Holdet med færrest telefon-deltagere – bruges, når en ny deltager ikke har valgt hold */
   private smallestTeam(): TeamId {
     const count = (t: TeamId) => this.state.players.filter((x) => x.team === t).length;
@@ -511,10 +541,12 @@ export class GameEngine {
     const q = this.currentQuestion;
     switch (type) {
       case 'game:new':
+        this.cancelStart();
         this.newGame(p as NewGameOptions);
         break;
       case 'game:reset':
         this.clearTimerHandle();
+        this.cancelStart();
         this.state = { ...initialState(this.settings), fx: st.fx };
         break;
       case 'game:pause':
@@ -778,6 +810,7 @@ export class GameEngine {
         pl.name = name;
         pl.avatar = avatar;
         pl.ready = false;
+        this.updateStartCountdown();
         break;
       }
       case 'phone:ready': {
@@ -785,6 +818,7 @@ export class GameEngine {
         const pl = st.players.find((x) => x.id === p.id);
         if (!pl || (p.ready && !pl.avatar)) return false;
         pl.ready = !!p.ready;
+        this.updateStartCountdown();
         break;
       }
       case 'phone:join': {
@@ -800,6 +834,7 @@ export class GameEngine {
         } else {
           st.players.push({ id, name, team: team ?? this.smallestTeam(), avatar: null, ready: false });
         }
+        this.updateStartCountdown();
         break;
       }
       case 'phone:team': {
@@ -865,6 +900,7 @@ export class GameEngine {
         break;
       case 'players:remove':
         st.players = st.players.filter((x) => x.id !== p.id);
+        this.updateStartCountdown();
         break;
 
       case 'buzz': {

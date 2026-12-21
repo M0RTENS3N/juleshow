@@ -280,6 +280,8 @@ export interface GameState {
   stayTeam: TeamId | null;
   /** Buzzer Ultimate Quiz: reglerne og karakter-skærmen gælder kun for denne quiz */
   buzzQuiz: boolean;
+  /** Buzzer Ultimate Quiz: nedtælling før spillet starter af sig selv, når alle deltagere er klar (server-tid i ms) */
+  startCountdownUntil: number | null;
   /** Pointvælger: de værdier, der endnu ikke er valgt i runden, og værdien for det aktuelle spørgsmål */
   pointPick: { round: number; available: number[]; picked: number | null } | null;
   timer: TimerState;

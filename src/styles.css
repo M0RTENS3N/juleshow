@@ -989,3 +989,17 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .tv-player small { font-size: 1vw; color: #fff; text-shadow: 0 .2vw 0 #000; }
 .buzz-pop { position: fixed; right: 7vw; top: 26vh; width: 30vh; height: 30vh; border-radius: 50%; background: #fff; border: .8vh solid var(--tc); box-shadow: 0 0 60px var(--tc); animation: buzzPop .55s cubic-bezier(.2, 1.6, .4, 1) both; z-index: 35; object-fit: contain; }
 @keyframes buzzPop { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+
+/* Buzzer Ultimate Quiz: animeret nedtælling før sang og spilstart */
+.big-countdown { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #3a2a9acc 0%, #060316ee 70%); animation: bcIn .35s ease both; }
+.bc-rings { position: absolute; left: 50%; top: 50%; width: 90vh; height: 90vh; transform: translate(-50%, -50%); }
+.bc-rings i { position: absolute; inset: 0; border-radius: 50%; border: .6vh solid #ffd84d; opacity: 0; animation: bcRing 1s ease-out infinite; }
+.bc-rings i:nth-child(2) { animation-delay: .33s; border-color: #ff3df0; }
+.bc-rings i:nth-child(3) { animation-delay: .66s; border-color: #3e7bfa; }
+.bc-label { font: 4vh var(--display); text-transform: uppercase; letter-spacing: .3vw; color: #fff; text-shadow: 0 0 24px #ff3df0, 0 .4vh 0 #000; }
+.bc-num { font: 34vh var(--display); line-height: .9; background: linear-gradient(180deg, #fff6c2, #ffd84d 45%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 40px #ffd84d) drop-shadow(0 1vh 0 #000); animation: bcPop .9s cubic-bezier(.2, 1.7, .4, 1) both; }
+.bc-bar { position: absolute; left: 10vw; right: 10vw; bottom: 8vh; height: 1.6vh; border-radius: 999px; background: #ffffff22; overflow: hidden; }
+.bc-bar b { display: block; height: 100%; background: linear-gradient(90deg, #ff3df0, #ffd84d); transform-origin: left center; transition: transform .1s linear; }
+@keyframes bcIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bcPop { 0% { transform: scale(1.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes bcRing { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.1); opacity: 0; } }

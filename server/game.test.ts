@@ -650,3 +650,20 @@ describe('buzzer-musik', () => {
     expect(g.state.music.countdownUntil).toBeNull();
   });
 });
+
+describe('automatisk start i Buzzer Ultimate Quiz', () => {
+  it('starter nedtælling, når alle er klar, og annulleres, når én fortryder', () => {
+    const png = 'data:image/png;base64,AAAA';
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'film', count: 3 }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo' });
+    g.dispatch('phone:character', { id: 'a', avatar: png });
+    g.dispatch('phone:ready', { id: 'a', ready: true });
+    expect(g.state.startCountdownUntil).toBeNull();
+    g.dispatch('phone:character', { id: 'b', avatar: png });
+    g.dispatch('phone:ready', { id: 'b', ready: true });
+    expect(g.state.startCountdownUntil).not.toBeNull();
+    g.dispatch('phone:ready', { id: 'b', ready: false });
+    expect(g.state.startCountdownUntil).toBeNull();
+  });
+});

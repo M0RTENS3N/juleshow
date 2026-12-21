@@ -96,9 +96,10 @@ export default function TV() {
       {!fs && <button className="fs-btn" onClick={toggleFs}>⛶ Fuld skærm (F)</button>}
       {!activated && <div className="sound-hint">🔊 Klik én gang på TV-skærmen for at tillade lyd og klip</div>}
       {s.theme === 'buzz' && <PlayerStrip view={view} />}
-      {s.theme === 'buzz' && st.music.countdownUntil && <MusicCountdown until={st.music.countdownUntil} offset={clockOffset} />}
+      {s.theme === 'buzz' && st.music.countdownUntil && <BigCountdown until={st.music.countdownUntil} total={3000} label="Sangen starter" offset={clockOffset} />}
+      {s.theme === 'buzz' && st.startCountdownUntil && <BigCountdown until={st.startCountdownUntil} total={10000} label="Spillet starter" offset={clockOffset} />}
       {/* Join-QR skal vises i lobby og før første spørgsmål – ikke kun, når et spørgsmålskort er på skærmen */}
-      {s.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(st.phase) && <BuzzJoin view={view} />}
+      {s.theme === 'buzz' && (['menu', 'lobby', 'intro'].includes(st.phase) || (st.phase === 'roundIntro' && st.roundIndex === 0)) && <BuzzJoin view={view} />}
       {s.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(st.phase) && (
         <div className="tv-join">
           <JoinQr size="sm" />
@@ -573,14 +574,22 @@ function BuzzJoin({ view }: { view: ClientView }) {
   );
 }
 
-/** Buzzer Ultimate Quiz: stor nedtælling (3-2-1) før sangen starter */
-function MusicCountdown({ until, offset }: { until: number; offset: number }) {
+/** Buzzer Ultimate Quiz: stor, animeret nedtælling (sang og spilstart) */
+function BigCountdown({ until, total, label, offset }: { until: number; total: number; label: string; offset: number }) {
   const now = useNow(100);
-  const left = Math.ceil((until - (now + offset)) / 1000);
+  const ms = until - (now + offset);
+  const left = Math.ceil(ms / 1000);
   if (left <= 0) return null;
-  return <div className="music-countdown" key={until}><span>{left}</span></div>;
+  const frac = Math.max(0, Math.min(1, ms / total));
+  return (
+    <div className="big-countdown" key={until}>
+      <div className="bc-rings"><i /><i /><i /></div>
+      <div className="bc-label">{label}</div>
+      <span key={left} className="bc-num">{left}</span>
+      <div className="bc-bar"><b style={{ transform: `scaleX(${frac})` }} /></div>
+    </div>
+  );
 }
-
 /** Buzzer Ultimate Quiz: alle deltagernes karakterer øverst på skærmen */
 function PlayerStrip({ view }: { view: ClientView }) {
   if (!view.state.players.length) return null;
