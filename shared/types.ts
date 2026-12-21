@@ -111,6 +111,10 @@ export interface RoundPlan {
   songCats?: string[];
   /** Jeopardy: de valgte kolonner (nøgler fra shared/jeopardy.ts) */
   jeoColumns?: string[];
+  /** Buzzer Ultimate Quiz: holdet med tur vælger værdien af hvert spørgsmål */
+  pointPick?: boolean;
+  /** Buzzer Ultimate Quiz: Final Countdown – 8 sekunder pr. spørgsmål og dobbelt point */
+  countdown?: boolean;
 }
 
 export interface ScoreEvent {
@@ -234,6 +238,10 @@ export interface PhonePlayer {
   id: string;
   name: string;
   team: TeamId | null;
+  /** Karakteren deltageren har tegnet på telefonen (PNG som data-URL) */
+  avatar: string | null;
+  /** Deltageren har trykket Klar */
+  ready: boolean;
 }
 
 /** Afstemning på det aktuelle multiple choice-spørgsmål. Stemmer gælder kun for qid. */
@@ -268,6 +276,10 @@ export interface GameState {
   winnerStays: boolean;
   /** Holdet der svarede rigtigt sidst – alene om næste spørgsmål når winnerStays er slået til */
   stayTeam: TeamId | null;
+  /** Buzzer Ultimate Quiz: reglerne og karakter-skærmen gælder kun for denne quiz */
+  buzzQuiz: boolean;
+  /** Pointvælger: de værdier, der endnu ikke er valgt i runden, og værdien for det aktuelle spørgsmål */
+  pointPick: { round: number; available: number[]; picked: number | null } | null;
   timer: TimerState;
   music: MusicState;
   clip: ClipState;

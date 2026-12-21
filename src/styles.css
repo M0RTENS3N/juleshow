@@ -942,3 +942,17 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Opsætning */
 .setup-page .panel { margin: 0; }
 .setup-page .btn.gold.big { width: auto; }
+
+/* ===== Buzzer Ultimate Quiz: karakterer, Pointvælger og Final Countdown ===== */
+.phone-character { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.phone-canvas { width: 100%; max-width: 320px; align-self: center; aspect-ratio: 1; background: #fff; border-radius: 16px; border: 3px solid #ffd84d; touch-action: none; }
+.phone-colors { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.phone-swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #ffffff44; cursor: pointer; }
+.phone-swatch.on { border-color: #fff; box-shadow: 0 0 0 3px #ffd84d; }
+.phone-avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 2px solid #ffd84d; object-fit: contain; }
+.buzz-players { display: flex; flex-wrap: wrap; gap: 1.2vw; justify-content: center; margin-top: 2vh; max-width: 70vw; }
+.buzz-player { display: flex; flex-direction: column; align-items: center; gap: .4vh; font: 1.6vw var(--display); color: #fff; text-shadow: 0 .2vw 0 #000; }
+.buzz-player img { width: 9vw; height: 9vw; min-width: 64px; min-height: 64px; max-width: 110px; max-height: 110px; border-radius: 50%; background: #fff; border: .3vw solid #ffd84d; object-fit: contain; }
+.buzz-flags { display: inline-flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.tv-pickval { color: #ffd84d; }
+.pick-panel { display: flex; flex-direction: column; gap: 10px; border: 2px solid #ffd84d; }

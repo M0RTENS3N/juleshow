@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as PE } from 'react';
 import { useGame } from '../lib/socket';
 import { TEAM_HEX } from '../../shared/board';
 import { TEAM_COLOR_NAME, type TeamId } from '../../shared/types';
@@ -59,6 +59,16 @@ export default function Phone() {
   }
 
   const st = view.state;
+  // Buzzer Ultimate Quiz: deltageren tegner sin karakter og trykker Klar, før spillet starter
+  if (st.buzzQuiz && !me.ready) {
+    const done = (avatar: string, newName: string) => {
+      localStorage.setItem(NAME_KEY, newName);
+      setName(newName);
+      send('phone:character', { id, name: newName, avatar });
+      send('phone:ready', { id, ready: true });
+    };
+    return <CharacterForm name={me.name} onDone={done} />;
+  }
   const team = me.team;
   const teamColor = team ? TEAM_HEX[team] : '#888';
   const q = view.question;
@@ -85,10 +95,18 @@ export default function Phone() {
     <div className="phone-page" style={{ borderTop: `8px solid ${teamColor}` }}>
       <header className="phone-head">
         <b>{me.name}</b>
+        {me.avatar && <img className="phone-avatar" src={me.avatar} alt="" />}
         <span className="phone-team" style={{ color: teamColor }}>
           {st.teams[team!]?.name ?? (team ? TEAM_COLOR_NAME[team] : 'Ingen hold')}
         </span>
       </header>
+
+      {st.buzzQuiz && (
+        <p className="phone-status">
+          ✔ Du er klar – venter på start{' '}
+          <button className="btn sm ghost" onClick={() => send('phone:ready', { id, ready: false })}>Ret karakter</button>
+        </p>
+      )}
 
       <div className="phone-team-pick">
         {st.teamIds.map((t) => (
@@ -126,6 +144,91 @@ export default function Phone() {
           </span>
         ))}
       </p>
+    </div>
+  );
+}
+
+const CHAR_COLORS = ['#000000', '#e5484d', '#2d6cff', '#ff8a1f', '#2fbf71', '#ffd21f'];
+
+/** Karakter-skærmen i Buzzer Ultimate Quiz: navn, tegning og Klar */
+function CharacterForm({ name, onDone }: { name: string; onDone: (avatar: string, name: string) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const last = useRef<{ x: number; y: number } | null>(null);
+  const [color, setColor] = useState(CHAR_COLORS[0]);
+  const [nm, setNm] = useState(name);
+  const [drawn, setDrawn] = useState(false);
+  const [err, setErr] = useState('');
+
+  const clear = () => {
+    const c = canvas.current!;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    setDrawn(false);
+  };
+  useEffect(clear, []);
+
+  const point = (e: PE<HTMLCanvasElement>) => {
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+  };
+  const down = (e: PE<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    last.current = point(e);
+  };
+  const move = (e: PE<HTMLCanvasElement>) => {
+    if (!last.current) return;
+    const ctx = e.currentTarget.getContext('2d')!;
+    const p = point(e);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(last.current.x, last.current.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last.current = p;
+    setDrawn(true);
+  };
+  const up = () => {
+    last.current = null;
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!nm.trim()) return setErr('Skriv dit navn');
+    if (!drawn) return setErr('Tegn din karakter først');
+    onDone(canvas.current!.toDataURL('image/png'), nm.trim());
+  };
+
+  return (
+    <div className="phone-page">
+      <h1 className="phone-title">Din karakter</h1>
+      <form className="phone-character" onSubmit={submit}>
+        <label>
+          Dit navn
+          <input value={nm} onChange={(e) => setNm(e.target.value)} maxLength={20} />
+        </label>
+        <canvas
+          ref={canvas}
+          width={240}
+          height={240}
+          className="phone-canvas"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        />
+        <div className="phone-colors">
+          {CHAR_COLORS.map((c) => (
+            <button key={c} type="button" className={`phone-swatch ${color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
+          ))}
+          <button type="button" className="btn sm ghost" onClick={clear}>Ryd</button>
+        </div>
+        {err && <p className="phone-status">{err}</p>}
+        <button className="btn gold big" type="submit">Klar ✔</button>
+      </form>
     </div>
   );
 }

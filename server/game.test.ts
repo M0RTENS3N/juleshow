@@ -583,3 +583,46 @@ describe('vinderen bliver', () => {
     expect(g.state.buzzer.lockedOut).toEqual(['blue']);
   });
 });
+
+describe('Buzzer Ultimate Quiz', () => {
+  it('Pointvælger: holdet med tur vælger værdien, og den bliver til point', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'film', count: 3, pointPick: true }] });
+    g.dispatch('flow:next');
+    expect(g.dispatch('q:correct', { team: 'red' })).toBe(false);
+    expect(g.dispatch('pp:pick', { value: 2 })).toBe(true);
+    expect(g.dispatch('pp:pick', { value: 2 })).toBe(false);
+    expect(g.dispatch('q:correct', { team: 'red' })).toBe(true);
+    expect(g.state.teams.red.score).toBe(2);
+  });
+
+  it('Final Countdown: 8 sekunder og dobbelt point', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'film', count: 3, countdown: true }] });
+    g.dispatch('flow:next');
+    expect(g.state.timer.duration).toBe(8);
+    g.dispatch('q:correct', { team: 'blue', points: 3 });
+    expect(g.state.teams.blue.score).toBe(6);
+  });
+
+  it('specialrunder slås ikke til uden for Buzzer Ultimate Quiz', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 3, countdown: true }] });
+    expect(g.state.rounds[0].countdown).toBeFalsy();
+    expect(g.state.buzzQuiz).toBe(false);
+  });
+
+  it('telefonen: karakter og Klar kræver en tegning og kun i Buzzer Ultimate Quiz', () => {
+    const png = 'data:image/png;base64,AAAA';
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, plan: [{ categoryId: 'film', count: 3 }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna' });
+    expect(g.dispatch('phone:ready', { id: 'a', ready: true })).toBe(false);
+    expect(g.dispatch('phone:character', { id: 'a', avatar: 'ikke-et-billede' })).toBe(false);
+    expect(g.dispatch('phone:character', { id: 'a', name: 'Anna Bo', avatar: png })).toBe(true);
+    expect(g.dispatch('phone:ready', { id: 'a', ready: true })).toBe(true);
+    expect(g.state.players[0]).toMatchObject({ name: 'Anna Bo', ready: true, avatar: png });
+    g.dispatch('phone:character', { id: 'a', avatar: png });
+    expect(g.state.players[0].ready).toBe(false);
+
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 3 }] });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo' });
+    expect(g.dispatch('phone:character', { id: 'b', avatar: png })).toBe(false);
+  });
+});

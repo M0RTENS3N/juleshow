@@ -12,6 +12,10 @@ interface PlanItem {
   categoryId: CategoryId;
   count: number;
   on: boolean;
+  /** Buzzer Ultimate Quiz: holdet med tur vælger værdien */
+  pointPick?: boolean;
+  /** Buzzer Ultimate Quiz: Final Countdown */
+  countdown?: boolean;
   /** true hvis quizmaster selv har ændret antallet – så skaleres det ikke længere med holdene */
   custom: boolean;
   /** Musikquiz / jeopardy: valgte sangkategorier (tom = alle) */
@@ -120,7 +124,8 @@ export default function Setup() {
       winnerStays: buzzPreset && stay,
       difficulty,
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
-      plan: chosen.map(({ categoryId, count, songCats, jeoColumns }) => ({ categoryId, count, songCats, jeoColumns })),
+      buzzQuiz: buzzPreset,
+      plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown })),
     });
     setBusy(false);
     if (ok) navigate('/qm');
@@ -191,6 +196,12 @@ export default function Setup() {
                 )}
                 <button className="btn sm ghost" onClick={() => move(i, -1)}>▲</button>
                 <button className="btn sm ghost" onClick={() => move(i, 1)}>▼</button>
+                {p.on && buzzPreset && (
+                  <span className="buzz-flags">
+                    <label className="inline"><input type="checkbox" checked={!!p.pointPick} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, pointPick: e.target.checked } : x)))} /> Pointvælger</label>
+                    <label className="inline"><input type="checkbox" checked={!!p.countdown} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, countdown: e.target.checked } : x)))} /> Final Countdown</label>
+                  </span>
+                )}
                 {p.on && c.id === 'musik' && (
                   <SongCatPicker value={p.songCats} onChange={(v) => setPlan(plan.map((x, j) => (j === i ? { ...x, songCats: v } : x)))} />
                 )}

@@ -34,6 +34,8 @@ export function initialState(settings?: Settings): GameState {
     players: [],
     winnerStays: false,
     stayTeam: null,
+    buzzQuiz: false,
+    pointPick: null,
     poll: { qid: null, open: false, answers: {}, times: {}, openedAt: null, scored: false },
     timer: { duration: 30, endsAt: null, remaining: 30, running: false },
     music: { playing: false, attempt: 1, seconds: 0, startedAt: null },
@@ -64,7 +66,9 @@ export interface NewGameOptions {
   mode: 'full' | 'free';
   /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
   teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
-  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[] }[];
+  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean }[];
+  /** Buzzer Ultimate Quiz: slår karakter-skærmen, Pointvælger og Final Countdown til */
+  buzzQuiz?: boolean;
   /** Spil som brætspil: point omsættes til skridt */
   board?: boolean;
   /** Vinderen bliver: holdet der svarer rigtigt, er alene om næste spørgsmål */
@@ -189,6 +193,7 @@ export class GameEngine {
   pointsFor(q: Question | null): number {
     const s = this.settings;
     const jeo = this.state.jeopardy;
+    if (this.currentRound?.pointPick && this.state.pointPick?.picked) return this.state.pointPick.picked;
     if (jeo?.active && this.isJeopardyRound) return jeo.columns[jeo.active.col]?.cells[jeo.active.row]?.points ?? 1;
     if (!q) return 1;
     const cat = categoryById(q.category);
@@ -210,9 +215,15 @@ export class GameEngine {
     st.music = { playing: false, attempt: 1, seconds: 0, startedAt: null };
     st.clip = { playing: false, seq: st.clip?.seq ?? 0 };
     this.resetBuzzer();
+    // Pointvælger: værdierne 1…N er fælles for runden, men valget nulstilles for hvert spørgsmål
+    if (this.currentRound?.pointPick) {
+      const same = st.pointPick?.round === st.roundIndex;
+      const n = this.currentRound.questionIds.length;
+      st.pointPick = { round: st.roundIndex, available: same && st.pointPick ? st.pointPick.available : Array.from({ length: n }, (_, i) => i + 1), picked: null };
+    } else st.pointPick = null;
     const q = this.resolveQuestion(id);
     if (q?.category === 'reaktion' && st.phase === 'question' && s.soloEnabled !== false && Math.random() < (s.soloChance ?? 0.35)) st.current.solo = this.randomSolo();
-    const secs = q?.seconds ?? this.categorySeconds(q?.category);
+    const secs = this.currentRound?.countdown ? 8 : (q?.seconds ?? this.categorySeconds(q?.category));
     this.stopTimer(secs);
     if (id) {
       if (!st.usedQuestionIds.includes(id)) st.usedQuestionIds.push(id);
@@ -462,7 +473,7 @@ export class GameEngine {
     });
     st.fx = { seq: this.state.fx.seq + 1, type: 'start', team: null };
     this.state = st;
-    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[] }[] = opts.plan?.length
+    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean }[] = opts.plan?.length
       ? opts.plan
       : opts.mode === 'full'
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
@@ -470,11 +481,18 @@ export class GameEngine {
     this.state.board.enabled = !!opts.board;
     this.state.winnerStays = !!opts.winnerStays;
     this.state.stayTeam = null;
+    this.state.buzzQuiz = !!opts.buzzQuiz;
+    this.state.pointPick = null;
     this.state.board.size = s.boardSize ?? 40;
     this.state.board.pos = Object.fromEntries(this.state.teamIds.map((t) => [t, 0]));
     this.state.board.card = null;
     this.state.board.finished = null;
-    for (const p of plan) this.state.rounds.push(this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats, p.jeoColumns));
+    for (const p of plan) {
+      const round = this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats, p.jeoColumns);
+      // Specialrunder gælder kun i Buzzer Ultimate Quiz
+      if (this.state.buzzQuiz) Object.assign(round, { pointPick: !!p.pointPick, countdown: !!p.countdown });
+      this.state.rounds.push(round);
+    }
     if (opts.mode === 'full') this.state.phase = 'intro';
     else if (this.state.rounds.length) this.gotoRound(0);
     else this.state.phase = 'lobby';
@@ -661,7 +679,9 @@ export class GameEngine {
         if (!st.teams[team]) return false;
         // Jeopardy: kun holdet med tur kan få point
         if (st.jeopardy?.active && this.isJeopardyRound && team !== jeoTurnTeam(st)) return false;
-        const pts = p.points ?? this.pointsFor(q);
+        // Pointvælger: der skal vælges en værdi først. Final Countdown giver dobbelt point.
+        if (this.currentRound?.pointPick && st.pointPick?.picked == null) return false;
+        const pts = (p.points ?? this.pointsFor(q)) * (this.currentRound?.countdown ? 2 : 1);
         this.addScore(team, pts, `${q?.question?.slice(0, 50) ?? 'Korrekt svar'}`);
         if (st.board.enabled) st.board.roll = { seq: (st.board.roll?.seq ?? 0) + 1, team, steps: pts * this.settings.boardStepsPerPoint };
         this.boardMove(team, pts * this.settings.boardStepsPerPoint);
@@ -734,6 +754,36 @@ export class GameEngine {
         }
         break;
 
+      case 'pp:pick': {
+        // Holdet med tur vælger en værdi, før spørgsmålet afsløres
+        const pp = st.pointPick;
+        const value = Number(p.value);
+        if (!st.buzzQuiz || !this.currentRound?.pointPick || st.phase !== 'question' || !pp || pp.picked !== null) return false;
+        if (!pp.available.includes(value)) return false;
+        pp.picked = value;
+        pp.available = pp.available.filter((v) => v !== value);
+        break;
+      }
+      case 'phone:character': {
+        // Deltageren tegner sin karakter og vælger navn – ændringer fjerner Klar igen
+        if (!st.buzzQuiz) return false;
+        const pl = st.players.find((x) => x.id === p.id);
+        const avatar = typeof p.avatar === 'string' ? p.avatar : '';
+        if (!pl || !avatar.startsWith('data:image/png;base64,') || avatar.length > 60000) return false;
+        const name = String(p.name ?? pl.name).trim().slice(0, 20);
+        if (!name) return false;
+        pl.name = name;
+        pl.avatar = avatar;
+        pl.ready = false;
+        break;
+      }
+      case 'phone:ready': {
+        if (!st.buzzQuiz) return false;
+        const pl = st.players.find((x) => x.id === p.id);
+        if (!pl || (p.ready && !pl.avatar)) return false;
+        pl.ready = !!p.ready;
+        break;
+      }
       case 'phone:join': {
         const id = String(p.id ?? '').slice(0, 64);
         const name = String(p.name ?? '').trim().slice(0, 20);
@@ -745,7 +795,7 @@ export class GameEngine {
           if (team) existing.team = team;
           if (!existing.team) existing.team = this.smallestTeam();
         } else {
-          st.players.push({ id, name, team: team ?? this.smallestTeam() });
+          st.players.push({ id, name, team: team ?? this.smallestTeam(), avatar: null, ready: false });
         }
         break;
       }

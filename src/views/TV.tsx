@@ -72,6 +72,9 @@ export default function TV() {
         {st.phase === 'question' && round && !isJeopardyCat(round.categoryId) && (
           <div className="tv-qcount">Spørgsmål {st.questionIndex + 1} / {round.questionIds.length}</div>
         )}
+        {st.phase === 'question' && st.pointPick?.picked != null && (
+          <div className="tv-qcount tv-pickval">Værdi: {st.pointPick.picked} point</div>
+        )}
       </header>
 
       <main className="tv-main" key={`${st.phase}-${st.roundIndex}-${st.current.questionId}`}>
@@ -324,7 +327,7 @@ export function QuestionCard({ view, q, offset }: { view: ClientView; q: PublicQ
         </div>
       )}
 
-      {view.settings.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(view.state.phase) && <BuzzJoin />}
+      {view.settings.theme === 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro'].includes(view.state.phase) && <BuzzJoin view={view} />}
       {view.settings.theme !== 'buzz' && ['menu', 'lobby', 'intro', 'roundIntro', 'roundSummary'].includes(view.state.phase) && (
         <div className="tv-join">
           <JoinQr size="sm" />
@@ -538,16 +541,27 @@ function Confetti() {
 }
 
 /** Buzz-quiz: stor "sådan joiner du"-skærm, før spillet starter */
-function BuzzJoin() {
+function BuzzJoin({ view }: { view: ClientView }) {
+  const ready = view.state.players.filter((p) => p.ready);
   return (
     <div className="buzz-join">
       <h1>Sådan joiner du</h1>
       <div className="buzz-join-steps">
-        <div><b>1</b> Scan QR-koden for Wi-Fi</div>
-        <div><b>2</b> Scan QR-koden og skriv dit navn</div>
+        <div><b>1</b> Scan QR-koden og tegn din karakter</div>
+        <div><b>2</b> Skriv dit navn og tryk Klar</div>
         <div><b>3</b> Tryk BUZZ, når musikken spiller</div>
       </div>
       <JoinQr size="md" />
+      {ready.length > 0 && (
+        <div className="buzz-players">
+          {ready.map((p) => (
+            <div key={p.id} className="buzz-player">
+              {p.avatar && <img src={p.avatar} alt="" />}
+              <b>{p.name}</b>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

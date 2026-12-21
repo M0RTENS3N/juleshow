@@ -319,8 +319,21 @@ function QuestionControl({ view, send, q, music }: { view: ClientView; send: Sen
     return q.points ?? s.categories[q.category]?.points ?? cat?.points ?? 1;
   })();
 
+  // Pointvælger: holdet med tur vælger værdien, før spørgsmålet vises
+  const pp = view.state.pointPick;
+  const ppTurn = view.state.teamIds[(view.state.questionIndex) % view.state.teamIds.length];
   return (
     <>
+      {pp && view.state.phase === 'question' && pp.picked == null && (
+        <div className="panel pick-panel">
+          <b>Pointvælger – {view.state.teams[ppTurn].name} vælger værdi</b>
+          <div className="row wrap">
+            {pp.available.map((v) => (
+              <button key={v} className="btn gold" onClick={() => send('pp:pick', { value: v })}>{v} point</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="panel qpanel">
         <div className="qhead">
           <span className="chip" style={{ background: cat?.color }}>{cat?.icon} {cat?.short}{q.subtype ? ` · ${q.subtype}` : ''}</span>
