@@ -402,11 +402,11 @@ export const BUZZ_SONG_MS = 60_000;
 
 /**
  * Først til buzz: 100 point ved sangens start. De første 40 point forsvinder hurtigt
- * (de første 10 % af vinduet), og de resterende 60 point falder langsomt ud til 0.
+ * (de første 25 % af vinduet, 15 sekunder), og de resterende 60 point falder langsomt ud til 0.
  */
 export function buzzSpeedPoints(elapsedMs: number, lengthMs = BUZZ_SONG_MS): number {
   const f = Math.min(1, Math.max(0, elapsedMs / lengthMs));
-  const Q = 0.1;
+  const Q = 0.25;
   const pts = f <= Q ? 100 - 40 * (f / Q) : 60 * (1 - (f - Q) / (1 - Q));
   return Math.max(0, Math.round(pts));
 }
