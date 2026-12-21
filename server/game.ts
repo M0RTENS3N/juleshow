@@ -566,6 +566,9 @@ export class GameEngine {
         this.endRound();
         break;
       case 'round:add': {
+        // Jeopardy er én samlet tavle – den kan ikke kombineres med andre runder
+        const jeoIn = st.rounds.some((r) => isJeopardyCat(r.categoryId)) || isJeopardyCat(p.categoryId);
+        if (jeoIn && st.rounds.length && (st.rounds.some((r) => r.categoryId !== p.categoryId) || !isJeopardyCat(p.categoryId))) return false;
         st.rounds.push(this.buildRound(p.categoryId, p.count, p.difficulty, p.songCats, p.jeoColumns));
         if (p.start) this.gotoRound(st.rounds.length - 1);
         break;

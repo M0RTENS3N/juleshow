@@ -188,6 +188,10 @@ function AddRound({ view, send }: { view: ClientView; send: Send }) {
   const [jeoColumns, setJeoColumns] = useState<string[]>(DEFAULT_JEO_COLUMNS);
   const isMusic = cat === 'musik';
   const isJeo = cat === 'jeopardy';
+  // Jeopardy er én samlet tavle – der kan ikke tilføjes andre runder, når den er med
+  if (view.state.rounds.some((r) => isJeopardyCat(r.categoryId))) {
+    return <div className="add-round"><h4>Jeopardy-tavlen er med – andre runder kan ikke tilføjes</h4></div>;
+  }
   return (
     <div className="add-round">
       <h4>Tilføj runde</h4>

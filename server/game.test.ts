@@ -626,3 +626,16 @@ describe('Buzzer Ultimate Quiz', () => {
     expect(g.dispatch('phone:character', { id: 'b', avatar: png })).toBe(false);
   });
 });
+
+describe('jeopardy kan ikke kombineres', () => {
+  it('round:add afviser andre runder, når jeopardy er med', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy' }] });
+    expect(g.dispatch('round:add', { categoryId: 'film', count: 3 })).toBe(false);
+    expect(g.state.rounds.length).toBe(1);
+  });
+  it('round:add afviser jeopardy, når andre runder er med', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 3 }] });
+    expect(g.dispatch('round:add', { categoryId: 'jeopardy' })).toBe(false);
+    expect(g.state.rounds.length).toBe(1);
+  });
+});

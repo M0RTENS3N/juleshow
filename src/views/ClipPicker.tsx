@@ -204,6 +204,17 @@ export default function ClipPicker() {
               {POINTS.map((p) => <option key={p} value={p}>{p} point</option>)}
             </select>
             <button className="btn sm gold" onClick={saveMeta}>Gem svar og point</button>
+            <button
+              className="btn sm ghost"
+              onClick={async () => {
+                if (!confirm(`Slet klippet "${current.answer}"?`)) return;
+                await api(`/api/questions/${current.id}`, 'DELETE');
+                setSelected(null);
+                load();
+              }}
+            >
+              🗑 Slet klip
+            </button>
           </div>
           <div className="row wrap">
             <input className="search" placeholder="Indsæt YouTube-link" value={link} onChange={(e) => setLink(e.target.value)} />

@@ -178,11 +178,19 @@ export default function Setup() {
         </div>
         <ol className="plan-list">
           {plan.map((p, i) => {
+            // Jeopardy er én samlet tavle – den kan ikke kombineres med andre runder
+            const jeoOn = plan.some((x) => x.on && x.categoryId === 'jeopardy');
+            const blocked = jeoOn && p.categoryId !== 'jeopardy';
             const c = view.categories.find((x) => x.id === p.categoryId)!;
             const m = MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
             return (
               <li key={i} className={p.on ? 'on' : ''}>
-                <input type="checkbox" checked={p.on} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} />
+                <input
+                  type="checkbox"
+                  checked={p.on}
+                  disabled={blocked}
+                  onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, on: e.target.checked } : e.target.checked && p.categoryId === 'jeopardy' ? { ...x, on: false } : x)))}
+                />
                 <span className="plan-icon">{c.icon}</span>
                 <b>{p.label ?? c.name}</b>
                 <small className="muted">{m.icon} {m.short} · {stats[c.id] ?? '…'} i databasen</small>
