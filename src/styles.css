@@ -768,10 +768,14 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .vote-btn.picked { animation: popIn .4s cubic-bezier(.2, 1.5, .4, 1) both; }
 
 /* Buzzer Ultimate Quiz: svarfelterne har samme farver som svarknapperne på Buzz-controlleren (blå, orange, grøn, gul) */
-.tv.theme-buzz .options .option:nth-child(1) { --oc: #2d6cff; }
-.tv.theme-buzz .options .option:nth-child(2) { --oc: #ff8a1f; }
-.tv.theme-buzz .options .option:nth-child(3) { --oc: #2fbf71; }
-.tv.theme-buzz .options .option:nth-child(4) { --oc: #ffd21f; }
+.tv.theme-buzz .options .option:nth-child(1) { --oc: #e5484d; }
+.tv.theme-buzz .options .option:nth-child(2) { --oc: #2fbf71; }
+.tv.theme-buzz .options .option:nth-child(3) { --oc: #ffd21f; }
+.tv.theme-buzz .options .option:nth-child(4) { --oc: #2d6cff; }
+.vote-btn.c0 { border-color: #e5484d; }
+.vote-btn.c1 { border-color: #2fbf71; }
+.vote-btn.c2 { border-color: #ffd21f; }
+.vote-btn.c3 { border-color: #2d6cff; }
 .options .option {
   background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 80%, #fff), var(--oc));
   border: 2px solid #fff8;

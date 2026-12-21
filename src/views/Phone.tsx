@@ -119,7 +119,7 @@ export default function Phone() {
       {voting && (
         <div className="phone-vote">
           {q!.options!.map((o, i) => (
-            <button key={o} className={`vote-btn ${myVote === i ? 'picked' : ''}`} onClick={() => vote(i)}>
+            <button key={o} className={`vote-btn c${i} ${myVote === i ? 'picked' : ''}`} onClick={() => vote(i)}>
               <span className="letter">{LETTERS[i]}</span> {o}
             </button>
           ))}

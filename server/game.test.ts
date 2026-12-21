@@ -687,3 +687,21 @@ describe('alle mod alle', () => {
     expect(anna.score).toBe(0);
   });
 });
+
+describe('sangvalg i buzzer-quizzen', () => {
+  it('fire svar, afstemningen åbner automatisk, og hurtigste rigtige svar får flest point', () => {
+    g.dispatch('game:new', { mode: 'free', buzzQuiz: true, freeForAll: true, plan: [{ categoryId: 'musik', count: 3, songChoice: true }] });
+    g.dispatch('phone:join', { id: 'a', name: 'Anna', team: 'red' });
+    g.dispatch('phone:join', { id: 'b', name: 'Bo', team: 'blue' });
+    g.dispatch('flow:next');
+    const q = g.currentQuestion!;
+    expect(q.options?.length).toBe(4);
+    expect(q.options).toContain(q.answer);
+    expect(g.state.poll.open).toBe(true);
+    const correct = q.options!.indexOf(q.answer as string);
+    g.dispatch('phone:vote', { id: 'a', option: correct });
+    g.dispatch('q:reveal');
+    expect(g.state.players.find((p) => p.id === 'a')!.score).toBeGreaterThan(0);
+    expect(g.state.poll.open).toBe(false);
+  });
+});

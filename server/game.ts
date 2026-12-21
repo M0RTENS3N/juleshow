@@ -68,7 +68,7 @@ export interface NewGameOptions {
   mode: 'full' | 'free';
   /** 2–6 hold. Kan også gives som { red: {...}, blue: {...} } */
   teams?: TeamInput[] | Partial<Record<TeamId, TeamInput>>;
-  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean }[];
+  plan?: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean }[];
   /** Buzzer Ultimate Quiz: slår karakter-skærmen, Pointvælger og Final Countdown til */
   buzzQuiz?: boolean;
   /** Alle mod alle: hver telefon-deltager har sin egen score (kræver buzzQuiz) */
@@ -184,7 +184,20 @@ export class GameEngine {
   }
 
   get currentQuestion(): Question | null {
-    return this.resolveQuestion(this.state.current.questionId);
+    const q = this.resolveQuestion(this.state.current.questionId);
+    const choices = this.currentRound?.choices?.[this.state.current.questionId ?? ''];
+    return q && choices ? { ...q, options: choices } : q;
+  }
+
+  /** Sangvalg: rigtigt svar + tre tilfældige forkerte titler til hvert spørgsmål */
+  private songChoices(ids: string[]): Record<string, string[]> {
+    const answers = this.store.listSongs().map((s) => this.resolveQuestion('song:' + s.id)?.answer ?? '').filter(Boolean);
+    const shuffle = (a: string[]) => [...a].sort(() => Math.random() - 0.5);
+    return Object.fromEntries(ids.map((id) => {
+      const correct = this.resolveQuestion(id)?.answer ?? '';
+      const others = shuffle(answers.filter((a) => a !== correct)).slice(0, 3);
+      return [id, shuffle([correct, ...others])];
+    }));
   }
 
   get isJeopardyRound() {
@@ -228,6 +241,8 @@ export class GameEngine {
       const n = this.currentRound.questionIds.length;
       st.pointPick = { round: st.roundIndex, available: same && st.pointPick ? st.pointPick.available : Array.from({ length: n }, (_, i) => i + 1), picked: null };
     } else st.pointPick = null;
+    // Sangvalg: afstemningen åbner med det samme, og de hurtigste rigtige svar får flest point
+    if (this.currentRound?.songChoice && id) st.poll = { qid: id, open: true, answers: {}, times: {}, openedAt: this.now(), scored: false };
     const q = this.resolveQuestion(id);
     if (q?.category === 'reaktion' && st.phase === 'question' && s.soloEnabled !== false && Math.random() < (s.soloChance ?? 0.35)) st.current.solo = this.randomSolo();
     const secs = this.currentRound?.countdown ? 8 : (q?.seconds ?? this.categorySeconds(q?.category));
@@ -487,7 +502,7 @@ export class GameEngine {
     });
     st.fx = { seq: this.state.fx.seq + 1, type: 'start', team: null };
     this.state = st;
-    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean }[] = opts.plan?.length
+    const plan: { categoryId: CategoryId; count?: number; songCats?: string[]; jeoColumns?: string[]; pointPick?: boolean; countdown?: boolean; songChoice?: boolean }[] = opts.plan?.length
       ? opts.plan
       : opts.mode === 'full'
         ? (s.categoryOrder.length ? s.categoryOrder : FULL_GAME_ORDER).map((categoryId) => ({ categoryId }))
@@ -508,6 +523,7 @@ export class GameEngine {
       const round = this.buildRound(p.categoryId, p.count, opts.difficulty, p.songCats, p.jeoColumns);
       // Specialrunder gælder kun i Buzzer Ultimate Quiz
       if (this.state.buzzQuiz) Object.assign(round, { pointPick: !!p.pointPick, countdown: !!p.countdown });
+      if (this.state.buzzQuiz && p.songChoice && round.categoryId === 'musik') Object.assign(round, { songChoice: true, choices: this.songChoices(round.questionIds) });
       this.state.rounds.push(round);
     }
     if (opts.mode === 'full') this.state.phase = 'intro';
@@ -690,6 +706,11 @@ export class GameEngine {
           st.current.shown = true;
           this.fx('reveal');
           if (!was) this.playClipOnReveal(q);
+          // Sangvalg: point uddeles, når svaret afsløres
+          if (this.currentRound?.songChoice && st.poll.qid === q?.id && !st.poll.scored) {
+            this.dispatch('poll:score');
+            st.poll.open = false;
+          }
         }
         break;
       }

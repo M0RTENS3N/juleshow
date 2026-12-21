@@ -16,6 +16,8 @@ interface PlanItem {
   pointPick?: boolean;
   /** Buzzer Ultimate Quiz: Final Countdown */
   countdown?: boolean;
+  /** Buzzer Ultimate Quiz: sangvalg med fire svar på telefonen */
+  songChoice?: boolean;
   /** true hvis quizmaster selv har ændret antallet – så skaleres det ikke længere med holdene */
   custom: boolean;
   /** Musikquiz / jeopardy: valgte sangkategorier (tom = alle) */
@@ -126,7 +128,7 @@ export default function Setup() {
       teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })),
       buzzQuiz: buzzPreset,
       freeForAll: buzzPreset,
-      plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown })),
+      plan: chosen.map(({ categoryId, count, songCats, jeoColumns, pointPick, countdown, songChoice }) => ({ categoryId, count, songCats, jeoColumns, pointPick: buzzPreset && pointPick, countdown: buzzPreset && countdown, songChoice: buzzPreset && songChoice })),
     });
     setBusy(false);
     if (ok) navigate('/qm');
@@ -211,6 +213,7 @@ export default function Setup() {
                   <span className="buzz-flags">
                     <label className="inline"><input type="checkbox" checked={!!p.pointPick} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, pointPick: e.target.checked } : x)))} /> Pointvælger</label>
                     <label className="inline"><input type="checkbox" checked={!!p.countdown} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, countdown: e.target.checked } : x)))} /> Final Countdown</label>
+                    {c.id === 'musik' && <label className="inline"><input type="checkbox" checked={!!p.songChoice} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, songChoice: e.target.checked } : x)))} /> Sangvalg (4 svar)</label>}
                   </span>
                 )}
                 {p.on && c.id === 'musik' && (

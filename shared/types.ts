@@ -115,6 +115,10 @@ export interface RoundPlan {
   pointPick?: boolean;
   /** Buzzer Ultimate Quiz: Final Countdown – 8 sekunder pr. spørgsmål og dobbelt point */
   countdown?: boolean;
+  /** Buzzer Ultimate Quiz: sangvalg – fire svar på telefonen, point efter hvor hurtigt man svarer */
+  songChoice?: boolean;
+  /** Sangvalg: de fire svar (rigtigt + tre forkerte) for hvert spørgsmål */
+  choices?: Record<string, string[]>;
 }
 
 export interface ScoreEvent {
