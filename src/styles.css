@@ -956,3 +956,8 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .buzz-flags { display: inline-flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .tv-pickval { color: #ffd84d; }
 .pick-panel { display: flex; flex-direction: column; gap: 10px; border: 2px solid #ffd84d; }
+
+/* Buzzer Ultimate Quiz: specialchecks står på en fast række under hver runde */
+.buzz-flags { flex-basis: 100%; order: 10; display: flex; gap: 18px; align-items: center; padding-left: 48px; flex-wrap: wrap; }
+.buzz-flags .inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.buzz-flags input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
