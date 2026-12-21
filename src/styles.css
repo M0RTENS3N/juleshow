@@ -869,3 +869,76 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .setup-page .btn.gold.big { border-radius: 16px; padding: 16px 34px; font-size: 20px; font-weight: 900; box-shadow: 0 8px 0 #a88a12, 0 0 30px #ffd84d55; transition: transform .15s; }
 .setup-page .btn.gold.big:hover { transform: translateY(-2px); }
 .setup-page .btn.gold.big:active { transform: translateY(4px); box-shadow: 0 2px 0 #a88a12; }
+
+/* =====================================================================
+   NYT DESIGN – samlet udseende for hele appen (opsætning, quizmaster, indstillinger)
+   ===================================================================== */
+:root {
+  --ui-bg: #070b1a;
+  --ui-card: #121a33;
+  --ui-card-2: #0c1229;
+  --ui-line: #ffffff1c;
+  --ui-text: #f2f4ff;
+  --ui-mute: #9aa4cc;
+  --ui-gold: #ffd84d;
+  --ui-accent: #7b5cff;
+}
+body { background: radial-gradient(ellipse at 50% -20%, #1f1550 0%, var(--ui-bg) 55%) fixed; color: var(--ui-text); }
+.page, .qm, .menu, .setup-page { color: var(--ui-text); }
+.page h1, .page h2, .page h3, .qm h1, .qm h2, .qm h3, .setup-page h1, .setup-page h2, .setup-page h3 {
+  font-family: var(--display); letter-spacing: .05em; text-transform: uppercase; }
+.page h1, .setup-page h1 { font-size: 34px; color: var(--ui-gold); text-shadow: 0 3px 0 #000; margin: 0; }
+.muted { color: var(--ui-mute) !important; }
+
+/* Kort */
+.panel, .qm-panel, .add-round {
+  background: linear-gradient(180deg, var(--ui-card), var(--ui-card-2)) !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 30px #0007 !important;
+  padding: 18px !important;
+}
+.panel h3, .qm-panel h3 { color: var(--ui-gold); font-size: 14px; letter-spacing: .14em; margin: 0 0 12px; }
+
+/* Knapper */
+.btn {
+  border-radius: 12px !important; padding: 9px 15px !important; font-weight: 800 !important;
+  background: #1c2650 !important; color: var(--ui-text) !important; border: 1px solid #ffffff26 !important;
+  box-shadow: 0 4px 0 #0a0f22 !important; transition: transform .12s, box-shadow .12s, filter .2s; cursor: pointer;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0a0f22 !important; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.gold {
+  background: linear-gradient(180deg, #ffe98a, #ffb81f) !important; color: #1a1030 !important;
+  border-color: #fff6 !important; box-shadow: 0 6px 0 #a87d0a, 0 0 26px #ffd84d55 !important;
+}
+.btn.ghost { background: transparent !important; box-shadow: none !important; }
+.btn.big { padding: 15px 30px !important; font-size: 18px !important; }
+
+/* Felter */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  background: #0a0f22 !important; color: var(--ui-text) !important; border: 1px solid #ffffff26 !important;
+  border-radius: 10px !important; padding: 9px 11px !important; font: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ui-gold) !important; box-shadow: 0 0 0 3px #ffd84d33 !important; }
+label { color: var(--ui-mute); font-size: 13px; }
+
+/* Tabeller */
+table { border-collapse: separate; border-spacing: 0 6px; width: 100%; }
+table th { color: var(--ui-mute); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-align: left; padding: 4px 10px; }
+table td { background: #ffffff08; padding: 8px 10px; }
+table td:first-child { border-radius: 10px 0 0 10px; }
+table td:last-child { border-radius: 0 10px 10px 0; }
+
+/* Quizmaster-skelet */
+.qm-top { background: linear-gradient(90deg, #1d1550, #241a66) !important; border-bottom: 1px solid var(--ui-line); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(6px); }
+.qm-brand { font-family: var(--display); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-gold); }
+.qm-grid { gap: 18px !important; }
+.qm-right > *, .qm-left > * { margin-bottom: 14px; }
+.guide-bar { border-radius: 18px !important; }
+.qm-fold { border-radius: 14px !important; }
+
+/* Opsætning */
+.setup-page .panel { margin: 0; }
+.setup-page .btn.gold.big { width: auto; }
