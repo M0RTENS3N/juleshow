@@ -971,3 +971,4 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .buzz-join .join-qr { display: flex; gap: 2vw; }
 .buzz-join .join-qr img { width: 30vh; height: 30vh; }
 .buzz-join .join-item small { font-size: 1.1vw; }
+.buzz-join-steps b { text-shadow: none; line-height: 1; }
