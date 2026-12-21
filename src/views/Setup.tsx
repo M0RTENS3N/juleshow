@@ -69,14 +69,19 @@ export default function Setup() {
     setTeams(prev.map((t) => ({ name: s.defaultTeamNames[t], players: view.state.teams[t]?.players.join(', ') ?? '' })));
     setDifficulty(s.difficulty);
     if (buzzPreset) {
-      setPlan(view.categories.filter((c) => BUZZ_CATS.includes(c.id)).map((c) => ({
-        categoryId: c.id,
-        count: scaledCount(s.categories[c.id]?.count ?? 8, prev.length),
-        on: true,
-        custom: false,
-        songCats: c.id === 'musik' ? ['alle'] : [],
-        jeoColumns: [],
-      })));
+      // Buzzer Ultimate Quiz: "Først til buzz" er musikrunden, og "Buzz-rigtigt" er en egen runde med fire valg
+      setPlan([
+        ...view.categories.filter((c) => BUZZ_CATS.includes(c.id)).map((c) => ({
+          categoryId: c.id,
+          count: scaledCount(s.categories[c.id]?.count ?? 8, prev.length),
+          on: true,
+          custom: false,
+          songCats: c.id === 'musik' ? ['alle'] : [],
+          jeoColumns: [],
+          label: c.id === 'musik' ? 'Først til buzz' : undefined,
+        })),
+        { categoryId: 'musik' as CategoryId, count: 8, on: false, custom: true, songCats: ['alle'], jeoColumns: [], label: '🎯 Buzz-rigtigt (4 valg)', songChoice: true },
+      ]);
       return;
     }
     if (musicPreset) {
