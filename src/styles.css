@@ -1213,3 +1213,6 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .top5-row .scene.s8 { animation-name: e8; }
 @keyframes e8 { 0% { opacity: 0; transform: translateY(-50%) translateY(30vh); } 50% { opacity: 1; transform: translateY(-50%) translateY(-4vh); } 100% { opacity: 0; transform: translateY(-50%) translateY(-40vh); } }
 @keyframes v8 { 0%, 60% { transform: none; } 80%, 100% { transform: translateY(-2vh); } }
+
+/* Top 5: glidningen – rækken starter på sin gamle plads (--dy) og glider til den nye */
+@keyframes t5slide { 0% { translate: 0 var(--dy); } 65% { translate: 0 calc(var(--dy) * -0.08); } 100% { translate: 0 0; } }
