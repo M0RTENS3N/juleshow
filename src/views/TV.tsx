@@ -651,19 +651,27 @@ function Top5({ view, offset }: { view: ClientView; offset: number }) {
   return <Top5Board view={view} />;
 }
 
+/** Alle mod alle: otte små historier, når en spiller går op og skubber den der var foran ned */
+const TOP5_SCENES = ['🔨', '🪢', '🚀', '🍌', '🥊', '⚔️', '🪜', '🎈'];
+
 function Top5Board({ view }: { view: ClientView }) {
   const all = [...view.state.players].sort((a, b) => b.score - a.score);
   const rankOf: Record<string, number> = Object.fromEntries(all.map((p, i) => [p.id, i + 1]));
   const top = all.slice(0, 5);
-  // Hvem er gået op på pladsen siden sidst? De får en tilfældig af de sjove animationer
-  const [movers] = useState(() => {
-    const out: Record<string, { from: number; to: number; anim: number }> = {};
+  // Hvem er gået op siden sidst, og hvem blev skubbet ned? Historien vælges tilfældigt (1-8)
+  const [{ movers, victims }] = useState(() => {
+    const movers: Record<string, { from: number; to: number }> = {};
+    const victims: Record<string, number> = {};
     for (const p of top) {
       const from = lastTop5Ranks[p.id];
       const to = rankOf[p.id];
-      if (from && to && to < from) out[p.id] = { from, to, anim: 1 + Math.floor(Math.random() * TOP5_ANIMS) };
+      if (!from || !to || to >= from) continue;
+      const k = 1 + Math.floor(Math.random() * TOP5_SCENES.length);
+      movers[p.id] = { from, to };
+      const victim = top.find((x) => x.id !== p.id && lastTop5Ranks[x.id] === to);
+      if (victim) victims[victim.id] = k;
     }
-    return out;
+    return { movers, victims };
   });
   useEffect(() => {
     lastTop5Ranks = rankOf;
@@ -675,16 +683,18 @@ function Top5Board({ view }: { view: ClientView }) {
       <div className="top5-list">
         {top.map((p, i) => {
           const m = movers[p.id];
+          const sc = victims[p.id];
           return (
             <div
               key={p.id}
-              className={`top5-row ${i === 0 ? 'first' : ''} ${m ? `mover anim-${m.anim}` : ''}`}
-              style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888', animationDelay: m ? '1.6s' : `${i * 0.35}s` } as any}
+              className={`top5-row ${i === 0 ? 'first' : ''} ${m ? 'mover' : ''} ${sc ? `victim s${sc}` : ''}`}
+              style={{ '--tc': p.team ? TEAM_HEX[p.team] : '#888', animationDelay: m || sc ? '1.6s' : `${i * 0.35}s` } as any}
             >
               <span className="top5-pos">{i + 1}</span>
               {p.avatar ? <img src={p.avatar} alt="" /> : <span className="top5-init">{p.name.slice(0, 1).toUpperCase()}</span>}
               <b>{p.name}</b>
               {m && <small className="top5-move">▲ {m.from} → {m.to}</small>}
+              {sc && <span className={`scene s${sc}`}>{TOP5_SCENES[sc - 1]}</span>}
               <strong>{p.score}</strong>
             </div>
           );

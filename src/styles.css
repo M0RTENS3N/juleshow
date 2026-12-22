@@ -1166,3 +1166,50 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 @keyframes t5flip { 0% { transform: perspective(600px) rotateX(0); } 100% { transform: perspective(600px) rotateX(360deg); } }
 @keyframes t5glow { 0%, 100% { box-shadow: 0 0 0 #ffd84d00; transform: scale(1); } 50% { box-shadow: 0 0 6vh #ffd84dcc; transform: scale(1.06); } }
 @keyframes t5shake { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-1.6vw); } 30% { transform: translateX(1.6vw); } 45% { transform: translateX(-1.2vw); } 60% { transform: translateX(1.2vw); } 75% { transform: translateX(-.6vw); } }
+
+/* Top 5: historier – den der går op hopper, og den der bliver skubbet ned får en emoji og reagerer */
+.top5-row { position: relative; }
+.top5-row.mover { animation-name: t5hop; animation-duration: 1.2s; animation-fill-mode: both; animation-timing-function: ease-in-out; }
+.top5-row .scene { position: absolute; right: 18vw; top: 50%; font-size: 8vh; line-height: 1; opacity: 0; pointer-events: none; transform: translateY(-50%); }
+.top5-row.victim { animation-fill-mode: both; animation-duration: 1.4s; animation-timing-function: ease-in-out; }
+.top5-row .scene { animation-fill-mode: both; animation-delay: 1.6s; animation-duration: 1.4s; }
+/* 1 hammer */
+.top5-row.victim.s1 { animation-name: v1; }
+.top5-row .scene.s1 { animation-name: e1; }
+@keyframes e1 { 0% { opacity: 0; transform: translateY(-160%) rotate(-40deg); } 45% { opacity: 1; transform: translateY(-50%) rotate(0); } 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v1 { 0%, 45% { transform: none; } 50% { transform: translateY(.8vh) scale(.97); } 60%, 80% { transform: translateX(-1.2vw); } 100% { transform: none; } }
+/* 2 reb */
+.top5-row.victim.s2 { animation-name: v2; }
+.top5-row .scene.s2 { animation-name: e2; }
+@keyframes e2 { 0% { opacity: 0; transform: translate(-60vw, -50%) rotate(-90deg); } 40% { opacity: 1; transform: translate(0, -50%) rotate(0); } 100% { opacity: 0; } }
+@keyframes v2 { 0%, 40% { transform: none; } 70% { transform: translateY(10vh) rotate(4deg); } 100% { transform: translateY(10vh) rotate(4deg); opacity: .6; } }
+/* 3 raket */
+.top5-row.victim.s3 { animation-name: v3; }
+.top5-row .scene.s3 { animation-name: e3; }
+@keyframes e3 { 0% { opacity: 0; transform: translate(-45vw, -50%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(35vw, -90%); } }
+@keyframes v3 { 0%, 40% { transform: none; } 50% { transform: translateX(-1.5vw); } 60%, 75% { transform: translateX(1.5vw); } 100% { transform: none; } }
+/* 4 banan */
+.top5-row.victim.s4 { animation-name: v4; }
+.top5-row .scene.s4 { animation-name: e4; }
+@keyframes e4 { 0% { opacity: 0; transform: translateY(40%) scale(.6); } 30% { opacity: 1; transform: translateY(-50%) scale(1); } 100% { opacity: 1; transform: translateY(-50%) scale(1); } }
+@keyframes v4 { 0%, 30% { transform: none; } 50% { transform: rotate(-12deg) translateX(-3vw); } 70%, 100% { transform: rotate(-30deg) translateY(10vh); opacity: .5; } }
+/* 5 boksehandske */
+.top5-row.victim.s5 { animation-name: v5; }
+.top5-row .scene.s5 { animation-name: e5; }
+@keyframes e5 { 0% { opacity: 0; transform: translate(40vw, -50%); } 40% { opacity: 1; transform: translate(0, -50%); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(40vw, -50%); } }
+@keyframes v5 { 0%, 40% { transform: none; } 45% { transform: translateX(-3vw) rotate(-4deg); } 55% { transform: translateX(-1vw); } 100% { transform: none; } }
+/* 6 sværd */
+.top5-row.victim.s6 { animation-name: v6; }
+.top5-row .scene.s6 { animation-name: e6; }
+@keyframes e6 { 0% { opacity: 0; transform: translateY(-50%) scale(.4) rotate(-60deg); } 35% { opacity: 1; transform: translateY(-50%) scale(1.2) rotate(20deg); } 60% { opacity: 1; transform: translateY(-50%) scale(1) rotate(0); } 100% { opacity: 0; } }
+@keyframes v6 { 0%, 35% { transform: none; } 40% { transform: skewX(-12deg); } 50% { transform: skewX(4deg); } 100% { transform: none; } }
+/* 7 stige */
+.top5-row.victim.s7 { animation-name: v7; }
+.top5-row .scene.s7 { animation-name: e7; }
+@keyframes e7 { 0% { opacity: 0; transform: translateY(-50%) translateY(30vh); } 40% { opacity: 1; transform: translateY(-50%); } 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v7 { 0%, 40% { transform: none; } 60%, 100% { transform: translateY(4vh); opacity: .7; } }
+/* 8 ballon */
+.top5-row.victim.s8 { animation-name: v8; }
+.top5-row .scene.s8 { animation-name: e8; }
+@keyframes e8 { 0% { opacity: 0; transform: translateY(-50%) translateY(30vh); } 50% { opacity: 1; transform: translateY(-50%) translateY(-4vh); } 100% { opacity: 0; transform: translateY(-50%) translateY(-40vh); } }
+@keyframes v8 { 0%, 60% { transform: none; } 80%, 100% { transform: translateY(-2vh); } }
