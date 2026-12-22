@@ -1,5 +1,7 @@
 @echo off
 chcp 65001 >nul
+title QUIZ MASTERS
+color 1F
 cd /d "%~dp0"
 
 where node >nul 2>nul
@@ -9,10 +11,19 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist node_modules call npm install
-if errorlevel 1 (echo npm install fejlede. & pause & exit /b 1)
-if not exist dist call npm run build
-if errorlevel 1 (echo Bygningen fejlede. & pause & exit /b 1)
+echo.
+echo   QUIZ MASTERS gor klar...
+echo   Forste gang tager det et par minutter.
+echo.
+if not exist node_modules (
+  call npm install >nul 2>nul
+  if errorlevel 1 (echo   Installationen fejlede. Prov igen eller kontakt support. & pause & exit /b 1)
+)
+if not exist dist (
+  call npm run build >nul 2>nul
+  if errorlevel 1 (echo   Bygningen fejlede. Prov igen. & pause & exit /b 1)
+)
 
+cls
 call npm start
 pause
