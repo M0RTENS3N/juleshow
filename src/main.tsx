@@ -5,6 +5,7 @@ import Menu from './views/Menu';
 import Setup from './views/Setup';
 import Quizmaster from './views/Quizmaster';
 import TV from './views/TV';
+import Jeopardy from './views/Jeopardy';
 import Editor from './views/Editor';
 import Browse from './views/Browse';
 import ClipPicker from './views/ClipPicker';
@@ -40,6 +41,7 @@ function App() {
   }, []);
   switch (path) {
     case '/tv': return <TV />;
+    case '/jeopardy': return <Jeopardy />;
     case '/qm': return <Quizmaster />;
     case '/setup': return <Setup key={location.search} />;
     case '/editor': return <Editor />;
