@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../lib/socket';
 import { navigate, Snow } from '../components/common';
 import { openTV } from './Quizmaster';
@@ -9,6 +9,10 @@ export default function Menu() {
   const { view, connected } = useGame('qm');
   useEffect(() => {
     document.title = 'QUIZ MASTERS – Menu';
+  }, []);
+  const [version, setVersion] = useState('');
+  useEffect(() => {
+    fetch('/api/version').then((r) => r.json()).then((j) => setVersion(j.version)).catch(() => setVersion('?'));
   }, []);
   const st = view?.state;
   const canResume = !!st?.gameId;
@@ -73,6 +77,7 @@ export default function Menu() {
         {section('🛠 Værktøjer', tools)}
         {section('⚙️ Indstillinger', settings)}
         <p className="m-tip">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
+        <p className="m-tip">QUIZ MASTERS version {version}</p>
       </div>
     </div>
   );
