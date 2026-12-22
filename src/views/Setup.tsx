@@ -40,7 +40,8 @@ export default function Setup() {
   const buzzPreset = new URLSearchParams(location.search).get('preset') === 'buzz';
   const [stay, setStay] = useState(false);
   // Buzz-quiz: musik og multiple choice, hvor første buzz svarer, og musikken stopper af sig selv
-  const BUZZ_CATS = ['musik', 'nostalgi', 'julekalender'];
+  // Buzzer Ultimate Quiz: kun musikrunderne – Nostalgirunden og Julekalender-quizzen er fjernet
+  const BUZZ_CATS = ['musik'];
   const MUSIC_PRESET: CategoryId[] = ['musik', 'foerefter', 'jeopardy'];
   const MUSIC_ROUNDS: { label: string; songCats: string[] }[] = [
     { label: 'Gæt sangen – alle sange', songCats: ['alle'] },
