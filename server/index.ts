@@ -203,6 +203,28 @@ if (fs.existsSync(dist)) {
 
 const APP_URL = `http://127.0.0.1:${PORT}`;
 
+const APP_VERSION = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version as string;
+const RELEASES_API = 'https://api.github.com/repos/M0RTENS3N/quiz-masters/releases/latest';
+
+/** Tjekker GitHub for en nyere udgivelse. Stille, hvis der ikke er forbindelse eller repoet er privat. */
+async function checkForUpdate() {
+  try {
+    const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'quiz-masters' }, signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return;
+    const data = (await res.json()) as { tag_name?: string };
+    const tag = String(data.tag_name ?? '');
+    const latest = tag.replace(/^quiz-masters-/, '');
+    const nums = (v: string) => v.split('.').map((x) => parseInt(x, 10) || 0);
+    const a = nums(latest);
+    const b = nums(APP_VERSION);
+    const cmp = [0, 1, 2].map((i) => (a[i] ?? 0) - (b[i] ?? 0)).find((d) => d !== 0) ?? 0;
+    const newer = cmp > 0;
+    if (newer) console.log(`\n  ⬆  Ny version ${latest} er udgivet (du har ${APP_VERSION}).\n     Hent den på https://github.com/M0RTENS3N/quiz-masters/releases`);
+  } catch {
+    // Ingen forbindelse – det er ikke en fejl
+  }
+}
+
 /** Åbner adressen i standardbrowseren – Windows, macOS og Linux */
 function openBrowser(url: string) {
   const [cmd, args] =
@@ -225,9 +247,11 @@ server.on('error', (err: NodeJS.ErrnoException) => {
 
 server.listen(PORT, () => {
   const url = prod ? APP_URL : 'http://127.0.0.1:5173';
-  console.log(`\n🎄 QUIZ MASTERS kører på port ${PORT}`);
-  console.log(`   Quizmaster: ${url}/`);
-  console.log(`   TV:         ${url}/tv\n`);
+  const line = `QUIZ MASTERS ${APP_VERSION} · kører`;
+  console.log(`\n  ╭${'─'.repeat(line.length + 4)}╮\n  │  ${line}  │\n  ╰${'─'.repeat(line.length + 4)}╯`);
+  console.log(`\n  Quizmaster   ${url}/`);
+  console.log(`  TV           ${url}/tv`);
+  checkForUpdate();
   if (prod) {
     if (!fs.existsSync(dist)) console.log('   Mangler dist-mappen – kør "npm run build" først.\n');
     console.log(`   Data gemmes i: ${root}`);
