@@ -224,6 +224,15 @@ export interface JeopardyCell {
   used: boolean;
 }
 
+/** En gemt jeopardy-quiz: hvilke kolonner, og hvilket spørgsmål/sang der står på hvert felt */
+export interface SavedQuiz {
+  id: string;
+  name: string;
+  savedAt: number;
+  keys: string[];
+  cells: { songId: string | null; questionId: string | null }[][];
+}
+
 export interface JeopardyState {
   columns: { key?: string; name: string; cells: JeopardyCell[] }[];
   active: { col: number; row: number } | null;

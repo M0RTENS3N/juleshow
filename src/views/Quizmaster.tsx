@@ -242,6 +242,15 @@ function CenterPanel({ view, send, music }: { view: ClientView; send: Send; musi
 function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; music: MusicApi }) {
   const st = view.state;
   const jeo = st.jeopardy;
+  // Redigér felterne: klik på et felt for at vælge et andet spørgsmål eller en anden sang
+  const [edit, setEdit] = useState(false);
+  const [pick, setPick] = useState<{ col: number; row: number } | null>(null);
+  const [options, setOptions] = useState<{ id: string; label: string; answer: string; points?: number }[]>([]);
+  useEffect(() => {
+    if (!pick || !jeo) return;
+    const key = jeo.columns[pick.col]?.key ?? '';
+    fetch('/api/jeo-options?key=' + encodeURIComponent(key)).then((r) => r.json()).then(setOptions).catch(() => setOptions([]));
+  }, [pick?.col, pick?.row]);
   const q = view.question;
   const active = jeo?.active;
   const cell = active ? jeo?.columns[active.col]?.cells[active.row] : null;
@@ -261,6 +270,10 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
         <h3>🎹 Jeopardy {active ? '' : '– vælg et felt'}</h3>
         <p className="lead">🎯 Tur: <b>{st.teams[jeoTurnTeam(st)].name}</b> – vælger felt. Forkert svar trækker feltets point fra.</p>
         <p className="muted small">Klik på et felt. Sangfelter spiller sangen i det valgte antal sekunder; spørgsmålsfelter viser spørgsmålet.</p>
+        <div className="row wrap">
+          <button className={`btn sm ${edit ? 'gold' : ''}`} onClick={() => { setEdit(!edit); setPick(null); }}>{edit ? '✓ Færdig med at redigere' : '✏️ Redigér felter'}</button>
+          <button className="btn sm" onClick={() => { const name = prompt('Navn på quizzen?'); if (name) send('quiz:save', { name }); }}>💾 Gem quizzen</button>
+        </div>
         <div className="jeo-qm" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
           {jeo.columns.map((c) => <div key={c.name} className="jeo-qm-head">{c.name}</div>)}
           {Array.from({ length: rows }, (_, r) =>
@@ -268,7 +281,7 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
               const x = c.cells[r];
               const isActive = active?.col === ci && active?.row === r;
               return (
-                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''}`} disabled={x.used || (!x.songId && !x.questionId)} onClick={() => send('jeo:pick', { col: ci, row: r })}>
+                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''} ${edit && pick?.col === ci && pick?.row === r ? 'picking' : ''}`} disabled={!edit && (x.used || (!x.songId && !x.questionId))} onClick={() => (edit ? setPick({ col: ci, row: r }) : send('jeo:pick', { col: ci, row: r }))}>
                   {x.used ? '✓' : <>{x.label ?? (x.seconds + ' sek')}<small>{x.points}p</small></>}
                 </button>
               );
@@ -276,6 +289,20 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
           )}
         </div>
       </div>
+      {edit && pick && (
+        <div className="panel">
+          <h3>Vælg til feltet: {jeo.columns[pick.col]?.name} · {jeo.columns[pick.col]?.cells[pick.row]?.points} point</h3>
+          {options.length === 0 && <p className="muted">Ingen muligheder i denne kategori.</p>}
+          <div className="pick-list">
+            {options.map((o) => (
+              <div key={o.id} className="pick-row">
+                <div><b>{o.label}</b><small>{o.answer}{o.points ? ` · ${o.points} p` : ''}</small></div>
+                <button className="btn sm gold" onClick={() => { send('jeo:swap', { col: pick.col, row: pick.row, id: o.id }); setPick(null); }}>Vælg</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {active && q && <QuestionControl view={view} send={send} q={q} music={music} />}
     </>
   );

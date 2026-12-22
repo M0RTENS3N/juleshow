@@ -1291,3 +1291,10 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .timer-panel { overflow: hidden; }
 .timer-panel .btn { max-width: 100%; white-space: normal; }
 .timer-panel > * { min-width: 0; }
+
+/* Jeopardy: redigering og valg af spørgsmål */
+.jeo-qm-cell.picking { outline: 3px solid #ffd84d; }
+.pick-list { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+.pick-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #ffffff08; border: 1px solid #ffffff14; }
+.pick-row b { display: block; font-size: 15px; }
+.pick-row small { color: #aab3e6; font-size: 12px; }

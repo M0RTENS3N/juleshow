@@ -801,3 +801,22 @@ describe('jeopardy: 2 minutter pr. spørgsmål', () => {
     expect(g.state.timer.running).toBe(false);
   });
 });
+
+describe('jeopardy: skift felt og gem quiz', () => {
+  it('et felt kan skiftes til et andet spørgsmål, og quizzen kan gemmes og indlæses igen', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: ['gak:Politik'] }] });
+    const opts = g.jeoOptions('gak:Politik');
+    expect(opts.length).toBeGreaterThan(1);
+    const cell0 = g.state.jeopardy!.columns[0].cells[0];
+    const pick = opts.find((o) => o.id !== cell0.questionId && o.points === cell0.points) ?? opts[0];
+    expect(g.dispatch('jeo:swap', { col: 0, row: 0, id: pick.id })).toBe(true);
+    expect(g.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
+    expect(g.dispatch('quiz:save', { name: 'Min quiz' })).toBe(true);
+    const saved = store.getKV<any[]>('savedQuizzes')!;
+    expect(saved[0].name).toBe('Min quiz');
+    const g2 = new GameEngine(store, () => {}, now);
+    g2.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 2 }] });
+    expect(g2.dispatch('quiz:load', { id: saved[0].id })).toBe(true);
+    expect(g2.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
+  });
+});

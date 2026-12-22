@@ -6,7 +6,11 @@ import { openTV } from './Quizmaster';
 type Item = { icon: string; title: string; desc: string; go: () => void; color: string };
 
 export default function Menu() {
-  const { view, connected } = useGame('qm');
+  const { view, connected, send } = useGame('qm');
+  const [saved, setSaved] = useState<{ id: string; name: string; savedAt: number }[]>([]);
+  useEffect(() => {
+    fetch('/api/quizzes').then((r) => r.json()).then(setSaved).catch(() => setSaved([]));
+  }, []);
   useEffect(() => {
     document.title = 'QUIZ MASTERS – Menu';
   }, []);
@@ -75,6 +79,32 @@ export default function Menu() {
         </header>
         {section('🎮 Spil', games)}
         {section('🛠 Værktøjer', tools)}
+        {saved.length > 0 && (
+          <section className="m-section">
+            <h2 className="m-title">📚 Gemte quizzer</h2>
+            <div className="m-grid">
+              {saved.map((qz) => (
+                <div key={qz.id} className="m-card" style={{ '--c': '#ffd84d' } as any}>
+                  <span className="m-icon">🎯</span>
+                  <b>{qz.name}</b>
+                  <small>Gemt {new Date(qz.savedAt).toLocaleDateString('da-DK')}</small>
+                  <div className="row">
+                    <button className="btn sm gold" onClick={async () => {
+                      if (view?.state.gameId && !confirm('Der er et spil i gang. Vil du starte den gemte quiz i stedet?')) return;
+                      await send('quiz:load', { id: qz.id });
+                      navigate('/qm');
+                    }}>Start</button>
+                    <button className="btn sm ghost" onClick={async () => {
+                      if (!confirm(`Slet "${qz.name}"?`)) return;
+                      await send('quiz:delete', { id: qz.id });
+                      setSaved(saved.filter((x) => x.id !== qz.id));
+                    }}>Slet</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         {section('⚙️ Indstillinger', settings)}
         <p className="m-tip">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
         <p className="m-tip">QUIZ MASTERS version {version}</p>

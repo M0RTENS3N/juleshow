@@ -162,6 +162,8 @@ app.put('/api/settings', (req, res) => {
 });
 app.get('/api/state', (_req, res) => res.json(game.view('qm')));
 app.get('/api/version', (_req, res) => res.json({ version: APP_VERSION }));
+app.get('/api/jeo-options', (req, res) => res.json(game.jeoOptions(String(req.query.key ?? ''))));
+app.get('/api/quizzes', (_req, res) => res.json(store.getKV('savedQuizzes') ?? []));
 app.get('/api/categories/stats', (_req, res) => {
   const stats: Record<string, number> = {};
   for (const q of store.listQuestions()) stats[q.category] = (stats[q.category] ?? 0) + 1;

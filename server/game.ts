@@ -7,7 +7,7 @@ import { DEFAULT_JEO_COLUMNS, JEO_COLUMNS, JEO_POINTS, JEO_SECONDS, LEGACY_JEO_C
 import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
-import type { CardKind } from '../shared/types';
+import type { CardKind, SavedQuiz } from '../shared/types';
 import { buzzSpeedPoints, jeoTurnTeam } from '../shared/types';
 import { loadSettings, saveSettings } from './settings';
 
@@ -435,6 +435,22 @@ export class GameEngine {
     this.clearTimerHandle();
   }
 
+  /** Jeopardy: de spørgsmål og sange, der kan stå på et felt i en kolonne (til at skifte et felt) */
+  jeoOptions(key: string): { id: string; label: string; answer: string; points?: number }[] {
+    const songCat = key.startsWith('song:') ? SONG_CATEGORIES.find((c) => 'song:' + c.id === key) : undefined;
+    if (songCat) {
+      return this.store.listSongs().filter((x) => songCat.match(x)).map((x) => ({
+        id: 'song:' + x.id,
+        label: `${x.title} – ${x.artist}`,
+        answer: this.resolveQuestion('song:' + x.id)?.answer ?? '',
+      }));
+    }
+    const subtype = key.slice(key.indexOf(':') + 1);
+    return this.store.listQuestions(key.startsWith('gak:') ? 'gak' : 'filmjeopardy')
+      .filter((q) => q.subtype === subtype)
+      .map((q) => ({ id: q.id, label: q.question, answer: q.answer, points: q.points }));
+  }
+
   /** Jeopardy: 2 minutter til hvert spørgsmål. Ved tekst starter tiden med det samme. Ved sang eller filmklip starter den, når klippet er færdigt. */
   private setJeoTimer(cell: { seconds?: number }) {
     if (this.jeoStartHandle) clearTimeout(this.jeoStartHandle);
@@ -714,6 +730,59 @@ export class GameEngine {
         this.loadQuestion(cell.questionId ?? 'song:' + (cell.songId ?? ''));
         this.setJeoTimer(cell);
         st.current.shown = true;
+        break;
+      }
+      case 'jeo:swap': {
+        // Quizmaster skifter spørgsmålet eller sangen på et felt – kun felter der ikke er brugt endnu
+        const jeo = st.jeopardy;
+        const cell = jeo?.columns[p.col]?.cells[p.row];
+        if (!jeo || !cell || cell.used || this.currentRound?.categoryId !== 'jeopardy') return false;
+        const id = String(p.id ?? '');
+        if (!id) return false;
+        const taken = jeo.columns.some((c) => c.cells.some((x) => x !== cell && (x.questionId === id || (x.songId && 'song:' + x.songId === id))));
+        if (taken) return false;
+        if (id.startsWith('song:')) {
+          cell.songId = id.slice(5);
+          cell.questionId = null;
+        } else {
+          cell.questionId = id;
+          cell.songId = null;
+        }
+        break;
+      }
+      case 'quiz:save': {
+        const jeo = st.jeopardy;
+        const name = String(p.name ?? '').trim().slice(0, 60);
+        if (!jeo || !name) return false;
+        const saved = this.store.getKV<SavedQuiz[]>('savedQuizzes') ?? [];
+        const quiz: SavedQuiz = {
+          id: 'q' + Date.now().toString(36),
+          name,
+          savedAt: this.now(),
+          keys: jeo.columns.map((c) => c.key ?? ''),
+          cells: jeo.columns.map((c) => c.cells.map((x) => ({ songId: x.songId ?? null, questionId: x.questionId ?? null }))),
+        };
+        this.store.setKV('savedQuizzes', [...saved, quiz]);
+        break;
+      }
+      case 'quiz:load': {
+        const quiz = (this.store.getKV<SavedQuiz[]>('savedQuizzes') ?? []).find((x) => x.id === p.id);
+        if (!quiz) return false;
+        const teams = this.state.teamIds.map((t) => ({ name: this.state.teams[t].name, players: this.state.teams[t].players }));
+        this.newGame({ mode: 'free', teams, plan: [{ categoryId: 'jeopardy', jeoColumns: quiz.keys }] });
+        // Felterne får de gemte spørgsmål og sange
+        quiz.cells.forEach((col, ci) => col.forEach((c, ri) => {
+          const cell = this.state.jeopardy?.columns[ci]?.cells[ri];
+          if (cell && !cell.used) {
+            cell.questionId = c.questionId;
+            cell.songId = c.songId;
+          }
+        }));
+        break;
+      }
+      case 'quiz:delete': {
+        const saved = this.store.getKV<SavedQuiz[]>('savedQuizzes') ?? [];
+        this.store.setKV('savedQuizzes', saved.filter((x) => x.id !== p.id));
         break;
       }
       case 'jeo:back':
