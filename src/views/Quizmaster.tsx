@@ -43,7 +43,7 @@ export default function Quizmaster() {
   const qid = view?.state.current.questionId;
 
   useEffect(() => {
-    document.title = 'JULESHOW – Quizmaster';
+    document.title = 'QUIZ MASTERS – Quizmaster';
   }, []);
   // Stop musikken, når spørgsmålet, runden eller fasen skifter (fx til rundeopsummering)
   useEffect(() => {

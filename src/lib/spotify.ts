@@ -125,7 +125,7 @@ class SpotifyPlayerManager {
         document.body.appendChild(s);
       });
       const player = new window.Spotify.Player({
-        name: 'JULESHOW',
+        name: 'QUIZ MASTERS',
         volume: 0.9,
         getOAuthToken: (cb: (t: string) => void) => getToken().then((t) => cb(t || '')),
       });

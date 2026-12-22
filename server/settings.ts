@@ -5,7 +5,7 @@ import type { Store } from './db';
 
 export function defaultSettings(): Settings {
   return {
-    showTitle: 'JULESHOW',
+    showTitle: 'QUIZ MASTERS',
     theme: 'jul',
     sfxEnabled: true,
     sfxVolume: 0.8,

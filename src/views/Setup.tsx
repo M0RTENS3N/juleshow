@@ -239,7 +239,7 @@ export default function Setup() {
 
       <div className="row">
         <button className="btn gold big" disabled={busy || (mode === 'full' && !chosen.length)} onClick={start}>
-          {mode === 'full' ? 'Start JULESHOW ▶' : chosen.length ? 'Start de valgte runder ▶' : 'Gå til lobby ▶'}
+          {mode === 'full' ? 'Start QUIZ MASTERS ▶' : chosen.length ? 'Start de valgte runder ▶' : 'Gå til lobby ▶'}
         </button>
       </div>
     </div>

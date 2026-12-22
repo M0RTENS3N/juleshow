@@ -41,7 +41,7 @@ export default function Phone() {
   if (!joined) {
     return (
       <div className="phone-page">
-        <h1 className="phone-title">🎄 JULESHOW</h1>
+        <h1 className="phone-title">🎄 QUIZ MASTERS</h1>
         <form className="phone-join" onSubmit={join}>
           <label>
             Dit navn

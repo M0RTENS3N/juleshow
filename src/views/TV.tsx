@@ -33,7 +33,7 @@ export default function TV() {
   }, []);
 
   useEffect(() => {
-    document.title = 'JULESHOW – TV';
+    document.title = 'QUIZ MASTERS – TV';
     const onFs = () => setFs(!!document.fullscreenElement);
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'KeyF') toggleFs();
@@ -46,7 +46,7 @@ export default function TV() {
     };
   }, []);
 
-  if (!view) return <div className="tv"><div className="tv-center"><h1 className="logo">JULESHOW</h1><p className="muted">Forbinder…</p></div></div>;
+  if (!view) return <div className="tv"><div className="tv-center"><h1 className="logo">QUIZ MASTERS</h1><p className="muted">Forbinder…</p></div></div>;
 
   const st = view.state;
   const s = view.settings;

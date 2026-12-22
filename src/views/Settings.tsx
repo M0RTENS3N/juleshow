@@ -75,7 +75,7 @@ function GameSettings({ s, save }: P) {
       <section className="panel">
         <h3>Show og hold</h3>
         <div className="form-grid">
-          <label>Showets titel<input defaultValue={s.showTitle} onBlur={(e) => save({ showTitle: e.target.value || 'JULESHOW' })} /></label>
+          <label>Showets titel<input defaultValue={s.showTitle} onBlur={(e) => save({ showTitle: e.target.value || 'QUIZ MASTERS' })} /></label>
           <label>Tema
             <select value={s.theme} onChange={(e) => save({ theme: e.target.value as S['theme'] })}>
               <option value="jul">Jul (sne og lys)</option>

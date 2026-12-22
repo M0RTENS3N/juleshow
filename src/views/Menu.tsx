@@ -8,7 +8,7 @@ type Item = { icon: string; title: string; desc: string; go: () => void; color: 
 export default function Menu() {
   const { view, connected } = useGame('qm');
   useEffect(() => {
-    document.title = 'JULESHOW – Menu';
+    document.title = 'QUIZ MASTERS – Menu';
   }, []);
   const st = view?.state;
   const canResume = !!st?.gameId;
@@ -62,7 +62,7 @@ export default function Menu() {
       {s?.theme !== 'neutral' && <Snow count={50} />}
       <div className="menu-inner m-inner">
         <header className="m-hero">
-          <h1 className="m-logo">{s?.showTitle ?? 'JULESHOW'}</h1>
+          <h1 className="m-logo">{s?.showTitle ?? 'QUIZ MASTERS'}</h1>
           <p className="m-tag">Det interaktive gameshow · Quizmaster-kontrol</p>
           <div className="m-status">
             <span className={`m-pill ${connected ? 'ok' : 'bad'}`}>{connected ? '● Server kører' : '● Server ikke fundet – kør "npm start"'}</span>

@@ -1,4 +1,4 @@
-# 🎄 JULESHOW – interaktivt julequiz-gameshow
+# 🎄 QUIZ MASTERS – interaktivt julequiz-gameshow
 
 Et gameshow med to (eller flere) hold, en quizmaster, et fjernsyn og en computer.
 Quizmaster styrer alt fra sin computer, mens TV'et viser selve showet. Begge skærme er synkroniserede via en lokal server, der kører på din egen computer.

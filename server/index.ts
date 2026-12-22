@@ -216,8 +216,8 @@ function openBrowser(url: string) {
 
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE' && prod) {
-    // JULESHOW kører allerede – åbn bare browseren
-    console.log('JULESHOW kører allerede. Åbner browseren…');
+    // QUIZ MASTERS kører allerede – åbn bare browseren
+    console.log('QUIZ MASTERS kører allerede. Åbner browseren…');
     if (!process.env.JULESHOW_NO_BROWSER) openBrowser(APP_URL);
     setTimeout(() => process.exit(0), 1500);
   } else throw err;
@@ -225,13 +225,13 @@ server.on('error', (err: NodeJS.ErrnoException) => {
 
 server.listen(PORT, () => {
   const url = prod ? APP_URL : 'http://127.0.0.1:5173';
-  console.log(`\n🎄 JULESHOW kører på port ${PORT}`);
+  console.log(`\n🎄 QUIZ MASTERS kører på port ${PORT}`);
   console.log(`   Quizmaster: ${url}/`);
   console.log(`   TV:         ${url}/tv\n`);
   if (prod) {
     if (!fs.existsSync(dist)) console.log('   Mangler dist-mappen – kør "npm run build" først.\n');
     console.log(`   Data gemmes i: ${root}`);
-    console.log('   Tryk Ctrl+C for at stoppe JULESHOW.\n');
+    console.log('   Tryk Ctrl+C for at stoppe QUIZ MASTERS.\n');
     if (!process.env.JULESHOW_NO_BROWSER) openBrowser(url);
   }
 });

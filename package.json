@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "JULESHOW – interaktivt julequiz-gameshow med quizmaster- og TV-visning",
+  "description": "QUIZ MASTERS – interaktivt julequiz-gameshow med quizmaster- og TV-visning",
   "engines": {
     "node": ">=22.13"
   },

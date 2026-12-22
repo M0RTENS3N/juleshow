@@ -1,6 +1,6 @@
-# 🎄 JULESHOW – opsætningsguide
+# 🎄 QUIZ MASTERS – opsætningsguide
 
-Denne guide tager dig fra en tom computer til et kørende spil. Den tager ca. 10 minutter første gang. Der er to dele: en engangsinstallation af **Node.js**, og derefter en dobbeltklik-start af **JULESHOW**.
+Denne guide tager dig fra en tom computer til et kørende spil. Den tager ca. 10 minutter første gang. Der er to dele: en engangsinstallation af **Node.js**, og derefter en dobbeltklik-start af **QUIZ MASTERS**.
 
 Du skal bruge:
 - En computer med **Windows 10/11** eller **macOS** (10.15 eller nyere)
@@ -12,7 +12,7 @@ Du skal bruge:
 
 ## Trin 1: Installer Node.js (én gang)
 
-JULESHOW kører på Node.js, som er et gratis program. Du behøver ikke at kende det.
+QUIZ MASTERS kører på Node.js, som er et gratis program. Du behøver ikke at kende det.
 
 1. Gå til **https://nodejs.org**
 2. Download den anbefalede **LTS**-version (grøn knap). Vælg den version, der passer til din computer:
@@ -24,16 +24,16 @@ Tjek at det virker: Åbn **Kommandoprompt** (Windows) eller **Terminal** (Mac), 
 
 ---
 
-## Trin 2: Hent JULESHOW
+## Trin 2: Hent QUIZ MASTERS
 
 1. Download projektet som en zip-fil (på GitHub: grøn knap **Code → Download ZIP**), eller få mappen af den, der har lavet spillet.
-2. **Pak zip-filen ud** i en mappe, fx `Skrivebordet\JULESHOW`.
+2. **Pak zip-filen ud** i en mappe, fx `Skrivebordet\QUIZ MASTERS`.
    - Vigtigt: Pak den ud, og kør den ikke direkte fra zip-filen.
    - Undgå mapper i OneDrive eller iCloud, hvis du kan. Det kan give problemer med databasen.
 
 ---
 
-## Trin 3: Start JULESHOW
+## Trin 3: Start QUIZ MASTERS
 
 ### Windows
 Dobbeltklik på **`start.bat`**.
@@ -74,20 +74,20 @@ Uden Spotify kan du stadig spille med spørgsmålene. Musikken kan så komme fra
 1. Gå til **https://developer.spotify.com/dashboard** og log ind med din Spotify-konto.
 2. Opret en app. Under *Redirect URI* skriver du: `http://127.0.0.1:3000/callback`. Vælg **Web API** og **Web Playback SDK**.
 3. Kopiér **Client ID** fra appen.
-4. I JULESHOW: Gå til **Indstillinger → Musik**, indsæt Client ID, og klik **Log ind med Spotify**.
+4. I QUIZ MASTERS: Gå til **Indstillinger → Musik**, indsæt Client ID, og klik **Log ind med Spotify**.
 
 Husk:
 - Afspilning kræver **Spotify Premium**.
 - Spotify kræver `127.0.0.1` og ikke `localhost`.
 - Siden 2026 må en app i udviklingstilstand højst have 5 brugere. Tilføj din konto under *User Management* i Spotify-dashboardet.
 
-**Lokale filer:** Læg mp3-, ogg- eller wav-filer i mappen **`music`** i JULESHOW-mappen, og vælg dem i sanglisten.
+**Lokale filer:** Læg mp3-, ogg- eller wav-filer i mappen **`music`** i QUIZ MASTERS-mappen, og vælg dem i sanglisten.
 
 ---
 
 ## Hvor gemmes data?
 
-Alt gemmes i JULESHOW-mappen:
+Alt gemmes i QUIZ MASTERS-mappen:
 
 | Mappe / fil | Indhold |
 |---|---|
@@ -96,7 +96,7 @@ Alt gemmes i JULESHOW-mappen:
 | `music/` | Egne musikfiler |
 | `public/sounds/` | Egne lydeffekter (`sfx_<navn>.wav`) |
 
-Vil du starte forfra, så slet `data/`-mappen, mens JULESHOW er lukket. Den oprettes igen, og standardspørgsmålene indlæses.
+Vil du starte forfra, så slet `data/`-mappen, mens QUIZ MASTERS er lukket. Den oprettes igen, og standardspørgsmålene indlæses.
 
 ---
 
@@ -107,11 +107,11 @@ Vil du starte forfra, så slet `data/`-mappen, mens JULESHOW er lukket. Den opre
 | "Node.js mangler" | Installer Node.js fra nodejs.org (trin 1), og genstart computeren. |
 | Windows: "Windows har beskyttet din pc" | Klik **Flere oplysninger → Kør alligevel**. |
 | Mac: "kan ikke åbnes, fordi den er fra en uidentificeret udvikler" | Højreklik på filen, og vælg **Åbn** (trin 3). |
-| "Port 3000 er optaget" / "JULESHOW kører allerede" | JULESHOW kører allerede. Luk det andet vindue, eller tryk Ctrl+C i det, og prøv igen. Dobbeltklik på start-filen igen åbner blot browseren. |
+| "Port 3000 er optaget" / "QUIZ MASTERS kører allerede" | QUIZ MASTERS kører allerede. Luk det andet vindue, eller tryk Ctrl+C i det, og prøv igen. Dobbeltklik på start-filen igen åbner blot browseren. |
 | Browseren åbner ikke automatisk | Åbn selv **http://127.0.0.1:3000** i Chrome eller Edge. |
 | Spotify-login giver en fejl | Tjek at redirect-adressen er præcis `http://127.0.0.1:3000/callback`, og at du bruger `127.0.0.1` og ikke `localhost`. |
 | Lyd på TV'et virker ikke | Klik én gang på TV-skærmen. Browseren kræver et klik, før den må spille lyd. |
-| Noget er gået helt galt | Luk JULESHOW, slet mappen `node_modules` og `dist`, og start igen med start-filen. |
+| Noget er gået helt galt | Luk QUIZ MASTERS, slet mappen `node_modules` og `dist`, og start igen med start-filen. |
 
 Har du stadig problemer, så tag et billede af fejlbeskeden i det sorte vindue (Windows) eller Terminal-vinduet (Mac), og send det.
 

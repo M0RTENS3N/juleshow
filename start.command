@@ -19,5 +19,5 @@ if [ ! -d dist ]; then
 fi
 
 npm start
-read -r -n 1 -s -p "JULESHOW er stoppet. Tryk en tast for at lukke..."
+read -r -n 1 -s -p "QUIZ MASTERS er stoppet. Tryk en tast for at lukke..."
 echo
