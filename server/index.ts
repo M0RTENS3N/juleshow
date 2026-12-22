@@ -17,11 +17,35 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadDotEnv(path.join(root, '.env'));
 
 const PORT = Number(process.env.PORT || 3000);
-const DB_PATH = path.resolve(root, process.env.DB_PATH || 'data/juleshow.db');
-const UPLOAD_DIR = path.join(root, 'uploads');
+/** Data (spørgsmål, sange, indstillinger, klip) ligger udenfor programmappen, så de ikke forsvinder ved en ny version */
+function defaultDataDir() {
+  const home = os.homedir();
+  if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'QUIZ MASTERS');
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'QUIZ MASTERS');
+  return path.join(home, '.quiz-masters');
+}
+const DATA_DIR = process.env.QM_DATA_DIR ? path.resolve(root, process.env.QM_DATA_DIR) : defaultDataDir();
+const DB_PATH = process.env.DB_PATH ? path.resolve(root, process.env.DB_PATH) : path.join(DATA_DIR, 'juleshow.db');
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const MUSIC_DIR = path.join(root, 'music');
+fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(MUSIC_DIR, { recursive: true });
+
+// Gammel data fra "data"-mappen i programmappen kopieres over første gang. Den gamle slettes ikke.
+{
+  const oldDb = path.join(root, 'data', 'juleshow.db');
+  if (!fs.existsSync(DB_PATH) && fs.existsSync(oldDb)) {
+    for (const suffix of ['', '-wal', '-shm']) {
+      if (fs.existsSync(oldDb + suffix)) fs.copyFileSync(oldDb + suffix, DB_PATH + suffix);
+    }
+    console.log('  Gammel data er kopieret til datamappen.');
+  }
+  const oldUploads = path.join(root, 'uploads');
+  if (fs.existsSync(oldUploads) && fs.readdirSync(UPLOAD_DIR).length === 0) {
+    fs.cpSync(oldUploads, UPLOAD_DIR, { recursive: true });
+  }
+}
 
 const store = new Store(DB_PATH);
 const spotify = new SpotifyAuth(store);
@@ -254,7 +278,7 @@ server.listen(PORT, () => {
   checkForUpdate();
   if (prod) {
     if (!fs.existsSync(dist)) console.log('   Mangler dist-mappen – kør "npm run build" først.\n');
-    console.log(`   Data gemmes i: ${root}`);
+    console.log(`   Data gemmes i: ${DATA_DIR}`);
     console.log('   Tryk Ctrl+C for at stoppe QUIZ MASTERS.\n');
     if (!process.env.JULESHOW_NO_BROWSER) openBrowser(url);
   }

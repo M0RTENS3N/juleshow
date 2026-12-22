@@ -87,16 +87,24 @@ Husk:
 
 ## Hvor gemmes data?
 
-Alt gemmes i QUIZ MASTERS-mappen:
+Dine spørgsmål, sange, point og spil gemmes udenfor programmappen, så de ikke forsvinder, når du henter en ny version:
 
-| Mappe / fil | Indhold |
+| Computer | Mappe |
 |---|---|
-| `data/juleshow.db` | Spørgsmål, sange, point og spil. **Sikkerhedskopiér denne fil**, hvis du vil gemme dine ændringer. |
-| `uploads/` | Billeder og filer, du har uploadet i editoren |
-| `music/` | Egne musikfiler |
-| `public/sounds/` | Egne lydeffekter (`sfx_<navn>.wav`) |
+| Windows | `%APPDATA%\QUIZ MASTERS` (skriv `%APPDATA%` i stifinderens adresselinje) |
+| Mac | `~/Library/Application Support/QUIZ MASTERS` |
 
-Vil du starte forfra, så slet `data/`-mappen, mens QUIZ MASTERS er lukket. Den oprettes igen, og standardspørgsmålene indlæses.
+I den mappe ligger `juleshow.db` (spørgsmål, sange, indstillinger og spil) og `uploads/` (klip og filer fra editoren). **Sikkerhedskopiér `juleshow.db`**, hvis du vil gemme dine ændringer.
+
+Har du tidligere haft data i programmappens `data/`-mappe, kopieres de automatisk til den nye mappe første gang, du starter. Den gamle mappe slettes ikke.
+
+Egne musikfiler lægger du i `music/`-mappen i programmappen, og egne lydeffekter i `public/sounds/` (`sfx_<navn>.wav`).
+
+Vil du starte forfra, så slet mappen med dine data, mens QUIZ MASTERS er lukket. Den oprettes igen, og standardspørgsmålene indlæses.
+
+## Afinstallér
+
+Kør **uninstall.bat** (Windows) eller **uninstall.command** (Mac) i programmappen. Den sletter programmet og alle data, og den spørger først, om du er sikker. Skriv `JA` for at fortsætte. Det kan ikke fortrydes.
 
 ---
 
