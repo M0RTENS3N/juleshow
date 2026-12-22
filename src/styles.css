@@ -1303,3 +1303,6 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .scoreboard.many .score-team { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .scoreboard.many .score-panel { min-width: 0; }
 .summary-grid.many .summary-team h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Jeopardy-opsætning: holdkort i to kolonner */
+.teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }

@@ -3,6 +3,7 @@ import { useGame } from '../lib/socket';
 import { navigate } from '../components/common';
 import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { DEFAULT_JEO_COLUMNS, GAK_SUBTYPES, FILM_SUBTYPES } from '../../shared/jeopardy';
+import { ALL_TEAM_IDS, type TeamId } from '../../shared/types';
 
 // Film-kolonnerne til jeopardy, uden Filmklip (dem laver man i klip-valget)
 const FILM_OPTIONS = FILM_SUBTYPES.filter((x) => x !== 'Filmklip');
@@ -13,6 +14,13 @@ const DIFFICULTY = { 100: 'easy', 200: 'easy', 300: 'medium', 400: 'hard', 500: 
 export default function Jeopardy() {
   const { view, send } = useGame('qm');
   const [keys, setKeys] = useState<string[]>(DEFAULT_JEO_COLUMNS);
+  // Hold: 2 til 6, navne og spillere (valgfrit, adskilt med komma)
+  const [teams, setTeams] = useState<{ name: string; players: string }[]>([]);
+  useEffect(() => {
+    if (teams.length || !view) return;
+    const d = view.settings.defaultTeamNames;
+    setTeams(ALL_TEAM_IDS.slice(0, 2).map((t) => ({ name: d[t], players: '' })));
+  }, [view]);
   const [saved, setSaved] = useState<{ id: string; name: string; savedAt: number }[]>([]);
   // Egne spørgsmål til Året der Gak og Film
   const [column, setColumn] = useState('gak|' + GAK_SUBTYPES[0]);
@@ -29,7 +37,7 @@ export default function Jeopardy() {
 
   const build = async () => {
     if (!confirmReplace()) return;
-    await send('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: keys }] });
+    await send('game:new', { mode: 'free', teams: teams.map((t) => ({ name: t.name, players: t.players.split(',').map((x) => x.trim()).filter(Boolean) })), plan: [{ categoryId: 'jeopardy', jeoColumns: keys }] });
     navigate('/qm');
   };
 
@@ -58,6 +66,26 @@ export default function Jeopardy() {
         <button className="btn ghost sm" onClick={() => navigate('/')}>← Menu</button>
         <h1>🎯 Jeopardy</h1>
       </header>
+
+      <section className="panel">
+        <h3>Hold ({teams.length})</h3>
+        <div className="row wrap" style={{ marginBottom: 12 }}>
+          <button className="btn sm" disabled={teams.length <= 2} onClick={() => setTeams(teams.slice(0, -1))}>– Fjern hold</button>
+          <button className="btn sm gold" disabled={teams.length >= 6} onClick={() => setTeams([...teams, { name: 'Hold ' + (teams.length + 1), players: '' }])}>+ Tilføj hold</button>
+        </div>
+        <div className="teams-grid">
+          {teams.map((t, i) => (
+            <div key={i} className={`team-box ${ALL_TEAM_IDS[i] as TeamId}`} style={{ padding: 12, borderRadius: 14 }}>
+              <label style={{ display: 'block' }}>Holdnavn
+                <input className="search" style={{ width: '100%' }} value={t.name} onChange={(e) => setTeams(teams.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+              </label>
+              <label style={{ display: 'block', marginTop: 8 }}>Spillere (valgfrit, adskilt med komma)
+                <input className="search" style={{ width: '100%' }} value={t.players} placeholder="Anna, Bo, Carl" onChange={(e) => setTeams(teams.map((x, j) => (j === i ? { ...x, players: e.target.value } : x)))} />
+              </label>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="panel">
         <h3>Vælg kolonnerne</h3>
