@@ -696,8 +696,8 @@ function Top5Board({ view }: { view: ClientView }) {
             style['--dy'] = `${v.dy}vh`;
             Object.assign(style, {
               animationName: `t5slide, v${v.k}`,
-              animationDuration: '1.2s, 1.4s',
-              animationDelay: '0.3s, 1.6s',
+              animationDuration: '1.2s, 1.2s',
+              animationDelay: '0.3s, 0.3s',
               animationFillMode: 'both, both',
             });
           } else {

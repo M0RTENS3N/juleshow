@@ -1172,7 +1172,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .top5-row.mover { animation-name: t5hop; animation-duration: 1.2s; animation-fill-mode: both; animation-timing-function: ease-in-out; }
 .top5-row .scene { position: absolute; right: 18vw; top: 50%; font-size: 8vh; line-height: 1; opacity: 0; pointer-events: none; transform: translateY(-50%); }
 .top5-row.victim { animation-fill-mode: both; animation-duration: 1.4s; animation-timing-function: ease-in-out; }
-.top5-row .scene { animation-fill-mode: both; animation-delay: 1.6s; animation-duration: 1.4s; }
+.top5-row .scene { animation-fill-mode: both; animation-delay: 0.3s; animation-duration: 1.2s; }
 /* 1 hammer */
 .top5-row.victim.s1 { animation-name: v1; }
 .top5-row .scene.s1 { animation-name: e1; }
