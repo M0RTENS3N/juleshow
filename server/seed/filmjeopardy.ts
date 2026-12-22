@@ -1,4 +1,4 @@
-import { maker, E, M, H, REMOVED_SEED_IDS } from './util';
+import { maker, keep, E, M, H, REMOVED_SEED_IDS } from './util';
 
 // Film-jeopardy: fem kolonner med 100–500 point. Sværhedsgraden stiger med point.
 // Filmklip: YouTube-klip, 5 sekunder hver. Alle gamle spørgsmål (filmjeopardy-001 til -040) fjernes.
@@ -6,7 +6,9 @@ for (let i = 1; i <= 40; i++) REMOVED_SEED_IDS.push('filmjeopardy-' + String(i).
 
 const q = maker('filmjeopardy', 'fjp');
 
-export const FILMJEOPARDY = [
+const qe = maker('filmjeopardy', 'fjpe');
+
+export const FILMJEOPARDY = keep([
   // Citater
   q('open', E, 'Hvilken film er citatet fra? "I\'ll be back."', 'Terminator', { subtype: 'Citater', points: 100 }),
   q('open', E, 'Hvilken film er citatet fra? "Here\'s looking at you, kid."', 'Casablanca', { subtype: 'Citater', points: 200 }),
@@ -15,11 +17,11 @@ export const FILMJEOPARDY = [
   q('open', H, 'Hvilken film er citatet fra? "Fasten your seatbelts, it\'s going to be a bumpy night."', 'Alt om Eva (All About Eve)', { subtype: 'Citater', points: 500 }),
 
   // Emojis
-  q('open', E, 'Hvilken film er det? 🦁👑🌅', 'Løvernes Konge (The Lion King)', { subtype: 'Emojis', points: 100 }),
-  q('open', E, 'Hvilken film er det? 🚢🧊💔', 'Titanic', { subtype: 'Emojis', points: 200 }),
-  q('open', M, 'Hvilken film er det? 🦈🏖️🎶', 'Dødens Gab (Jaws)', { subtype: 'Emojis', points: 300 }),
-  q('open', M, 'Hvilken film er det? 🧙‍♂️💍🌋', 'Ringenes Herre (The Lord of the Rings)', { subtype: 'Emojis', points: 400 }),
-  q('open', H, 'Hvilken film er det? 🧞🪔🐒', 'Aladdin', { subtype: 'Emojis', points: 500 }),
+  q.removed(),
+  q.removed(),
+  q.removed(),
+  q.removed(),
+  q.removed(),
 
   // Beskrivelse
   q('open', E, 'Hvilken film handler om en lille robot, der samler affald på en øde planet og bliver forelsket i en robot, der leder efter tegn på liv?', 'WALL·E', { subtype: 'Beskrivelse', points: 100 }),
@@ -48,7 +50,48 @@ export const FILMJEOPARDY = [
   q('open', M, 'Hvilken film er klippet fra?', "Ærlighed ved Første Hik", { subtype: 'Filmklip', points: 200 }),
   q('open', M, 'Hvilken film er klippet fra?', "James Bond: No Time to Die", { subtype: 'Filmklip', points: 300 }),
   q('open', M, 'Hvilken film er klippet fra?', "Adams æbler", { subtype: 'Filmklip', points: 100 }),
-];
+  // Emoji-spørgsmål (40): 8 pr. pointværdi
+  qe('open', E, 'Hvilken film er det? ✨🚗💡', 'Blinkende lygter', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 👨🍎🍎', 'Adams æbler', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🤡🎪😂', 'Klovn', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🍺🍻🥴', 'Druk', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🦇🌑🛡️', 'The Dark Knight', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🍺🤕🌅', 'The Hangover', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 😈👗👠', 'The Devil Wears Prada', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🥶❄️🧊', 'Frozen', { subtype: 'Emojis', points: 100 }),
+  qe('open', E, 'Hvilken film er det? 🟢🔪🥩', 'De grønne slagtere', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 👨‍👨‍👦🐓🥚', 'Mænd & høns', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🏹🎯🦌', 'Jagten', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🎓🍻🎉', 'Klassefesten', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🌀💭🛏️', 'Inception', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🌌⭐🚀', 'Interstellar', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🔪🧾🩸', 'Kill Bill', { subtype: 'Emojis', points: 200 }),
+  qe('open', E, 'Hvilken film er det? 🏎️💨😡', 'The Fast and the Furious', { subtype: 'Emojis', points: 200 }),
+  qe('open', M, 'Hvilken film er det? 👩📦🔒', 'Kvinden i buret', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 🍾🌊📩', 'Flaskepost fra P', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 👑💍❤️', 'En kongelig affære', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 🥷🧵⭐', 'Ternet Ninja', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 🐺🏙️💵', 'The Wolf of Wall Street', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 🏃‍♂️🔎😊', 'The Pursuit of Happyness', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 👑🗣️🎤', 'The King\'s Speech', { subtype: 'Emojis', points: 300 }),
+  qe('open', M, 'Hvilken film er det? 👥🌐📱', 'The Social Network', { subtype: 'Emojis', points: 300 }),
+  qe('open', H, 'Hvilken film er det? ⚖️🐎🏇', 'Retfærdighedens ryttere', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 🦃🔪🩸', 'Fasandræberne', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 🇮🇹📚👨‍🏫', 'Italiensk for begyndere', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 👨‍👨‍👦3️⃣💰', 'Alle for tre', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 🟢🚶‍♂️🛣️', 'The Green Mile', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 🏨👑🇭🇺', 'The Grand Budapest Hotel', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? 🎭🧩🎮', 'The Imitation Game', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? ⭐👶🎤', 'A Star Is Born', { subtype: 'Emojis', points: 400 }),
+  qe('open', H, 'Hvilken film er det? ⚖️👨‍⚖️❌', 'Den skyldige', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 👬❤️👨‍👦', 'Brødre', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 🩸🔗👨‍👦', 'Blodsbånd', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 😢🌳🏡', 'Sorgenfri', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 🚫🌍👴', 'No Country for Old Men', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 🌍⬇️🍎', 'Gravity', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? 🏚️🐕💰', 'Slumdog Millionaire', { subtype: 'Emojis', points: 500 }),
+  qe('open', H, 'Hvilken film er det? ⭐💔✨', 'The Fault in Our Stars', { subtype: 'Emojis', points: 500 }),
+]);
 
 // Filmklip: YouTube-links og klippets start og slut (sekunder). Så de følger med i et nyt spil.
 const CLIPS: Record<string, { src: string; start: number; end: number }> = {

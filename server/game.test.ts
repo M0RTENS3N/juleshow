@@ -820,3 +820,12 @@ describe('jeopardy: skift felt og gem quiz', () => {
     expect(g2.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
   });
 });
+
+describe('film-jeopardy: emoji-spørgsmål', () => {
+  it('der er 40 emoji-spørgsmål, 8 pr. pointværdi, og de gamle er væk', () => {
+    const emo = store.listQuestions('filmjeopardy').filter((q) => q.subtype === 'Emojis');
+    expect(emo.length).toBe(40);
+    for (const p of [100, 200, 300, 400, 500]) expect(emo.filter((q) => q.points === p).length).toBe(8);
+    expect(emo.every((q) => q.id.startsWith('fjpe-'))).toBe(true);
+  });
+});
