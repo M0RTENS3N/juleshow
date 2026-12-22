@@ -14,6 +14,7 @@ import { roundIntro } from '../../shared/scripts';
 import { BoardPanel } from '../components/Board';
 import { songCatNames } from '../../shared/music';
 import { SongCatPicker } from '../components/SongCatPicker';
+import { TeamsEditor, toPayload, toRows, type TeamRow } from '../components/TeamsEditor';
 import { clipLabel, isClip, youtubeId } from '../components/Clip';
 
 export async function openTV() {
@@ -249,6 +250,9 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
   const [pick, setPick] = useState<{ col: number; row: number } | null>(null);
   const [options, setOptions] = useState<{ id: string; label: string; answer: string; points?: number; song?: Song }[]>([]);
   const [search, setSearch] = useState('');
+  // Antal hold og navne kan rettes, før tavlen er startet
+  const [teamsOpen, setTeamsOpen] = useState(false);
+  const [teamRows, setTeamRows] = useState<TeamRow[]>([]);
   useEffect(() => {
     if (!pick || !jeo) return;
     const key = jeo.columns[pick.col]?.key ?? '';
@@ -267,6 +271,7 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
   }, [q?.id, active?.col, active?.row]);
   if (!jeo) return <div className="panel"><p>Tavlen er ikke klar. Gå til runden igen.</p></div>;
   const rows = jeo.columns[0]?.cells.length ?? 0;
+  const canChangeTeams = st.phase === 'roundIntro' && !jeo.columns.some((c) => c.cells.some((x) => x.used));
   // Hvad der ligger på det valgte felt nu, så man kan se hvad der skal rettes
   const picked = pick ? jeo.columns[pick.col]?.cells[pick.row] : undefined;
   const pickedId = picked?.questionId ?? (picked?.songId ? 'song:' + picked.songId : null);
@@ -280,7 +285,16 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
         <div className="row wrap">
           <button className={`btn sm ${edit ? 'gold' : ''}`} onClick={() => { setEdit(!edit); setPick(null); }}>{edit ? '✓ Færdig med at redigere' : '✏️ Redigér felter'}</button>
           <button className="btn sm" onClick={() => { const name = prompt('Navn på quizzen?'); if (name) send('quiz:save', { name }); }}>💾 Gem quizzen</button>
+          {canChangeTeams && <button className="btn sm" onClick={() => { setTeamRows(toRows(st.teamIds.map((t) => st.teams[t]))); setTeamsOpen(!teamsOpen); }}>👥 Hold ({st.teamIds.length})</button>}
         </div>
+        {canChangeTeams && teamsOpen && (
+          <div style={{ marginTop: 12 }}>
+            <TeamsEditor teams={teamRows} onChange={setTeamRows} />
+            <div className="row" style={{ marginTop: 10 }}>
+              <button className="btn sm gold" onClick={() => { send('teams:set', { teams: toPayload(teamRows) }); setTeamsOpen(false); }}>Gem hold</button>
+            </div>
+          </div>
+        )}
         <div className="jeo-qm" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
           {jeo.columns.map((c) => <div key={c.name} className="jeo-qm-head">{c.name}</div>)}
           {Array.from({ length: rows }, (_, r) =>

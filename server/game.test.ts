@@ -820,6 +820,18 @@ describe('jeopardy: skift felt og gem quiz', () => {
     expect(g2.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
   });
 
+  it('antal hold kan ændres i tavlen før start, men ikke når et felt er spillet', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: ['gak:Politik'] }] });
+    expect(g.state.phase).toBe('roundIntro');
+    expect(g.dispatch('teams:set', { teams: [{ name: 'A', players: [] }, { name: 'B', players: [] }, { name: 'C', players: [] }] })).toBe(true);
+    expect(g.teamIds.length).toBe(3);
+    expect(g.state.teams[g.teamIds[2]].name).toBe('C');
+    expect(g.dispatch('teams:set', { teams: [{ name: 'Kun en', players: [] }] })).toBe(false);
+    g.state.jeopardy!.columns[0].cells[0].used = true;
+    expect(g.dispatch('teams:set', { teams: [{ name: 'A', players: [] }, { name: 'B', players: [] }] })).toBe(false);
+    expect(g.teamIds.length).toBe(3);
+  });
+
   it('antal hold i en gemt quiz kan rettes, og ældre quizzer uden hold virker stadig', () => {
     g.dispatch('game:new', { mode: 'free', teams: [{ name: 'A', players: [] }, { name: 'B', players: [] }, { name: 'C', players: [] }], plan: [{ categoryId: 'jeopardy', jeoColumns: ['gak:Politik'] }] });
     g.dispatch('quiz:save', { name: 'Holdquiz' });

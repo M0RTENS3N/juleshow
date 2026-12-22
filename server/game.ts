@@ -977,6 +977,32 @@ export class GameEngine {
         break;
       }
 
+      case 'teams:set': {
+        // Antal hold og navne kan ændres, før tavlen er startet (ingen felter er spillet endnu)
+        const jeo = st.jeopardy;
+        const list = Array.isArray(p.teams) ? p.teams.slice(0, 6) : [];
+        if (!jeo || st.phase !== 'roundIntro' || list.length < 2 || list.length > 6) return false;
+        if (jeo.columns.some((c) => c.cells.some((x) => x.used))) return false;
+        const ids = ALL_TEAM_IDS.slice(0, list.length);
+        const teams = {} as GameState['teams'];
+        ids.forEach((id, i) => {
+          const o = list[i] ?? {};
+          teams[id] = {
+            id,
+            name: String(o.name ?? '').trim().slice(0, 40) || this.settings.defaultTeamNames[id],
+            score: 0,
+            players: (Array.isArray(o.players) ? o.players : []).map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20),
+          };
+        });
+        st.teams = teams;
+        st.teamIds = ids;
+        st.board.pos = Object.fromEntries(ids.map((t) => [t, 0]));
+        // Spillere på et hold, der er fjernet, flyttes til et af de nye hold
+        st.players.forEach((pl, i) => {
+          if (pl.team && !ids.includes(pl.team)) pl.team = ids[i % ids.length];
+        });
+        break;
+      }
       case 'teams:update':
         for (const t of this.teamIds) {
           if (p[t]?.name !== undefined) st.teams[t].name = String(p[t].name);
