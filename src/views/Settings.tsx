@@ -310,21 +310,26 @@ function MusicSettings({ s, save }: P) {
                 <td><input defaultValue={song.artist} onBlur={(e) => e.target.value !== song.artist && updateSong({ ...song, artist: e.target.value })} /></td>
                 <td><input type="number" style={{ width: 70 }} defaultValue={song.year} onBlur={(e) => updateSong({ ...song, year: +e.target.value })} /></td>
                 <td><input style={{ width: 90 }} placeholder="jul, dansk" defaultValue={(song.tags ?? []).join(', ')} onBlur={(e) => updateSong({ ...song, tags: e.target.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) })} /></td>
-                <td className="nowrap">
-                  {SONG_CATEGORIES.map((c) => {
-                    const on = !!song.categories?.includes(c.id);
-                    const auto = c.match({ ...song, categories: [] });
-                    return (
-                      <button
-                        key={c.id}
-                        className={`songcat ${on ? 'on' : ''}`}
-                        title={`${c.name}${auto && !on ? ' (automatisk ud fra tags/år)' : ''}`}
-                        onClick={() => updateSong({ ...song, categories: on ? (song.categories ?? []).filter((x) => x !== c.id) : [...(song.categories ?? []), c.id] })}
-                      >
-                        {c.icon}{auto && !on ? '·' : ''}
-                      </button>
-                    );
-                  })}
+                <td>
+                  <details className="cat-dd">
+                    <summary>{song.categories?.length ? `${song.categories.length} valgt` : 'Vælg kategorier'}</summary>
+                    <div className="cat-list">
+                      {SONG_CATEGORIES.map((c) => {
+                        const on = !!song.categories?.includes(c.id);
+                        const auto = c.match({ ...song, categories: [] });
+                        return (
+                          <label key={c.id} className={`cat-item ${on ? 'on' : ''}`} title={auto && !on ? 'Passer automatisk ud fra tags/år' : c.name}>
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              onChange={() => updateSong({ ...song, categories: on ? (song.categories ?? []).filter((x) => x !== c.id) : [...(song.categories ?? []), c.id] })}
+                            />
+                            <span>{c.icon} {c.name}{auto && !on ? ' ·' : ''}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </details>
                 </td>
                 <td><input placeholder="spotify:track:…" defaultValue={song.spotifyUri ?? ''} onBlur={(e) => updateSong({ ...song, spotifyUri: e.target.value.trim() || undefined })} /></td>
                 <td>

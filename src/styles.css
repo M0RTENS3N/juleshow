@@ -1266,3 +1266,15 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .songs-table td:nth-child(10) { flex: 0 0 110px; }
 .songs-table td:nth-child(11) { flex: 1 1 100%; display: flex; gap: 6px; flex-wrap: wrap; }
 .songs-table td input:not([type="checkbox"]):not([type="number"]) { width: 100%; min-width: 0 !important; }
+
+/* Sangliste: kategorier som rullemenu i stedet for en række knapper */
+.cat-dd { position: relative; }
+.cat-dd > summary { list-style: none; cursor: pointer; padding: 8px 12px; border-radius: 12px; background: #ffffff0d; border: 1px solid #ffffff1c; font-weight: 700; font-size: 13px; color: #d9dfff; user-select: none; }
+.cat-dd > summary::-webkit-details-marker { display: none; }
+.cat-dd > summary::after { content: ' ▾'; color: #ffd84d; }
+.cat-dd[open] > summary { border-color: #ffd84d88; }
+.cat-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 260px; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 14px; background: #161b40f5; border: 1px solid #ffffff22; box-shadow: 0 14px 40px #000a; }
+.cat-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; color: #d9dfff; }
+.cat-item:hover { background: #ffffff12; }
+.cat-item.on { background: linear-gradient(90deg, #3e7bfa33, #6b5cff1a); color: #fff; font-weight: 700; }
+.cat-item input { width: 16px; height: 16px; accent-color: #3e7bfa; margin: 0; }
