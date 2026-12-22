@@ -1278,3 +1278,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .cat-item:hover { background: #ffffff12; }
 .cat-item.on { background: linear-gradient(90deg, #3e7bfa33, #6b5cff1a); color: #fff; font-weight: 700; }
 .cat-item input { width: 16px; height: 16px; accent-color: #3e7bfa; margin: 0; }
+
+/* Automatiske kategorier: krydset af, men låst og grå, så de ikke kan fjernes */
+.cat-item.auto { opacity: .55; cursor: not-allowed; }
+.cat-item.auto input { cursor: not-allowed; }

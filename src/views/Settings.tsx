@@ -318,13 +318,14 @@ function MusicSettings({ s, save }: P) {
                         const on = !!song.categories?.includes(c.id);
                         const auto = c.match({ ...song, categories: [] });
                         return (
-                          <label key={c.id} className={`cat-item ${on ? 'on' : ''}`} title={auto && !on ? 'Passer automatisk ud fra tags/år' : c.name}>
+                          <label key={c.id} className={`cat-item ${on || auto ? 'on' : ''} ${auto ? 'auto' : ''}`} title={auto ? 'Passer automatisk ud fra tags/år – kan ikke fjernes' : c.name}>
                             <input
                               type="checkbox"
-                              checked={on}
+                              checked={on || auto}
+                              disabled={auto}
                               onChange={() => updateSong({ ...song, categories: on ? (song.categories ?? []).filter((x) => x !== c.id) : [...(song.categories ?? []), c.id] })}
                             />
-                            <span>{c.icon} {c.name}{auto && !on ? ' ·' : ''}</span>
+                            <span>{c.icon} {c.name}</span>
                           </label>
                         );
                       })}
