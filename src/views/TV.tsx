@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import type { ClientView, PublicQuestion, TeamId } from '../../shared/types';
 import { turnTeam, jeoTurnTeam } from '../../shared/types';
 import { TEAM_HEX } from '../../shared/board';
@@ -657,6 +657,21 @@ const TOP5_SCENES = 8;
 /** Højden af én række på top 5 (ca.), så glidningen passer */
 const TOP5_STEP_VH = 13.5;
 
+/** Tegnede historier (ikke emojis), så de vises uanset skrifttype. Ramte karakter reagerer også. */
+function SceneGraphic({ k }: { k: number }) {
+  const svg: Record<number, ReactElement> = {
+    1: (<><rect x="44" y="20" width="12" height="60" fill="#8b5a2b" /><rect x="20" y="10" width="60" height="22" rx="4" fill="#9aa3b5" stroke="#000" strokeWidth="3" /></>),
+    2: (<path d="M8 80 Q30 18 50 58 T92 28" stroke="#c9a46b" strokeWidth="8" fill="none" strokeLinecap="round" />),
+    3: (<><path d="M50 6 L68 60 L32 60 Z" fill="#e5484d" stroke="#000" strokeWidth="3" /><circle cx="50" cy="40" r="7" fill="#fff" stroke="#000" strokeWidth="3" /><path d="M38 60 L50 96 L62 60 Z" fill="#ffd21f" /></>),
+    4: (<path d="M12 34 Q50 96 88 34 Q55 62 12 34 Z" fill="#ffd21f" stroke="#000" strokeWidth="3" />),
+    5: (<><circle cx="50" cy="40" r="30" fill="#e5484d" stroke="#000" strokeWidth="4" /><rect x="32" y="62" width="36" height="28" rx="7" fill="#fff" stroke="#000" strokeWidth="4" /></>),
+    6: (<><rect x="46" y="6" width="8" height="66" fill="#d9e2f2" stroke="#000" strokeWidth="2" /><rect x="30" y="72" width="40" height="8" fill="#8b5a2b" /><rect x="44" y="80" width="12" height="14" fill="#8b5a2b" /></>),
+    7: (<><rect x="28" y="6" width="8" height="88" fill="#a5743f" /><rect x="64" y="6" width="8" height="88" fill="#a5743f" /><rect x="28" y="26" width="44" height="6" fill="#a5743f" /><rect x="28" y="48" width="44" height="6" fill="#a5743f" /><rect x="28" y="70" width="44" height="6" fill="#a5743f" /></>),
+    8: (<><ellipse cx="50" cy="38" rx="26" ry="32" fill="#ff3df0" stroke="#000" strokeWidth="3" /><path d="M50 70 Q45 80 52 94" stroke="#000" strokeWidth="2" fill="none" /></>),
+  };
+  return <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">{svg[k]}</svg>;
+}
+
 function Top5Board({ view }: { view: ClientView }) {
   const all = [...view.state.players].sort((a, b) => b.score - a.score);
   const rankOf: Record<string, number> = Object.fromEntries(all.map((p, i) => [p.id, i + 1]));
@@ -709,6 +724,7 @@ function Top5Board({ view }: { view: ClientView }) {
               {p.avatar ? <img src={p.avatar} alt="" /> : <span className="top5-init">{p.name.slice(0, 1).toUpperCase()}</span>}
               <b>{p.name}</b>
               {m && <small className="top5-move">▲ {m.from} → {m.to}</small>}
+              {v && <span className={`scene s${v.k}`}><SceneGraphic k={v.k} /></span>}
               <strong>{p.score}</strong>
             </div>
           );

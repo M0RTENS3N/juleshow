@@ -1227,3 +1227,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .top5-row.victim.s6 > img, .top5-row.victim.s6 > .top5-init { animation: v6 1.2s ease-in-out 0.3s both; }
 .top5-row.victim.s7 > img, .top5-row.victim.s7 > .top5-init { animation: v7 1.2s ease-in-out 0.3s both; }
 .top5-row.victim.s8 > img, .top5-row.victim.s8 > .top5-init { animation: v8 1.2s ease-in-out 0.3s both; }
+
+/* Top 5: historiens grafik flyver ind fra karakterens venstre side og rammer */
+.top5-row .scene { position: absolute; left: 4vw; top: 50%; width: 10vh; height: 10vh; opacity: 0; pointer-events: none; z-index: 3; transform: translateY(-50%); animation: sHit 1.2s ease-in-out 0.3s both; }
+@keyframes sHit { 0% { opacity: 0; transform: translate(-40vw, -50%) rotate(-30deg); } 40% { opacity: 1; transform: translate(0, -50%) rotate(0); } 60% { opacity: 1; transform: translate(0, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(4vw, -50%) scale(1.3); } }
