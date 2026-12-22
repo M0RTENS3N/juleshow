@@ -300,7 +300,7 @@ function MusicSettings({ s, save }: P) {
           <small className="muted">Viser {shown.length} af {songs.length}</small>
           <button className="btn sm ghost" onClick={() => setFilt({ text: '', cat: '', quiz: 'alle', noChorus: false })}>Nulstil</button>
         </div>
-        <table className="qtable">
+        <table className="qtable songs-table">
           <thead><tr><th>Quiz</th><th>Titel</th><th>Kunstner</th><th>År</th><th>Tags</th><th>Kategorier</th><th>Spotify</th><th>Lokal fil</th><th>Start (sek)</th><th>Omkvæd (sek)</th><th /></tr></thead>
           <tbody>
             {shown.map((song) => (

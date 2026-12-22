@@ -1247,3 +1247,22 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .qtable td input:not([type="checkbox"]):not([type="number"]) { min-width: 170px; width: 100%; }
 .qtable td input[type="number"] { width: 72px; }
 .qtable td select { min-width: 70px; }
+
+/* Sangliste i indstillinger: hver sang er et kort, og alt står pakket i rækker */
+.songs-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; min-width: 0 !important; border-spacing: 0 !important; width: 100%; }
+.songs-table thead { display: none; }
+.songs-table tbody { display: contents; }
+.songs-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(180deg, #ffffff0c, #ffffff05); border: 1px solid #ffffff14; box-shadow: 0 6px 18px #0004; }
+.songs-table tbody tr td { border: 0 !important; padding: 0 !important; background: none !important; }
+.songs-table td:nth-child(1) { flex: 0 0 auto; }
+.songs-table td:nth-child(2) { flex: 1 1 40%; min-width: 0; }
+.songs-table td:nth-child(3) { flex: 1 1 30%; min-width: 0; }
+.songs-table td:nth-child(4) { flex: 0 0 96px; }
+.songs-table td:nth-child(5) { flex: 1 1 40%; min-width: 0; }
+.songs-table td:nth-child(6) { flex: 1 1 100%; }
+.songs-table td:nth-child(7) { flex: 1 1 55%; min-width: 0; }
+.songs-table td:nth-child(8) { flex: 1 1 35%; min-width: 0; }
+.songs-table td:nth-child(9) { flex: 0 0 96px; }
+.songs-table td:nth-child(10) { flex: 0 0 110px; }
+.songs-table td:nth-child(11) { flex: 1 1 100%; display: flex; gap: 6px; flex-wrap: wrap; }
+.songs-table td input:not([type="checkbox"]):not([type="number"]) { width: 100%; min-width: 0 !important; }
