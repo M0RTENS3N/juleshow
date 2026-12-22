@@ -3,7 +3,7 @@ import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { TEAM_HEX } from '../../shared/board';
 import { PollBars } from '../components/JoinQr';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CategoryId, ClientView, PublicQuestion, TeamId } from '../../shared/types';
+import type { CategoryId, ClientView, PublicQuestion, Song, TeamId } from '../../shared/types';
 import { TEAM_COLOR_NAME, TEAM_KEYS, turnTeam, jeoTurnTeam, buzzSpeedPoints } from '../../shared/types';
 import { MODE_INFO, isJeopardyCat } from '../../shared/categories';
 import { api, useCountdown, useGame, type Send } from '../lib/socket';
@@ -247,7 +247,8 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
   // Redigér felterne: klik på et felt for at vælge et andet spørgsmål eller en anden sang
   const [edit, setEdit] = useState(false);
   const [pick, setPick] = useState<{ col: number; row: number } | null>(null);
-  const [options, setOptions] = useState<{ id: string; label: string; answer: string; points?: number }[]>([]);
+  const [options, setOptions] = useState<{ id: string; label: string; answer: string; points?: number; song?: Song }[]>([]);
+  const [search, setSearch] = useState('');
   useEffect(() => {
     if (!pick || !jeo) return;
     const key = jeo.columns[pick.col]?.key ?? '';
@@ -294,14 +295,31 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
       {edit && pick && (
         <div className="panel">
           <h3>Vælg til feltet: {jeo.columns[pick.col]?.name} · {jeo.columns[pick.col]?.cells[pick.row]?.points} point</h3>
+          <input className="search" placeholder="Søg i listen…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: '100%', marginBottom: 10 }} />
           {options.length === 0 && <p className="muted">Ingen muligheder i denne kategori.</p>}
           <div className="pick-list">
-            {options.map((o) => (
-              <div key={o.id} className="pick-row">
-                <div><b>{o.label}</b><small>{o.answer}{o.points ? ` · ${o.points} p` : ''}</small></div>
-                <button className="btn sm gold" onClick={() => { send('jeo:swap', { col: pick.col, row: pick.row, id: o.id }); setPick(null); }}>Vælg</button>
-              </div>
-            ))}
+            {options
+              .filter((o) => {
+                const t = search.trim().toLowerCase();
+                return !t || o.label.toLowerCase().includes(t) || o.answer.toLowerCase().includes(t);
+              })
+              .map((o) => (
+                <div key={o.id} className="pick-row">
+                  <div>
+                    <b>{o.label}</b>
+                    <small>{o.answer}{o.points ? ` · ${o.points} p` : ''}</small>
+                  </div>
+                  <div className="row">
+                    {o.song && (
+                      <>
+                        <button className="btn sm" title="Afspil 15 sekunder" onClick={() => music.play(o.song!, 15)}>▶ Hør</button>
+                        <button className="btn sm ghost" title="Stop" onClick={() => music.stop()}>■</button>
+                      </>
+                    )}
+                    <button className="btn sm gold" onClick={() => { send('jeo:swap', { col: pick.col, row: pick.row, id: o.id }); setPick(null); }}>Vælg</button>
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       )}

@@ -7,7 +7,7 @@ import { DEFAULT_JEO_COLUMNS, JEO_COLUMNS, JEO_POINTS, JEO_SECONDS, LEGACY_JEO_C
 import type { Store } from './db';
 import { SONG_CATEGORIES, songMatches } from '../shared/music';
 import { squareType, CARD_DECK } from '../shared/board';
-import type { CardKind, SavedQuiz } from '../shared/types';
+import type { CardKind, SavedQuiz, Song } from '../shared/types';
 import { buzzSpeedPoints, jeoTurnTeam } from '../shared/types';
 import { loadSettings, saveSettings } from './settings';
 
@@ -436,13 +436,14 @@ export class GameEngine {
   }
 
   /** Jeopardy: de spørgsmål og sange, der kan stå på et felt i en kolonne (til at skifte et felt) */
-  jeoOptions(key: string): { id: string; label: string; answer: string; points?: number }[] {
+  jeoOptions(key: string): { id: string; label: string; answer: string; points?: number; song?: Song }[] {
     const songCat = key.startsWith('song:') ? SONG_CATEGORIES.find((c) => 'song:' + c.id === key) : undefined;
     if (songCat) {
       return this.store.listSongs().filter((x) => songCat.match(x)).map((x) => ({
         id: 'song:' + x.id,
         label: `${x.title} – ${x.artist}`,
         answer: this.resolveQuestion('song:' + x.id)?.answer ?? '',
+        song: x,
       }));
     }
     const subtype = key.slice(key.indexOf(':') + 1);
