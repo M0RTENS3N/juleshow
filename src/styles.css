@@ -1217,3 +1217,13 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 
 /* Top 5: glidningen – rækken starter på sin gamle plads (--dy) og glider til den nye */
 @keyframes t5slide { 0% { translate: 0 var(--dy); } 65% { translate: 0 calc(var(--dy) * -0.08); } 100% { translate: 0 0; } }
+
+/* Top 5: karakteren reagerer selv – ingen emojis */
+.top5-row.victim.s1 > img, .top5-row.victim.s1 > .top5-init { animation: v1 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s2 > img, .top5-row.victim.s2 > .top5-init { animation: v2 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s3 > img, .top5-row.victim.s3 > .top5-init { animation: v3 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s4 > img, .top5-row.victim.s4 > .top5-init { animation: v4 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s5 > img, .top5-row.victim.s5 > .top5-init { animation: v5 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s6 > img, .top5-row.victim.s6 > .top5-init { animation: v6 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s7 > img, .top5-row.victim.s7 > .top5-init { animation: v7 1.2s ease-in-out 0.3s both; }
+.top5-row.victim.s8 > img, .top5-row.victim.s8 > .top5-init { animation: v8 1.2s ease-in-out 0.3s both; }
