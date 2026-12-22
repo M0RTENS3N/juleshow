@@ -1282,3 +1282,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Automatiske kategorier: krydset af, men låst og grå, så de ikke kan fjernes */
 .cat-item.auto { opacity: .55; cursor: not-allowed; }
 .cat-item.auto input { cursor: not-allowed; }
+
+/* Jeopardy: tema over kolonnerne, og plads nederst til holdenes point */
+.jeo-theme { display: block; font-size: .45em; letter-spacing: .18em; text-transform: uppercase; opacity: .75; margin-bottom: .2em; }
+.tv-main:has(.jeo-wrap) { inset: 11vh 4vw 24vh; }

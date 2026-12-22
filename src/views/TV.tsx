@@ -23,7 +23,10 @@ export default function TV() {
   // Browsere tillader først lyd, når der er klikket/tastet i vinduet
   const [activated, setActivated] = useState(false);
   useEffect(() => {
-    const on = () => setActivated(true);
+    const on = () => {
+      setActivated(true);
+      keepAudioAlive();
+    };
     window.addEventListener('pointerdown', on, { once: true });
     window.addEventListener('keydown', on, { once: true });
     return () => {
@@ -216,6 +219,9 @@ function TurnBanner({ view }: { view: ClientView }) {
   return null;
 }
 
+/** Tema over hver kolonne: musik, Året der Gak eller film */
+const JEO_THEME: Record<string, string> = { song: 'Musik', gak: 'Året der Gak', film: 'Film' };
+
 function JeopardyBoard({ view }: { view: ClientView }) {
   const jeo = view.state.jeopardy;
   if (!jeo) return null;
@@ -224,7 +230,12 @@ function JeopardyBoard({ view }: { view: ClientView }) {
     <div className="jeo-wrap">
     <div className="jeo-turn">🎯 Tur: {view.state.teams[jeoTurnTeam(view.state)].name}</div>
     <div className="jeo-board" style={{ gridTemplateColumns: `repeat(${jeo.columns.length}, 1fr)` }}>
-      {jeo.columns.map((c, ci) => <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's', fontSize: Math.max(1.1, Math.min(2.2, 14 / jeo.columns.length)) + 'vw' }}>{c.name}</div>)}
+      {jeo.columns.map((c, ci) => (
+        <div key={c.name} className="jeo-head" style={{ animationDelay: ci * 0.08 + 's', fontSize: Math.max(1.1, Math.min(2.2, 14 / jeo.columns.length)) + 'vw' }}>
+          <small className="jeo-theme">{JEO_THEME[(c.key ?? '').split(':')[0]] ?? ''}</small>
+          {c.name}
+        </div>
+      ))}
       {Array.from({ length: rows }, (_, r) =>
         jeo.columns.map((c, ci) => {
           const cell = c.cells[r];
@@ -639,6 +650,20 @@ function PlayerRanking({ view }: { view: ClientView }) {
 }
 
 /** Alle mod alle: top 5 vises i et stort overlay efter hvert svar */
+/** Fjernsynets lydudgang går i dvale efter en stilhed. En næsten lydløs tone holder den vågen. */
+let keepAlive: AudioContext | null = null;
+function keepAudioAlive() {
+  if (keepAlive) return;
+  const ctx = new AudioContext();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = 40;
+  gain.gain.value = 0.0005;
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  keepAlive = ctx;
+}
+
 /** Alle mod alle: placeringerne sidst top 5 blev vist – så vi kan se, hvem der er gået op */
 let lastTop5Ranks: Record<string, number> = {};
 const TOP5_ANIMS = 8;

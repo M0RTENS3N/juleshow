@@ -767,3 +767,11 @@ describe('sangtider', () => {
     expect(store.listSongs().filter((s) => (s.chorusMs ?? 0) > 0).length).toBeGreaterThanOrEqual(370);
   });
 });
+
+describe('filmklip', () => {
+  it('de fem YouTube-klip er med i det nye spørgsmålsbibliotek', () => {
+    expect(store.getQuestion('fjp-029')!.answer).toBe('James Bond: No Time to Die');
+    expect(store.getQuestion('fjp-029')!.media).toMatchObject({ kind: 'youtube', start: 308.1, end: 327.3 });
+    expect(store.listQuestions('filmjeopardy').filter((q) => q.media?.kind === 'youtube').length).toBe(5);
+  });
+});

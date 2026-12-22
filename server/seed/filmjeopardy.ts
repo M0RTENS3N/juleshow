@@ -49,3 +49,16 @@ export const FILMJEOPARDY = [
   q('open', M, 'Hvilken film er klippet fra?', "James Bond: No Time to Die", { subtype: 'Filmklip', points: 300 }),
   q('open', M, 'Hvilken film er klippet fra?', "Adams æbler", { subtype: 'Filmklip', points: 100 }),
 ];
+
+// Filmklip: YouTube-links og klippets start og slut (sekunder). Så de følger med i et nyt spil.
+const CLIPS: Record<string, { src: string; start: number; end: number }> = {
+  'fjp-026': { src: 'https://www.youtube.com/watch?v=d4y0GlZEikQ', start: 81.8, end: 105.3 },
+  'fjp-027': { src: 'https://www.youtube.com/watch?v=juIpbNu-3L8', start: 175, end: 213.4 },
+  'fjp-028': { src: 'https://www.youtube.com/watch?v=Ki3eC6FjAOI', start: 0, end: 2 },
+  'fjp-029': { src: 'https://www.youtube.com/watch?v=nM_KQNNe-E4', start: 308.1, end: 327.3 },
+  'fjp-030': { src: 'https://www.youtube.com/watch?v=MPFNRyADpN4', start: 9, end: 26 },
+};
+for (const x of FILMJEOPARDY) {
+  const c = CLIPS[x.id];
+  if (c) x.media = { kind: 'youtube', src: c.src, start: c.start, end: c.end };
+}
