@@ -197,7 +197,8 @@ export default function Setup() {
             // Når jeopardy er valgt, vises kun tavlen – de andre runder skjules helt
             if (blocked) return null;
             const c = view.categories.find((x) => x.id === p.categoryId)!;
-            const m = MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
+            // Jeopardy bruger ikke buzzeren – holdet med tur svarer
+            const m = c.id === 'jeopardy' ? { ...MODE_INFO.alternate, icon: '🎯', short: 'Holdet med tur svarer' } : MODE_INFO[s.categories[c.id]?.mode ?? c.mode];
             return (
               <li key={i} className={p.on ? 'on' : ''}>
                 <input
