@@ -172,7 +172,10 @@ app.post('/api/quizzes/import', (req, res) => {
     questionId: c?.questionId && store.getQuestion(String(c.questionId)) ? String(c.questionId) : null,
     songId: c?.songId && store.getSong(String(c.songId)) ? String(c.songId) : null,
   })));
-  const quiz = { id: 'q' + Date.now().toString(36), name: String(b.name).trim().slice(0, 60) || 'Importeret quiz', savedAt: Date.now(), keys: b.keys.map(String), cells };
+  const teams = Array.isArray(b.teams) && b.teams.length >= 2 && b.teams.length <= 6
+    ? b.teams.map((t: any) => ({ name: String(t?.name ?? '').trim().slice(0, 40) || 'Hold', players: (Array.isArray(t?.players) ? t.players : []).map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20) }))
+    : undefined;
+  const quiz = { id: 'q' + Date.now().toString(36), name: String(b.name).trim().slice(0, 60) || 'Importeret quiz', savedAt: Date.now(), keys: b.keys.map(String), cells, teams };
   const saved = (store.getKV('savedQuizzes') as unknown[]) ?? [];
   store.setKV('savedQuizzes', [...saved, quiz]);
   res.json(quiz);

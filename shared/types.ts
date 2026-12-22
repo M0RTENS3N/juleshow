@@ -231,6 +231,8 @@ export interface SavedQuiz {
   savedAt: number;
   keys: string[];
   cells: { songId: string | null; questionId: string | null }[][];
+  /** Holdene i quizzen (2 til 6). Mangler i ældre quizzer: så bruges de aktuelle hold */
+  teams?: { name: string; players: string[] }[];
 }
 
 export interface JeopardyState {

@@ -819,6 +819,24 @@ describe('jeopardy: skift felt og gem quiz', () => {
     expect(g2.dispatch('quiz:load', { id: saved[0].id })).toBe(true);
     expect(g2.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
   });
+
+  it('antal hold i en gemt quiz kan rettes, og ældre quizzer uden hold virker stadig', () => {
+    g.dispatch('game:new', { mode: 'free', teams: [{ name: 'A', players: [] }, { name: 'B', players: [] }, { name: 'C', players: [] }], plan: [{ categoryId: 'jeopardy', jeoColumns: ['gak:Politik'] }] });
+    g.dispatch('quiz:save', { name: 'Holdquiz' });
+    const id = store.getKV<any[]>('savedQuizzes')!.at(-1).id;
+    expect(store.getKV<any[]>('savedQuizzes')!.at(-1).teams.length).toBe(3);
+    expect(g.dispatch('quiz:teams', { id, teams: [{ name: 'Rød', players: ['Anna'] }, { name: 'Blå', players: [] }] })).toBe(true);
+    expect(g.dispatch('quiz:teams', { id, teams: [{ name: 'Kun en', players: [] }] })).toBe(false);
+    const g2 = new GameEngine(store, () => {}, now);
+    g2.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 2 }] });
+    expect(g2.dispatch('quiz:load', { id })).toBe(true);
+    expect(g2.state.teamIds.length).toBe(2);
+    expect(g2.state.teams[g2.state.teamIds[0]].name).toBe('Rød');
+    // En gammel quiz uden hold: den bruger de hold der er i gang
+    store.setKV('savedQuizzes', store.getKV<any[]>('savedQuizzes')!.map((x) => ({ ...x, teams: undefined })));
+    expect(g2.dispatch('quiz:load', { id })).toBe(true);
+    expect(g2.state.teamIds.length).toBe(2);
+  });
 });
 
 describe('film-jeopardy: emoji-spørgsmål', () => {

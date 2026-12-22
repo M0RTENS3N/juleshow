@@ -762,14 +762,28 @@ export class GameEngine {
           savedAt: this.now(),
           keys: jeo.columns.map((c) => c.key ?? ''),
           cells: jeo.columns.map((c) => c.cells.map((x) => ({ songId: x.songId ?? null, questionId: x.questionId ?? null }))),
+          teams: this.state.teamIds.map((t) => ({ name: this.state.teams[t].name, players: this.state.teams[t].players })),
         };
         this.store.setKV('savedQuizzes', [...saved, quiz]);
+        break;
+      }
+      case 'quiz:teams': {
+        // Rettet antal hold og holdnavne i en gemt quiz (2 til 6 hold)
+        const saved = this.store.getKV<SavedQuiz[]>('savedQuizzes') ?? [];
+        const quiz = saved.find((x) => x.id === p.id);
+        const list = Array.isArray(p.teams) ? p.teams.slice(0, 6) : [];
+        if (!quiz || list.length < 2 || list.length > 6) return false;
+        quiz.teams = list.map((t: any) => ({
+          name: String(t?.name ?? '').trim().slice(0, 40) || 'Hold',
+          players: (Array.isArray(t?.players) ? t.players : []).map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20),
+        }));
+        this.store.setKV('savedQuizzes', saved);
         break;
       }
       case 'quiz:load': {
         const quiz = (this.store.getKV<SavedQuiz[]>('savedQuizzes') ?? []).find((x) => x.id === p.id);
         if (!quiz) return false;
-        const teams = this.state.teamIds.map((t) => ({ name: this.state.teams[t].name, players: this.state.teams[t].players }));
+        const teams = quiz.teams ?? this.state.teamIds.map((t) => ({ name: this.state.teams[t].name, players: this.state.teams[t].players }));
         this.newGame({ mode: 'free', teams, plan: [{ categoryId: 'jeopardy', jeoColumns: quiz.keys }] });
         // Felterne får de gemte spørgsmål og sange
         quiz.cells.forEach((col, ci) => col.forEach((c, ri) => {
