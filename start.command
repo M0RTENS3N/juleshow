@@ -11,6 +11,8 @@ fail() {
 
 command -v node >/dev/null 2>&1 || fail "Node.js mangler. Hent LTS-versionen fra https://nodejs.org, installer den og dobbeltklik paa start.command igen."
 
+node scripts/update.mjs
+
 if [ ! -d node_modules ]; then
   npm install || fail "npm install fejlede."
 fi

@@ -15,6 +15,7 @@ echo.
 echo   QUIZ MASTERS gor klar...
 echo   Forste gang tager det et par minutter.
 echo.
+call node scripts\update.mjs
 if not exist node_modules (
   call npm install >nul 2>nul
   if errorlevel 1 (echo   Installationen fejlede. Prov igen eller kontakt support. & pause & exit /b 1)
