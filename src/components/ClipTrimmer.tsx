@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Et filmklip må højst være så mange sekunder */
-export const CLIP_MAX = 5;
+/** Standardlængden for et nyt klip: lang nok til at klippet ikke stopper af sig selv (man kan altid sætte slut selv) */
+export const CLIP_MAX = 600;
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** Holder start og slut inden for videoen og under CLIP_MAX sekunder */
+/** Holder start og slut inden for videoen */
 export function clamp(s: number, e: number, dur: number) {
   let ns = Math.max(0, Math.min(s, dur > 0 ? dur - 0.1 : s));
   let ne = Math.max(ns + 0.1, dur > 0 ? Math.min(e, dur) : e);
