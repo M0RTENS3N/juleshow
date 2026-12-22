@@ -657,6 +657,17 @@ const TOP5_SCENES = ['🔨', '🪢', '🚀', '🍌', '🥊', '⚔️', '🪜', '
 /** Højden af én række på top 5 (ca.), så glidningen passer */
 const TOP5_STEP_VH = 13.5;
 
+/** Boksehandsken tegnes som SVG, så den vises uanset hvilke emojis skrifttypen har */
+function Glove() {
+  return (
+    <svg viewBox="0 0 100 100" width="9vh" height="9vh" aria-hidden="true">
+      <circle cx="50" cy="40" r="30" fill="#e5484d" stroke="#000" strokeWidth="4" />
+      <rect x="32" y="62" width="36" height="28" rx="7" fill="#ffffff" stroke="#000" strokeWidth="4" />
+      <path d="M30 30 Q50 16 70 30" stroke="#ffffffaa" strokeWidth="4" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function Top5Board({ view }: { view: ClientView }) {
   const all = [...view.state.players].sort((a, b) => b.score - a.score);
   const rankOf: Record<string, number> = Object.fromEntries(all.map((p, i) => [p.id, i + 1]));
@@ -709,7 +720,7 @@ function Top5Board({ view }: { view: ClientView }) {
               {p.avatar ? <img src={p.avatar} alt="" /> : <span className="top5-init">{p.name.slice(0, 1).toUpperCase()}</span>}
               <b>{p.name}</b>
               {m && <small className="top5-move">▲ {m.from} → {m.to}</small>}
-              {v && <span className={`scene s${v.k}`}>{TOP5_SCENES[v.k - 1]}</span>}
+              {v && <span className={`scene s${v.k}`}>{v.k === 5 ? <Glove /> : TOP5_SCENES[v.k - 1]}</span>}
               <strong>{p.score}</strong>
             </div>
           );
