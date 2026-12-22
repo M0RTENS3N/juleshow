@@ -1,8 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Question, Song } from '../shared/types';
-import { REMOVED_SEED_IDS, SEED_QUESTIONS, SEED_SONGS, SEED_VERSION } from './seed/index.ts';
+import type { Question, SavedQuiz, Song } from '../shared/types';
+import { REMOVED_SEED_IDS, SEED_QUESTIONS, SEED_SONGS, SEED_VERSION, ULTIMATE_QUIZ } from './seed/index.ts';
 
 export class Store {
   private db: DatabaseSync;
@@ -53,6 +53,11 @@ export class Store {
     if (current < 22) {
       this.db.prepare("UPDATE songs SET data = json_set(data, '$.spotifyUri', 'spotify:track:6habFhsOp2NvshLv26DqMb') WHERE id = 'despacito'").run();
       this.db.prepare("DELETE FROM songs WHERE id IN ('jegsaajulemandenkyssemor', 'nuerdetjulnissebanden', 'saablevdetjul')").run();
+    }
+    // Ultimate Jeopardy: den færdige quiz lægges ind hos alle én gang (sletter man den, kommer den ikke igen)
+    if (current < 24) {
+      const saved = this.getKV<SavedQuiz[]>('savedQuizzes') ?? [];
+      if (!saved.some((x) => x.id === ULTIMATE_QUIZ.id)) this.setKV('savedQuizzes', [...saved, ULTIMATE_QUIZ]);
     }
     this.restoreDefaults();
     const del = this.db.prepare('DELETE FROM questions WHERE id = ?');

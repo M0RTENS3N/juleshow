@@ -772,7 +772,8 @@ describe('filmklip', () => {
   it('de fem YouTube-klip er med i det nye spørgsmålsbibliotek', () => {
     expect(store.getQuestion('fjp-029')!.answer).toBe('James Bond: No Time to Die');
     expect(store.getQuestion('fjp-029')!.media).toMatchObject({ kind: 'youtube', start: 308.1, end: 327.3 });
-    expect(store.listQuestions('filmjeopardy').filter((q) => q.media?.kind === 'youtube').length).toBe(5);
+    // Kun de faste klip; egne klip i quizzen (fx Ultimate Jeopardy) tæller ikke med her
+    expect(store.listQuestions('filmjeopardy').filter((q) => q.id.startsWith('fjp-') && q.media?.kind === 'youtube').length).toBe(5);
   });
 });
 
@@ -812,11 +813,11 @@ describe('jeopardy: skift felt og gem quiz', () => {
     expect(g.dispatch('jeo:swap', { col: 0, row: 0, id: pick.id })).toBe(true);
     expect(g.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
     expect(g.dispatch('quiz:save', { name: 'Min quiz' })).toBe(true);
-    const saved = store.getKV<any[]>('savedQuizzes')!;
-    expect(saved[0].name).toBe('Min quiz');
+    const saved = store.getKV<any[]>('savedQuizzes')!.find((x) => x.name === 'Min quiz');
+    expect(saved).toBeTruthy();
     const g2 = new GameEngine(store, () => {}, now);
     g2.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'film', count: 2 }] });
-    expect(g2.dispatch('quiz:load', { id: saved[0].id })).toBe(true);
+    expect(g2.dispatch('quiz:load', { id: saved.id })).toBe(true);
     expect(g2.state.jeopardy!.columns[0].cells[0].questionId).toBe(pick.id);
   });
 
@@ -848,6 +849,16 @@ describe('jeopardy: skift felt og gem quiz', () => {
     store.setKV('savedQuizzes', store.getKV<any[]>('savedQuizzes')!.map((x) => ({ ...x, teams: undefined })));
     expect(g2.dispatch('quiz:load', { id })).toBe(true);
     expect(g2.state.teamIds.length).toBe(2);
+  });
+});
+
+describe('Ultimate Jeopardy: færdig quiz', () => {
+  it('quizzen ligger i alles quiz-liste, og dens egne spørgsmål findes', () => {
+    const quiz = store.getKV<any[]>('savedQuizzes')!.find((x) => x.id === 'ultimate-jeopardy');
+    expect(quiz?.name).toBe('Ultimate Jeopardy');
+    for (const col of quiz.cells) for (const c of col) {
+      if (c.questionId) expect(store.getQuestion(c.questionId)).not.toBeNull();
+    }
   });
 });
 

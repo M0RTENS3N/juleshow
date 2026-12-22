@@ -11,13 +11,15 @@ import { UDFORDRING } from './udfordring.ts';
 import { JULEKALENDER } from './julekalender.ts';
 import { GAK } from './gak.ts';
 import { FILMJEOPARDY } from './filmjeopardy.ts';
+import { ULTIMATE_QUESTIONS } from './ultimate.ts';
 
 export { SEED_SONGS } from './songs.ts';
 export { REMOVED_SEED_IDS } from './util.ts';
+export { ULTIMATE_QUIZ } from './ultimate.ts';
 
 /** Hæves når standardspørgsmålene ændres – så opdateres eksisterende databaser */
-export const SEED_VERSION = 23;
+export const SEED_VERSION = 24;
 
 export const SEED_QUESTIONS: Question[] = [
-  ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY,
+  ...FOEREFTER, ...JUL, ...FILM, ...HVEMERJEG, ...SANDTFALSK, ...REAKTION, ...NOSTALGI, ...UMULIGE, ...UDFORDRING, ...JULEKALENDER, ...GAK, ...FILMJEOPARDY, ...ULTIMATE_QUESTIONS,
 ];
