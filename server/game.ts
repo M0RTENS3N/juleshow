@@ -87,11 +87,14 @@ type Payload = Record<string, any>;
 const BUZZ_MAX_POINTS = 10;
 /** Buzzer Ultimate Quiz: nedtællingen før spillet starter, når alle er klar */
 const START_SECONDS = 10;
+/** Jeopardy: så lang tid der er til hvert spørgsmål */
+const JEO_TIMER_SECONDS = 120;
 
 export class GameEngine {
   state: GameState;
   private timerHandle: ReturnType<typeof setTimeout> | null = null;
   private startTimerHandle: ReturnType<typeof setTimeout> | null = null;
+  private jeoStartHandle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private store: Store,
@@ -432,6 +435,29 @@ export class GameEngine {
     this.clearTimerHandle();
   }
 
+  /** Jeopardy: 2 minutter til hvert spørgsmål. Ved tekst starter tiden med det samme. Ved sang eller filmklip starter den, når klippet er færdigt. */
+  private setJeoTimer(cell: { seconds?: number }) {
+    if (this.jeoStartHandle) clearTimeout(this.jeoStartHandle);
+    this.jeoStartHandle = null;
+    const q = this.currentQuestion;
+    this.stopTimer(JEO_TIMER_SECONDS);
+    const m = q?.media;
+    const clipLen = m && m.kind !== 'emoji' && m.kind !== 'image' ? (m.end != null ? Math.max(0, m.end - (m.start ?? 0)) : 5) : 0;
+    const playLen = q?.type === 'music' ? (cell.seconds ?? 15) : clipLen;
+    if (playLen <= 0) {
+      this.startTimer(JEO_TIMER_SECONDS);
+      return;
+    }
+    const id = q?.id;
+    this.jeoStartHandle = setTimeout(() => {
+      this.jeoStartHandle = null;
+      if (this.state.jeopardy?.active && this.state.current.questionId === id) {
+        this.startTimer(JEO_TIMER_SECONDS);
+        this.commit();
+      }
+    }, playLen * 1000);
+  }
+
   private startTimer(seconds?: number) {
     const t = this.state.timer;
     const secs = seconds ?? (t.remaining > 0 ? t.remaining : t.duration);
@@ -686,6 +712,7 @@ export class GameEngine {
         if (jeo.active) this.jeopardyBack();
         jeo.active = { col: p.col, row: p.row };
         this.loadQuestion(cell.questionId ?? 'song:' + (cell.songId ?? ''));
+        this.setJeoTimer(cell);
         st.current.shown = true;
         break;
       }

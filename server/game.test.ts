@@ -784,3 +784,20 @@ describe('sange: Despacito og Burhan G', () => {
     expect(store.getSong('jegsaajulemandenkyssemor')).toBe(null);
   });
 });
+
+describe('jeopardy: 2 minutter pr. spørgsmål', () => {
+  it('tekstfelt starter tiden med det samme', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: ['gak:Politik'] }] });
+    g.dispatch('flow:next');
+    g.dispatch('jeo:pick', { col: 0, row: 0 });
+    expect(g.state.timer.duration).toBe(120);
+    expect(g.state.timer.running).toBe(true);
+  });
+  it('musikfelt starter ikke tiden, før sangen er færdig', () => {
+    g.dispatch('game:new', { mode: 'free', plan: [{ categoryId: 'jeopardy', jeoColumns: ['song:jul'] }] });
+    g.dispatch('flow:next');
+    g.dispatch('jeo:pick', { col: 0, row: 0 });
+    expect(g.state.timer.duration).toBe(120);
+    expect(g.state.timer.running).toBe(false);
+  });
+});

@@ -1286,3 +1286,8 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Jeopardy: tema over kolonnerne, og plads nederst til holdenes point */
 .jeo-theme { display: block; font-size: 1em; letter-spacing: .04em; text-transform: none; opacity: .85; margin-bottom: .1em; }
 .tv-main:has(.jeo-wrap) { inset: 11vh 4vw 24vh; }
+
+/* Nedtællingen i quizmaster: knapperne bliver i panelet */
+.timer-panel { overflow: hidden; }
+.timer-panel .btn { max-width: 100%; white-space: normal; }
+.timer-panel > * { min-width: 0; }
