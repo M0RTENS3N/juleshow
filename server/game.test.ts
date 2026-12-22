@@ -760,3 +760,10 @@ describe('buzz-rigtigt: svaret vises, når alle har svaret', () => {
     expect(g.state.current.revealed).toBe(true);
   });
 });
+
+describe('sangtider', () => {
+  it('omkvæd og start er med i det nye sangbibliotek', () => {
+    expect(store.getSong('knuserhjerter')!.chorusMs).toBe(29000);
+    expect(store.listSongs().filter((s) => (s.chorusMs ?? 0) > 0).length).toBeGreaterThanOrEqual(370);
+  });
+});

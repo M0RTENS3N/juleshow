@@ -1,3 +1,4 @@
+import { SONG_TIMES } from './songtimes';
 import type { Song } from '../../shared/types';
 
 // [id, titel, kunstner, udgivelsesår, med i musikquiz]
@@ -586,4 +587,4 @@ const ROCK_IDS = ["basketcase","americanidiot","hwhell","backinblack","thunderst
 for (const id of ROCK_IDS) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'rock'])];
 for (const id of ["stillcounting","lolamontez"]) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk'])];
 TAGS['hitmewith'] = ['rock'];
-export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: 0, tags: TAGS[id] ?? [] }));
+export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: SONG_TIMES[id]?.startMs ?? 0, chorusMs: SONG_TIMES[id]?.chorusMs, tags: TAGS[id] ?? [] }));
