@@ -361,7 +361,6 @@ const raw: [string, string, string, number, boolean][] = [
   ['koldtudenfor', 'Koldt Udenfor', 'Page Four', 2017, true],
   ['guldjul', 'Guld Jul', 'Gulddreng', 2016, true],
   ['kongespiltinkaogkongespillet', 'Kongespil - Tinka og Kongespillet', 'Hjalmer', 2019, true],
-  ['nuerdetjulnissebanden', 'Nu Er Det Jul (Nissebanden)', 'Burhan G', 2019, true],
   ['jesusjosefine', 'Jesus & Josefine', 'Julie, Martin Brygmann', 2010, true],
   ['endeligdecemberigen', 'Endelig December Igen', 'Anne Linnet, Xander Linnet', 2026, true],
   ['lillestoreverden', 'Lille Store Verden', 'Rasmus Seebach', 2015, true],
@@ -386,7 +385,6 @@ const raw: [string, string, string, number, boolean][] = [
   ['droemtemigenlilledroem', 'Drømte Mig En Lille Drøm', 'Dicte', 2006, true],
   ['julefeber', 'Julefeber', 'Oh Land', 2020, true],
   ['sigdusermigjulenerhjerternesfest', 'Sig Du Ser Mig (Julen Er Hjerternes Fest)', 'Rasmus Seebach', 2022, true],
-  ['saablevdetjul', 'Så Blev Det Jul', 'Burhan G', 2019, true],
   ['viloverhinanden', 'Vi lover hinanden', 'Sanne Salomonsen, Nikolaj Steen', 2010, true],
   ['endeligjuligen', 'Endelig Jul Igen', "Gasolin'", 1979, true],
   ['itshardtobeanissemand', "It's Hard to Be a Nissemand", 'De Nattergale', 2016, true],
@@ -409,7 +407,6 @@ const raw: [string, string, string, number, boolean][] = [
   ['saadetjul', "Så' det jul", 'Kim Larsen', 2004, true],
   ['kaerejulemand', 'Kære Julemand', 'Micky Skeel', 2021, true],
   ['juletraeetmedsinpynt', 'Juletræet med sin pynt', 'Kim Larsen', 2004, true],
-  ['jegsaajulemandenkyssemor', 'Jeg Så Julemanden Kysse Mor', 'Burhan G', 2019, true],
   ['tagmigmed', 'Tag Mig Med', 'Mads Langer', 2018, true],
   ['vilduvaeremininat', 'Vil Du Være Min I Nat', 'Caroline Henderson', 2017, true],
   ['detcember', "Det'cember", 'Sys Bjerre', 2014, true],
@@ -587,4 +584,4 @@ const ROCK_IDS = ["basketcase","americanidiot","hwhell","backinblack","thunderst
 for (const id of ROCK_IDS) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'rock'])];
 for (const id of ["stillcounting","lolamontez"]) TAGS[id] = [...new Set([...(TAGS[id] ?? []), 'dansk'])];
 TAGS['hitmewith'] = ['rock'];
-export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: SONG_TIMES[id]?.startMs ?? 0, chorusMs: SONG_TIMES[id]?.chorusMs, tags: TAGS[id] ?? [] }));
+export const SEED_SONGS: Song[] = raw.map(([id, title, artist, year, inMusicQuiz]) => ({ id, title, artist, year, inMusicQuiz, startMs: SONG_TIMES[id]?.startMs ?? 0, chorusMs: SONG_TIMES[id]?.chorusMs, spotifyUri: SONG_TIMES[id]?.spotifyUri, tags: TAGS[id] ?? [] }));

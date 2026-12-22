@@ -49,6 +49,11 @@ export class Store {
     if (current < 14) this.db.prepare("DELETE FROM questions WHERE id IN ('gak-034', 'filmjeopardy-019')").run();
     // Filmklip-felterne har fået rigtige klip – de gamle rækker slettes, så de indsættes igen med klip
     if (current < 11) this.db.prepare("DELETE FROM questions WHERE category = 'filmjeopardy' AND json_extract(data, '$.subtype') = 'Filmklip'").run();
+    // Despacito: den rigtige Daddy Yankee-version. Burhan G's julesange er fjernet.
+    if (current < 22) {
+      this.db.prepare("UPDATE songs SET data = json_set(data, '$.spotifyUri', 'spotify:track:6habFhsOp2NvshLv26DqMb') WHERE id = 'despacito'").run();
+      this.db.prepare("DELETE FROM songs WHERE id IN ('jegsaajulemandenkyssemor', 'nuerdetjulnissebanden', 'saablevdetjul')").run();
+    }
     this.restoreDefaults();
     const del = this.db.prepare('DELETE FROM questions WHERE id = ?');
     this.tx(() => {

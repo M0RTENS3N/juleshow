@@ -775,3 +775,12 @@ describe('filmklip', () => {
     expect(store.listQuestions('filmjeopardy').filter((q) => q.media?.kind === 'youtube').length).toBe(5);
   });
 });
+
+describe('sange: Despacito og Burhan G', () => {
+  it('Despacito peger på Daddy Yankee-versionen, og Burhan G-julesangene er væk', () => {
+    expect(store.getSong('despacito')!.spotifyUri).toBe('spotify:track:6habFhsOp2NvshLv26DqMb');
+    expect(store.getSong('saablevdetjul')).toBe(null);
+    expect(store.getSong('nuerdetjulnissebanden')).toBe(null);
+    expect(store.getSong('jegsaajulemandenkyssemor')).toBe(null);
+  });
+});
