@@ -1146,3 +1146,23 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 .vote-btn.ps2.c2 { background: radial-gradient(circle at 30% 25%, #fff08a, #ffd21f 60%); }
 .vote-btn.ps2.c3 { background: radial-gradient(circle at 30% 25%, #8ab4ff, #2d6cff 60%); }
 .vote-btn.ps2.picked { box-shadow: inset 0 -10px 0 #0005, 0 0 0 6px #fff, 0 0 30px #fff8; transform: scale(.97); }
+
+/* Top 5: den, der går op, laver en tilfældig af otte sjove animationer */
+.top5-move { font: 3vh var(--display); color: #7dffb0; text-shadow: 0 .2vh 0 #000; white-space: nowrap; }
+.top5-row.mover { animation-fill-mode: both; animation-duration: 1.4s; animation-timing-function: ease-in-out; }
+.top5-row.mover.anim-1 { animation-name: t5hop; }
+.top5-row.mover.anim-2 { animation-name: t5spin; }
+.top5-row.mover.anim-3 { animation-name: t5wobble; }
+.top5-row.mover.anim-4 { animation-name: t5jelly; }
+.top5-row.mover.anim-5 { animation-name: t5tada; }
+.top5-row.mover.anim-6 { animation-name: t5flip; }
+.top5-row.mover.anim-7 { animation-name: t5glow; }
+.top5-row.mover.anim-8 { animation-name: t5shake; }
+@keyframes t5hop { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-5vh); } 45% { transform: translateY(0); } 60% { transform: translateY(-2.5vh); } 75% { transform: translateY(0); } }
+@keyframes t5spin { 0% { transform: rotate(0) scale(1); } 60% { transform: rotate(540deg) scale(1.15); } 100% { transform: rotate(720deg) scale(1); } }
+@keyframes t5wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+@keyframes t5jelly { 0%, 100% { transform: scale(1, 1); } 20% { transform: scale(1.25, .75); } 40% { transform: scale(.75, 1.25); } 60% { transform: scale(1.1, .9); } 80% { transform: scale(.97, 1.03); } }
+@keyframes t5tada { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.3) rotate(-6deg); } 50% { transform: scale(1.3) rotate(6deg); } 70% { transform: scale(1.3) rotate(-4deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes t5flip { 0% { transform: perspective(600px) rotateX(0); } 100% { transform: perspective(600px) rotateX(360deg); } }
+@keyframes t5glow { 0%, 100% { box-shadow: 0 0 0 #ffd84d00; transform: scale(1); } 50% { box-shadow: 0 0 6vh #ffd84dcc; transform: scale(1.06); } }
+@keyframes t5shake { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-1.6vw); } 30% { transform: translateX(1.6vw); } 45% { transform: translateX(-1.2vw); } 60% { transform: translateX(1.2vw); } 75% { transform: translateX(-.6vw); } }
