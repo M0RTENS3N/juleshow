@@ -7,7 +7,7 @@ type Item = { icon: string; title: string; desc: string; go: () => void; color: 
 
 export default function Menu() {
   const { view, connected, send } = useGame('qm');
-  const [saved, setSaved] = useState<{ id: string; name: string; savedAt: number }[]>([]);
+  const [saved, setSaved] = useState<{ id: string; name: string; savedAt: number; keys: string[]; cells: unknown[][] }[]>([]);
   useEffect(() => {
     fetch('/api/quizzes').then((r) => r.json()).then(setSaved).catch(() => setSaved([]));
   }, []);
@@ -79,9 +79,27 @@ export default function Menu() {
         </header>
         {section('🎮 Spil', games)}
         {section('🛠 Værktøjer', tools)}
-        {saved.length > 0 && (
-          <section className="m-section">
+        <section className="m-section">
             <h2 className="m-title">📚 Gemte quizzer</h2>
+            <div className="row wrap" style={{ marginBottom: 12 }}>
+              <label className="btn sm gold">
+                ⬆ Importér quiz (.json)
+                <input type="file" accept="application/json,.json" hidden onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const body = JSON.parse(await file.text());
+                    const res = await fetch('/api/quizzes/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                    if (!res.ok) throw new Error((await res.json()).error ?? 'Fejl');
+                    setSaved(await (await fetch('/api/quizzes')).json());
+                  } catch (err) {
+                    alert('Quizzen kunne ikke importeres: ' + (err instanceof Error ? err.message : 'ukendt fejl'));
+                  }
+                  e.target.value = '';
+                }} />
+              </label>
+            </div>
+            {saved.length === 0 && <p className="muted">Ingen gemte quizzer endnu. Gem en jeopardy-tavle under Jeopardy, eller importér en fil.</p>}
             <div className="m-grid">
               {saved.map((qz) => (
                 <div key={qz.id} className="m-card" style={{ '--c': '#ffd84d' } as any}>
@@ -89,6 +107,14 @@ export default function Menu() {
                   <b>{qz.name}</b>
                   <small>Gemt {new Date(qz.savedAt).toLocaleDateString('da-DK')}</small>
                   <div className="row">
+                    <button className="btn sm" onClick={() => {
+                      const blob = new Blob([JSON.stringify(qz, null, 2)], { type: 'application/json' });
+                      const a = document.createElement('a');
+                      a.href = URL.createObjectURL(blob);
+                      a.download = qz.name.replace(/[^\wæøåÆØÅ -]/g, '') + '.quiz.json';
+                      a.click();
+                      URL.revokeObjectURL(a.href);
+                    }}>⬇ Eksportér</button>
                     <button className="btn sm gold" onClick={async () => {
                       if (view?.state.gameId && !confirm('Der er et spil i gang. Vil du starte den gemte quiz i stedet?')) return;
                       await send('quiz:load', { id: qz.id });
@@ -103,8 +129,7 @@ export default function Menu() {
                 </div>
               ))}
             </div>
-          </section>
-        )}
+        </section>
         {section('⚙️ Indstillinger', settings)}
         <p className="m-tip">Tip: Åbn TV-visningen, træk vinduet over på fjernsynet og tryk F for fuld skærm.</p>
         <p className="m-tip">QUIZ MASTERS version {version}</p>

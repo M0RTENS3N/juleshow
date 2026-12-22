@@ -164,6 +164,19 @@ app.get('/api/state', (_req, res) => res.json(game.view('qm')));
 app.get('/api/version', (_req, res) => res.json({ version: APP_VERSION }));
 app.get('/api/jeo-options', (req, res) => res.json(game.jeoOptions(String(req.query.key ?? ''))));
 app.get('/api/quizzes', (_req, res) => res.json(store.getKV('savedQuizzes') ?? []));
+app.post('/api/quizzes/import', (req, res) => {
+  const b = req.body;
+  if (!b || typeof b.name !== 'string' || !Array.isArray(b.keys) || !Array.isArray(b.cells)) return res.status(400).json({ error: 'Ugyldig quiz-fil' });
+  // Felter med spørgsmål eller sange, der ikke findes i denne database, tømmes
+  const cells = (b.cells as unknown[][]).map((col) => (Array.isArray(col) ? col : []).map((c: any) => ({
+    questionId: c?.questionId && store.getQuestion(String(c.questionId)) ? String(c.questionId) : null,
+    songId: c?.songId && store.getSong(String(c.songId)) ? String(c.songId) : null,
+  })));
+  const quiz = { id: 'q' + Date.now().toString(36), name: String(b.name).trim().slice(0, 60) || 'Importeret quiz', savedAt: Date.now(), keys: b.keys.map(String), cells };
+  const saved = (store.getKV('savedQuizzes') as unknown[]) ?? [];
+  store.setKV('savedQuizzes', [...saved, quiz]);
+  res.json(quiz);
+});
 app.get('/api/categories/stats', (_req, res) => {
   const stats: Record<string, number> = {};
   for (const q of store.listQuestions()) stats[q.category] = (stats[q.category] ?? 0) + 1;
