@@ -161,11 +161,12 @@ export default function ClipPicker() {
     setDraft({ src: url, kind: 'video' });
     setStatus('');
   };
-  const save = async (s: number, e: number) => {
+  // Uden slut spiller klippet til det er færdigt
+  const save = async (s: number, e: number | undefined) => {
     if (!current || !src) return;
     const updated = { ...current, media: { kind: kind === 'youtube' ? 'youtube' : 'video', src, start: s, end: e } };
     await api(`/api/questions/${current.id}`, 'PUT', updated);
-    setStatus(`Gemt: ${round(s)}–${round(e)} s`);
+    setStatus(`Gemt: ${round(s)}–${e !== undefined ? round(e) : 'til slut'} s`);
     setDraft(null);
     await load();
   };
@@ -237,8 +238,8 @@ export default function ClipPicker() {
 
           {src && (
             <div className="row wrap">
-              <label>Start (sek.)<input key={`s${start}`} type="number" min={0} step={0.1} defaultValue={start ?? 0} onBlur={(ev) => void save(+ev.target.value, end ?? +ev.target.value + 5)} /></label>
-              <label>Slut (sek.)<input key={`e${end}`} type="number" min={0} step={0.1} defaultValue={end ?? (start ?? 0) + 5} onBlur={(ev) => void save(start ?? 0, +ev.target.value)} /></label>
+              <label>Start (sek.)<input key={`s${start}`} type="number" min={0} step={0.1} defaultValue={start ?? 0} onBlur={(ev) => void save(+ev.target.value, end)} /></label>
+              <label>Slut (sek.)<input key={`e${end}`} type="number" min={0} step={0.1} placeholder="til slut" defaultValue={end ?? ''} onBlur={(ev) => void save(start ?? 0, ev.target.value ? +ev.target.value : undefined)} /></label>
             </div>
           )}
           {draft && src && (
