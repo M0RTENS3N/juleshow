@@ -1067,6 +1067,10 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 
 /* Buzzer Ultimate Quiz: klik går igennem klippet, så YouTubes pause-knap ikke kommer frem */
 .clip-yt iframe, .clip-video { pointer-events: none; }
+/* Browserens egen ↺-knap (og play-knap) på et færdigt klip må ikke vises på TV'et */
+.clip-video::-webkit-media-controls-overlay-play-button,
+.clip-video::-webkit-media-controls-start-playback-button,
+.clip-audio audio::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 /* Paneloverskrifter: teksten står til venstre, også med den gyldne streg */
 .panel > h3 { justify-content: flex-start; text-align: left; }
 .plan-list li.on { border-color: #ffcc4d44; }
