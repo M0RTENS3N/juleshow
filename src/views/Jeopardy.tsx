@@ -2,13 +2,24 @@ import { useEffect, useState } from 'react';
 import { useGame } from '../lib/socket';
 import { navigate } from '../components/common';
 import { JeoColumnPicker } from '../components/JeoColumnPicker';
-import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
+import { DEFAULT_JEO_COLUMNS, GAK_SUBTYPES, FILM_SUBTYPES } from '../../shared/jeopardy';
+
+// Film-kolonnerne til jeopardy, uden Filmklip (dem laver man i klip-valget)
+const FILM_OPTIONS = FILM_SUBTYPES.filter((x) => x !== 'Filmklip');
+const POINTS = [100, 200, 300, 400, 500];
+const DIFFICULTY = { 100: 'easy', 200: 'easy', 300: 'medium', 400: 'hard', 500: 'hard' } as const;
 
 /** Jeopardy: vælg kolonnerne, byg tavlen, og redigér felterne i quizmaster før start. Eller start en gemt quiz. */
 export default function Jeopardy() {
   const { view, send } = useGame('qm');
   const [keys, setKeys] = useState<string[]>(DEFAULT_JEO_COLUMNS);
   const [saved, setSaved] = useState<{ id: string; name: string; savedAt: number }[]>([]);
+  // Egne spørgsmål til Året der Gak og Film
+  const [column, setColumn] = useState('gak|' + GAK_SUBTYPES[0]);
+  const [pts, setPts] = useState(100);
+  const [qText, setQText] = useState('');
+  const [aText, setAText] = useState('');
+  const [msg, setMsg] = useState('');
   useEffect(() => {
     document.title = 'QUIZ MASTERS – Jeopardy';
     fetch('/api/quizzes').then((r) => r.json()).then(setSaved).catch(() => setSaved([]));
@@ -28,6 +39,19 @@ export default function Jeopardy() {
     navigate('/qm');
   };
 
+  const addQuestion = async () => {
+    const [cat, sub] = column.split('|');
+    if (!qText.trim() || !aText.trim()) return setMsg('Skriv både spørgsmål og svar');
+    await fetch('/api/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: cat === 'gak' ? 'gak' : 'filmjeopardy', type: 'open', difficulty: DIFFICULTY[pts as keyof typeof DIFFICULTY], question: qText.trim(), answer: aText.trim(), subtype: sub, points: pts }),
+    });
+    setQText('');
+    setAText('');
+    setMsg('Spørgsmålet er gemt – det kan nu komme på et felt med ' + pts + ' point');
+  };
+
   return (
     <div className="page setup-page">
       <header className="page-head">
@@ -40,6 +64,38 @@ export default function Jeopardy() {
         <JeoColumnPicker value={keys} onChange={setKeys} />
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn gold big" disabled={keys.length === 0} onClick={build}>Byg tavlen og redigér i quizmaster ▶</button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h3>Tilføj egne spørgsmål</h3>
+        <p className="muted small">Spørgsmålene bruges i jeopardy til Året der Gak og Film. Der skal være et ledigt felt med samme point på tavlen, før spørgsmålet kan komme med.</p>
+        <div className="row wrap" style={{ marginTop: 10 }}>
+          <label>Kolonne
+            <select value={column} onChange={(e) => setColumn(e.target.value)}>
+              <optgroup label="Året der Gak">
+                {GAK_SUBTYPES.map((x) => <option key={x} value={'gak|' + x}>{x}</option>)}
+              </optgroup>
+              <optgroup label="Film">
+                {FILM_OPTIONS.map((x) => <option key={x} value={'film|' + x}>{x}</option>)}
+              </optgroup>
+            </select>
+          </label>
+          <label>Point
+            <select value={pts} onChange={(e) => setPts(+e.target.value)}>
+              {POINTS.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </label>
+        </div>
+        <label style={{ display: 'block', marginTop: 10 }}>Spørgsmål
+          <input className="search" style={{ width: '100%' }} value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Hvem er …?" />
+        </label>
+        <label style={{ display: 'block', marginTop: 10 }}>Svar
+          <input className="search" style={{ width: '100%' }} value={aText} onChange={(e) => setAText(e.target.value)} />
+        </label>
+        <div className="row" style={{ marginTop: 12 }}>
+          <button className="btn gold" onClick={addQuestion}>Gem spørgsmål</button>
+          {msg && <span className="muted">{msg}</span>}
         </div>
       </section>
 
