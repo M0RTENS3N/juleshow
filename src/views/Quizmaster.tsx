@@ -213,7 +213,7 @@ type MusicApi = ReturnType<typeof useMusic>;
 function CenterPanel({ view, send, music }: { view: ClientView; send: Send; music: MusicApi }) {
   const st = view.state;
   const q = view.question;
-  if (st.phase === 'question' && isJeopardyCat(st.rounds[st.roundIndex]?.categoryId)) return <JeopardyControl view={view} send={send} music={music} />;
+  if (['question', 'roundIntro'].includes(st.phase) && isJeopardyCat(st.rounds[st.roundIndex]?.categoryId)) return <JeopardyControl view={view} send={send} music={music} />;
   if (st.phase === 'question' || st.phase === 'suddenDeath') {
     if (!q) return <div className="panel"><p>Ingen spørgsmål i denne runde. <button className="btn sm" onClick={() => send('q:skip')}>Hent et spørgsmål</button></p></div>;
     return <QuestionControl view={view} send={send} q={q} music={music} />;
@@ -242,6 +242,8 @@ function CenterPanel({ view, send, music }: { view: ClientView; send: Send; musi
 function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; music: MusicApi }) {
   const st = view.state;
   const jeo = st.jeopardy;
+  // Før runden starter kan tavlen kun redigeres, ikke spilles
+  const preview = st.phase !== 'question';
   // Redigér felterne: klik på et felt for at vælge et andet spørgsmål eller en anden sang
   const [edit, setEdit] = useState(false);
   const [pick, setPick] = useState<{ col: number; row: number } | null>(null);
@@ -281,7 +283,7 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
               const x = c.cells[r];
               const isActive = active?.col === ci && active?.row === r;
               return (
-                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''} ${edit && pick?.col === ci && pick?.row === r ? 'picking' : ''}`} disabled={!edit && (x.used || (!x.songId && !x.questionId))} onClick={() => (edit ? setPick({ col: ci, row: r }) : send('jeo:pick', { col: ci, row: r }))}>
+                <button key={ci + '-' + r} className={`jeo-qm-cell ${isActive ? 'active' : ''} ${edit && pick?.col === ci && pick?.row === r ? 'picking' : ''}`} disabled={!edit && (preview || x.used || (!x.songId && !x.questionId))} onClick={() => (edit ? setPick({ col: ci, row: r }) : send('jeo:pick', { col: ci, row: r }))}>
                   {x.used ? '✓' : <>{x.label ?? (x.seconds + ' sek')}<small>{x.points}p</small></>}
                 </button>
               );
