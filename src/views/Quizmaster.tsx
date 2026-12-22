@@ -1,4 +1,4 @@
-import { DEFAULT_JEO_COLUMNS } from '../../shared/jeopardy';
+import { DEFAULT_JEO_COLUMNS, GAK_SUBTYPES, FILM_SUBTYPES } from '../../shared/jeopardy';
 import { JeoColumnPicker } from '../components/JeoColumnPicker';
 import { TEAM_HEX } from '../../shared/board';
 import { PollBars } from '../components/JoinQr';
@@ -267,6 +267,10 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
   }, [q?.id, active?.col, active?.row]);
   if (!jeo) return <div className="panel"><p>Tavlen er ikke klar. Gå til runden igen.</p></div>;
   const rows = jeo.columns[0]?.cells.length ?? 0;
+  // Hvad der ligger på det valgte felt nu, så man kan se hvad der skal rettes
+  const picked = pick ? jeo.columns[pick.col]?.cells[pick.row] : undefined;
+  const pickedId = picked?.questionId ?? (picked?.songId ? 'song:' + picked.songId : null);
+  const pickedOpt = options.find((o) => o.id === pickedId);
   return (
     <>
       <div className="panel">
@@ -292,9 +296,11 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
           )}
         </div>
       </div>
+      {edit && <AddQuestionForm />}
       {edit && pick && (
         <div className="panel">
           <h3>Vælg til feltet: {jeo.columns[pick.col]?.name} · {jeo.columns[pick.col]?.cells[pick.row]?.points} point</h3>
+          <p className="muted small">Nu på feltet: <b>{pickedOpt ? `${pickedOpt.label} – ${pickedOpt.answer}` : (picked?.label ?? 'ingen')}</b></p>
           <input className="search" placeholder="Søg i listen…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: '100%', marginBottom: 10 }} />
           {options.length === 0 && <p className="muted">Ingen muligheder i denne kategori.</p>}
           <div className="pick-list">
@@ -316,7 +322,7 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
                         <button className="btn sm ghost" title="Stop" onClick={() => music.stop()}>■</button>
                       </>
                     )}
-                    <button className="btn sm gold" onClick={() => { send('jeo:swap', { col: pick.col, row: pick.row, id: o.id }); setPick(null); }}>Vælg</button>
+                    <button className="btn sm gold" onClick={() => { music.stop(); send('jeo:swap', { col: pick.col, row: pick.row, id: o.id }); setPick(null); }}>Vælg</button>
                   </div>
                 </div>
               ))}
@@ -325,6 +331,65 @@ function JeopardyControl({ view, send, music }: { view: ClientView; send: Send; 
       )}
       {active && q && <QuestionControl view={view} send={send} q={q} music={music} />}
     </>
+  );
+}
+
+const JEO_POINTS = [100, 200, 300, 400, 500];
+const JEO_DIFFICULTY = { 100: 'easy', 200: 'easy', 300: 'medium', 400: 'hard', 500: 'hard' } as const;
+// Film-kolonnerne til jeopardy, uden Filmklip (dem laver man i klip-valget)
+const JEO_FILM = FILM_SUBTYPES.filter((x) => x !== 'Filmklip');
+
+/** Egne spørgsmål til Året der Gak og Film – vises når man redigerer felterne */
+function AddQuestionForm() {
+  const [column, setColumn] = useState('gak|' + GAK_SUBTYPES[0]);
+  const [pts, setPts] = useState(100);
+  const [qText, setQText] = useState('');
+  const [aText, setAText] = useState('');
+  const [msg, setMsg] = useState('');
+  const addQuestion = async () => {
+    const [cat, sub] = column.split('|');
+    if (!qText.trim() || !aText.trim()) return setMsg('Skriv både spørgsmål og svar');
+    await fetch('/api/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: cat === 'gak' ? 'gak' : 'filmjeopardy', type: 'open', difficulty: JEO_DIFFICULTY[pts as keyof typeof JEO_DIFFICULTY], question: qText.trim(), answer: aText.trim(), subtype: sub, points: pts }),
+    });
+    setQText('');
+    setAText('');
+    setMsg('Spørgsmålet er gemt – det kan nu vælges til et felt med ' + pts + ' point');
+  };
+  return (
+    <div className="panel">
+      <h3>Tilføj egne spørgsmål</h3>
+      <p className="muted small">Der skal være et felt med samme point, før spørgsmålet kan vælges.</p>
+      <div className="row wrap" style={{ marginTop: 10 }}>
+        <label>Kolonne
+          <select value={column} onChange={(e) => setColumn(e.target.value)}>
+            <optgroup label="Året der Gak">
+              {GAK_SUBTYPES.map((x) => <option key={x} value={'gak|' + x}>{x}</option>)}
+            </optgroup>
+            <optgroup label="Film">
+              {JEO_FILM.map((x) => <option key={x} value={'film|' + x}>{x}</option>)}
+            </optgroup>
+          </select>
+        </label>
+        <label>Point
+          <select value={pts} onChange={(e) => setPts(+e.target.value)}>
+            {JEO_POINTS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+      </div>
+      <label style={{ display: 'block', marginTop: 10 }}>Spørgsmål
+        <input className="search" style={{ width: '100%' }} value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Hvem er …?" />
+      </label>
+      <label style={{ display: 'block', marginTop: 10 }}>Svar
+        <input className="search" style={{ width: '100%' }} value={aText} onChange={(e) => setAText(e.target.value)} />
+      </label>
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn gold" onClick={addQuestion}>Gem spørgsmål</button>
+        {msg && <span className="muted">{msg}</span>}
+      </div>
+    </div>
   );
 }
 
