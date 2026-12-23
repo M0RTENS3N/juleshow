@@ -25,6 +25,8 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [started, setStarted] = useState(false);
+  // Klippet er slut: skærmen gøres sort, så browserens ↺-knap ikke vises
+  const [done, setDone] = useState(false);
   const start = media.start ?? 0;
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -40,6 +42,7 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
     const el = ref.current;
     if (!el) return;
     if (clip.playing) {
+      setDone(false);
       el.currentTime = start;
       el.muted = false;
       setMuted(false);
@@ -54,7 +57,10 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
 
   const onTime = () => {
     const el = ref.current;
-    if (el && media.end && el.currentTime >= media.end) el.pause();
+    if (el && media.end && el.currentTime >= media.end) {
+      el.pause();
+      setDone(true);
+    }
   };
   const common = {
     ref,
@@ -62,6 +68,7 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
     preload: 'auto' as const,
     playsInline: true,
     onTimeUpdate: onTime,
+    onEnded: () => setDone(true),
     onPlay: () => {
       setPlaying(true);
       setStarted(true);
@@ -111,6 +118,7 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
   return (
     <div className="clip-wrap">
       <video {...common} className="clip-video" />
+      {done && <div className="clip-black" />}
       {!started && <div className="clip-box clip-cover"><span>🎬</span><b>Klippet starter om lidt…</b></div>}
       {muted && <small className="clip-muted">🔇 Klik på TV-skærmen én gang for at tillade lyd</small>}
     </div>

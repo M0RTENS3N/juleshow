@@ -497,6 +497,8 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .clue-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #241800; font-weight: 800; }
 .clue-t { font-size: 16px; }
 .clue-state { color: var(--green); font-weight: 700; white-space: nowrap; }
+/* Sort skærm, når et videoklip er slut (dækker browserens ↺-knap) */
+.clip-black { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(64vw, 1200px); aspect-ratio: 16 / 9; border-radius: 1vw; background: #000; z-index: 3; }
 .clip-cover { position: absolute; inset: 0; width: 100%; height: calc(100% - 1vh); background: #0b1128; border-style: solid; }
 .clip-yt { position: relative; overflow: hidden; width: min(64vw, 1200px); aspect-ratio: 16 / 9; border-radius: 1vw; background: #000; box-shadow: 0 10px 40px #000a; margin-bottom: 1vh; }
 .clip-yt iframe { position: absolute; left: -10%; width: 120%; top: -18%; height: 136%; border: 0; pointer-events: none; }
