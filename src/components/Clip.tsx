@@ -55,6 +55,14 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
     } else el.pause();
   }, [clip.seq, clip.playing]);
 
+  // YouTube har ingen videoelement at følge, så slutningen regnes ud fra klippets længde
+  useEffect(() => {
+    if (media.kind !== 'youtube' || !clip.playing || !media.end) return;
+    setDone(false);
+    const t = setTimeout(() => setDone(true), Math.max(0, media.end - start) * 1000 + 300);
+    return () => clearTimeout(t);
+  }, [clip.seq, clip.playing]);
+
   const onTime = () => {
     const el = ref.current;
     if (el && media.end && el.currentTime >= media.end) {
@@ -100,6 +108,8 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
         referrerPolicy="strict-origin-when-cross-origin"
         title="Filmklip"
       />
+      {/* YouTubes slutskærm (med ↺) må ikke ses på TV'et */}
+      {done && <div className="clip-black" />}
       </div>
     );
   }
