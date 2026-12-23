@@ -9,7 +9,7 @@ export function JeoColumnPicker({ value, onChange }: { value: string[]; onChange
   const toggle = (key: string) => onChange(value.includes(key) ? value.filter((k) => k !== key) : [...value, key]);
   return (
     <div className="jeo-picker">
-      <div className="jeo-head">
+      <div className="jeo-picker-head">
         <span className="jeo-count">
           {value.length} kolonner · {value.length * 5} spørgsmål
           {value.length > MAX_COLUMNS && <span className="error"> · Over {MAX_COLUMNS} kolonner bliver svær at læse på TV'et</span>}

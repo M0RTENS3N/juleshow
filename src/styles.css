@@ -600,9 +600,9 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 
 /* Musik-jeopardy */
 .jeo-board { display: grid; gap: 1vw; width: min(86vw, 1700px); }
-.jeo-head { font: 2.2vw var(--display); letter-spacing: .15vw; text-align: center; padding: 1.4vh 1vw; border-radius: 1vw; background: linear-gradient(180deg, #7c3aed, #3b1a78); box-shadow: 0 6px 20px #0007; animation: fadeUp .5s both; }
-.jeo-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 11vh; border-radius: 1vw; background: linear-gradient(180deg, #1d2a5c, #121a3d); border: 2px solid #ffcc4d55; animation: zoomIn .4s both; }
-.jeo-cell b { font: 3.4vw var(--display); color: var(--gold); line-height: 1; }
+.jeo-head { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 8vh; font: 2.2vw var(--display); letter-spacing: .12vw; line-height: 1.05; text-align: center; padding: 1vh 1vw; border-radius: 1vw; background: linear-gradient(180deg, #7c3aed, #3b1a78); box-shadow: 0 6px 20px #0007; animation: fadeUp .5s both; }
+.jeo-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 7.4vh; border-radius: 1vw; background: linear-gradient(180deg, #1d2a5c, #121a3d); border: 2px solid #ffcc4d55; animation: zoomIn .4s both; }
+.jeo-cell b { font: 2.9vw var(--display); color: var(--gold); line-height: 1; }
 .jeo-cell small { font-size: 1.2vw; color: #dfe6ff; }
 .jeo-cell.used { background: #0b1128; border-color: #ffffff11; opacity: .35; }
 .jeo-active { position: absolute; top: -6.5vh; left: 2vw; padding: .8vh 2vw; border-radius: 999px; background: #7c3aed; font: 2vw var(--display); letter-spacing: .1vw; box-shadow: 0 0 30px #7c3aed; }
@@ -1047,7 +1047,7 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 
 /* Opsætning: jeopardy-kolonnerne som chips i tre grupper */
 .jeo-picker { flex-basis: 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; padding-top: 14px; border-top: 1px solid #ffffff14; }
-.jeo-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.jeo-picker-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .jeo-count { font-weight: 700; color: #ffd84d; margin-right: auto; }
 .jeo-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .jeo-group h5 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #aab3e6; }
@@ -1096,8 +1096,8 @@ table td:last-child { border-radius: 0 10px 10px 0; }
 /* Samme chip- og banner-design overalt: det valgte er blåt, og optællingen står i en lilla banner */
 .songcat { padding: 7px 13px; border-radius: 999px; font: 600 13px Inter; }
 .songcat.on { background: linear-gradient(90deg, #3e7bfa, #6b5cff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 0 16px #3e7bfa55; }
-.jeo-head { padding: 14px 18px; border-radius: 16px; background: linear-gradient(90deg, #7c3aed, #4c1d95); box-shadow: 0 10px 26px #4c1d9566; }
-.jeo-head .jeo-count { font: 26px var(--display); text-transform: uppercase; letter-spacing: .04em; color: #ffd84d; }
+.jeo-picker-head { padding: 14px 18px; border-radius: 16px; background: linear-gradient(90deg, #7c3aed, #4c1d95); box-shadow: 0 10px 26px #4c1d9566; }
+.jeo-picker-head .jeo-count { font: 26px var(--display); text-transform: uppercase; letter-spacing: .04em; color: #ffd84d; }
 
 /* Buzzer Ultimate Quiz – alle mod alle: rangliste på TV'et */
 .tv-ranking { position: fixed; left: 50%; bottom: 2.5vh; transform: translateX(-50%); z-index: 15; display: flex; gap: 1vw; align-items: center; padding: 1vh 1.2vw; border-radius: 2vh; background: #0a0820cc; border: .2vh solid #ffffff1a; box-shadow: 0 1vh 4vh #000a; max-width: 92vw; overflow: hidden; }
