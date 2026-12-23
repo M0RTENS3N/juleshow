@@ -56,7 +56,7 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
   }, [clip.seq, clip.playing]);
 
   // YouTube har ingen videoelement at følge. Slutningen regnes ud fra klippets længde, og tiden starter, når iframe'en er indlæst.
-  const endTimer = useRef<ReturnType<typeof setTimeout>>();
+  const endTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     setDone(false);
     return () => clearTimeout(endTimer.current);
