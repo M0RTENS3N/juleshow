@@ -55,13 +55,18 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
     } else el.pause();
   }, [clip.seq, clip.playing]);
 
-  // YouTube har ingen videoelement at følge, så slutningen regnes ud fra klippets længde
+  // YouTube har ingen videoelement at følge. Slutningen regnes ud fra klippets længde, og tiden starter, når iframe'en er indlæst.
+  const endTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
-    if (media.kind !== 'youtube' || !clip.playing || !media.end) return;
     setDone(false);
-    const t = setTimeout(() => setDone(true), Math.max(0, media.end - start) * 1000 + 300);
-    return () => clearTimeout(t);
+    return () => clearTimeout(endTimer.current);
   }, [clip.seq, clip.playing]);
+  const startEndTimer = () => {
+    if (!media.end) return;
+    clearTimeout(endTimer.current);
+    // Et halvt sekund før slut, så YouTubes slutskærm aldrig når at vises
+    endTimer.current = setTimeout(() => setDone(true), Math.max(0, media.end - start) * 1000 - 500);
+  };
 
   const onTime = () => {
     const el = ref.current;
@@ -101,7 +106,10 @@ export function ClipPlayer({ media, clip, volume = 0.9 }: { media: Media; clip: 
       <div className="clip-yt">
       <iframe
         ref={frame}
-        onLoad={postVolume}
+        onLoad={() => {
+          postVolume();
+          startEndTimer();
+        }}
         key={clip.seq}
         src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
         allow="autoplay; encrypted-media; fullscreen"
